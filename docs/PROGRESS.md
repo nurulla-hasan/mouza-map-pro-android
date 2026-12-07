@@ -57,6 +57,7 @@
 - `d:\PROJECTS\mouza-map-pro\app\docs\DESIGN_SYSTEM.md` — OKLCH→ARGB tokens, typography, common components, Edge-to-Edge/IME contract
 - `d:\PROJECTS\mouza-map-pro\app\docs\API_AND_OFFLINE_CONTRACT.md` — Backend endpoints, Bengali errors, Tink+DataStore, single-flight refresh, Ed25519 lease, Room tables
 - `d:\PROJECTS\mouza-map-pro\app\docs\specs\SPEC-app-foundation.md` — Wave 0 Slices `0.1`–`0.4`
+- `d:\PROJECTS\mouza-map-pro\app\docs\specs\SPEC-auth-session.md` — Wave 1 `auth-session` Slices `1.1`–`1.2`
 
 ---
 
@@ -69,8 +70,12 @@
 - [x] **Slice 0.4** — Room Database (`MmpDatabase` v1 + 9 entities/DAOs + exported schema), WorkManager `HiltWorker` sync base, Navigation 3 5-tab Bengali shell (`হোম`, `টুলস`, `সার্ভেয়ার`, `হিসাব`, `প্রোফাইল`), startup `/app-config/version` check, persisted theme wiring, `StrictMode` — **Done & Approved**
 - [x] **Slice 0.5** — UI Shell Polish (Approved Option B Bottom Navigation Bar with elevated center `টুলস` action + seamless system nav bar surface, polished Top Navbar, and Bengali Home Dashboard shell) — **Done & Approved**
 
+### Wave 1 — `auth-session` (`docs/specs/SPEC-auth-session.md`)
+- [ ] **Slice 1.1** — `:core:network` `safeApiCallUnit`, `:feature:auth` Data/Domain (`AuthRemoteDataSource`, `GooglePkceHelper`, `DeviceInfoProvider`, `AuthRepository`, Safe Logout Guard) & JVM Unit Tests — **Prompt Ready / Next for Left Hand**
+- [ ] **Slice 1.2** — `:feature:auth` Bengali Compose UI (`Login`, `Register`, `VerifyOtp`, `ForgotPassword`), `mouzamappro://` Chrome Custom Tabs Deep Link & `:app` Navigation 3 Wiring — **Pending**
+
 ### Upcoming Waves (per `docs/CAPABILITY_MAP.md`)
-- **Wave 1 (Core Product):** `auth-session` → `subscriptions-offline` → `profile-settings`, `broadcasts-inbox`, `surveyors-directory`, `calculations-cloud`
+- **Wave 1 (Core Product remaining):** `subscriptions-offline` → `profile-settings`, `broadcasts-inbox`, `surveyors-directory`, `calculations-cloud`
 - **Wave 2 (Standard Tools):** `tool-unit-converter` → `tool-inheritance` → `tool-bontok` → `tool-demarcation-sheet`
 - **Wave 3 (GIS / Drawing Tools):** `tool-land-measurement` → `tool-sarjomin-maap` → `tool-tracer` → `tool-pantagraph` → `tool-map-joint` → `tool-mouza-geo` → `tool-kmz-viewer`
 
@@ -80,5 +85,5 @@
 
 ## 6. Immediate Next Actions (For Fresh Right-Hand Chat)
 
-1. Write `d:\PROJECTS\mouza-map-pro\app\docs\specs\SPEC-auth-session.md` matching `new/web` & `new/backend` auth parity (credential login with device metadata, register + 6-digit OTP verify/resend, forgot/reset password, Google OAuth PKCE via Chrome Custom Tabs + `mouzamappro://` deep link, safe logout guard).
-2. Issue **Wave 1 — Slice 1.1** prompt for Left Hand.
+1. Wait for / inspect Left Hand's **Wave 1 — Slice 1.1** output (`:core:network` `safeApiCallUnit` + `:feature:auth` data/domain/PKCE/tests).
+2. If Slice 1.1 passes review: commit & push to `origin/main`, update `docs/PROGRESS.md`, and issue **Slice 1.2** prompt (Compose Auth UI, Chrome Custom Tabs + `mouzamappro://` deep link, `:app` Navigation 3 integration).

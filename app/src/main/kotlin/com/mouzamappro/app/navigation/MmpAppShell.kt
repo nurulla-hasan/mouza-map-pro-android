@@ -342,8 +342,8 @@ private fun MmpBottomNavigationBar(
                         Box(
                             modifier = Modifier
                                 .align(Alignment.TopCenter)
-                                .offset(y = (-14).dp)
-                                .size(52.dp)
+                                .offset(y = (-18).dp)
+                                .size(50.dp)
                                 .shadow(
                                     elevation = MmpSpacing.xs,
                                     shape = MmpRadius.shapeLg,

@@ -33,6 +33,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -49,8 +50,6 @@ import androidx.compose.ui.unit.dp
 import com.mouzamappro.app.MainUiState
 import com.mouzamappro.core.designsystem.component.MmpBadge
 import com.mouzamappro.core.designsystem.component.MmpBadgeVariant
-import com.mouzamappro.core.designsystem.component.MmpButton
-import com.mouzamappro.core.designsystem.component.MmpButtonVariant
 import com.mouzamappro.core.designsystem.component.MmpCard
 import com.mouzamappro.core.designsystem.component.MmpCardVariant
 import com.mouzamappro.core.designsystem.theme.MmpRadius
@@ -121,7 +120,7 @@ fun HomeTabContent(
         HomeToolShortcut(
             title = "একক রূপান্তর",
             subtitle = "শতক, কাঠা, বিঘা, একর",
-            accentColor = colors.secondary,
+            accentColor = colors.secondaryForeground,
             icon = Icons.Outlined.SwapHoriz,
             badgeVariant = MmpBadgeVariant.Free,
             badgeText = "ফ্রি",
@@ -195,11 +194,16 @@ fun HomeTabContent(
                     style = typography.titleLarge,
                     color = colors.foreground,
                 )
-                MmpButton(
-                    text = "সব দেখুন (১১)",
-                    variant = MmpButtonVariant.Ghost,
+                TextButton(
                     onClick = { onNavigateToTab(MmpBottomTab.Tools) },
-                )
+                    modifier = Modifier.defaultMinSize(minHeight = 48.dp),
+                ) {
+                    Text(
+                        text = "সব দেখুন (১১)",
+                        style = typography.labelLarge,
+                        color = colors.primary,
+                    )
+                }
             }
 
             popularTools.chunked(2).forEach { rowTools ->
