@@ -47,6 +47,7 @@ fun MmpScreenScaffold(
     contentPadding: PaddingValues = PaddingValues(MmpSpacing.lg),
     verticalArrangement: Arrangement.Vertical = Arrangement.spacedBy(MmpSpacing.lg),
     containerColor: Color = MmpTheme.colors.background,
+    contentWindowInsets: WindowInsets = WindowInsets.safeDrawing,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Scaffold(
@@ -77,7 +78,7 @@ fun MmpScreenScaffold(
         },
         containerColor = containerColor,
         contentColor = MmpTheme.colors.foreground,
-        contentWindowInsets = WindowInsets.safeDrawing,
+        contentWindowInsets = contentWindowInsets,
     ) { innerPadding ->
         Box(
             modifier = Modifier

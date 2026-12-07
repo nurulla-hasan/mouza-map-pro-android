@@ -73,7 +73,7 @@
 
 ### Wave 1 — `auth-session` (`docs/specs/SPEC-auth-session.md`)
 - [x] **Slice 1.1** — `:core:network` `safeApiCallUnit`, `:feature:auth` Data/Domain (`AuthRemoteDataSource`, `GooglePkceHelper`, `DeviceInfoProvider`, `AuthRepository`, Safe Logout Guard) & JVM Unit Tests — **Done & Approved**
-- [ ] **Slice 1.2** — `:feature:auth` Bengali Compose UI (`Login`, `Register`, `VerifyOtp`, `ForgotPassword`), `mouzamappro://` Chrome Custom Tabs Deep Link & `:app` Navigation 3 Wiring — **Prompt Ready / Next for Left Hand**
+- [x] **Slice 1.2** — `:feature:auth` Bengali Compose UI (`Login`, `Register`, `VerifyOtp`, `ForgotPassword`), `mouzamappro://` Chrome Custom Tabs Deep Link & `:app` Navigation 3 Wiring — **Done & Approved**
 
 ### Upcoming Waves (per `docs/CAPABILITY_MAP.md`)
 - **Wave 1 (Core Product remaining):** `subscriptions-offline` → `profile-settings`, `broadcasts-inbox`, `surveyors-directory`, `calculations-cloud`
@@ -86,5 +86,5 @@
 
 ## 6. Immediate Next Actions (For Fresh Right-Hand Chat)
 
-1. Wait for / inspect Left Hand's **Wave 1 — Slice 1.2** output (`:feature:auth` Compose UI, Chrome Custom Tabs + `mouzamappro://` deep link, `:app` Navigation 3 integration).
-2. If Slice 1.2 passes review: commit & push to `origin/main`, update `docs/PROGRESS.md`, write `docs/specs/SPEC-subscriptions-offline.md`, and start **Wave 1 — `subscriptions-offline`**.
+1. Write `d:\PROJECTS\mouza-map-pro\app\docs\specs\SPEC-subscriptions-offline.md` grounded in `new/backend` (`subscriptions` & `offline-lease` routes/controllers) and `new/web` (`pricing`/`subscription` UI).
+2. Issue **Wave 1 — `subscriptions-offline` Slice 2.1** prompt for the Left Hand (plans & subscription DTOs/repo, Ed25519 signature verification via Tink/Ed25519 or pure Java `Ed25519` verify, 72h offline Pro lease cache + `MainUiState.isPro` live wiring, and unit tests).

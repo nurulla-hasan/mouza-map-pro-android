@@ -3,6 +3,7 @@ package com.mouzamappro.core.designsystem.component
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
@@ -33,6 +34,9 @@ fun MmpConfirmationDialog(
     isDestructive: Boolean = false,
     isLoading: Boolean = false,
     icon: ImageVector? = null,
+    secondaryActionText: String? = null,
+    onSecondaryAction: (() -> Unit)? = null,
+    isSecondaryDestructive: Boolean = false,
 ) {
     val colors = MmpTheme.colors
     val typography = MmpTheme.typography
@@ -47,27 +51,64 @@ fun MmpConfirmationDialog(
         dismissOnBackPress = !isLoading,
         dismissOnClickOutside = !isLoading,
         footer = {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(MmpSpacing.sm, Alignment.End),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                MmpButton(
-                    text = dismissText,
-                    variant = MmpButtonVariant.Outline,
-                    enabled = !isLoading,
-                    onClick = onDismiss,
-                )
-                MmpButton(
-                    text = confirmText,
-                    variant = if (isDestructive) {
-                        MmpButtonVariant.Destructive
-                    } else {
-                        MmpButtonVariant.Primary
-                    },
-                    isLoading = isLoading,
-                    onClick = onConfirm,
-                )
+            if (secondaryActionText != null && onSecondaryAction != null) {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(MmpSpacing.sm),
+                ) {
+                    MmpButton(
+                        text = confirmText,
+                        variant = if (isDestructive) {
+                            MmpButtonVariant.Destructive
+                        } else {
+                            MmpButtonVariant.Primary
+                        },
+                        isLoading = isLoading,
+                        modifier = Modifier.fillMaxWidth(),
+                        onClick = onConfirm,
+                    )
+                    MmpButton(
+                        text = secondaryActionText,
+                        variant = if (isSecondaryDestructive) {
+                            MmpButtonVariant.Destructive
+                        } else {
+                            MmpButtonVariant.Outline
+                        },
+                        enabled = !isLoading,
+                        modifier = Modifier.fillMaxWidth(),
+                        onClick = onSecondaryAction,
+                    )
+                    MmpButton(
+                        text = dismissText,
+                        variant = MmpButtonVariant.Ghost,
+                        enabled = !isLoading,
+                        modifier = Modifier.fillMaxWidth(),
+                        onClick = onDismiss,
+                    )
+                }
+            } else {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(MmpSpacing.sm, Alignment.End),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    MmpButton(
+                        text = dismissText,
+                        variant = MmpButtonVariant.Outline,
+                        enabled = !isLoading,
+                        onClick = onDismiss,
+                    )
+                    MmpButton(
+                        text = confirmText,
+                        variant = if (isDestructive) {
+                            MmpButtonVariant.Destructive
+                        } else {
+                            MmpButtonVariant.Primary
+                        },
+                        isLoading = isLoading,
+                        onClick = onConfirm,
+                    )
+                }
             }
         },
     ) {

@@ -9,8 +9,10 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -18,6 +20,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
@@ -29,8 +32,11 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -46,7 +52,6 @@ import androidx.core.net.toUri
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
-import com.mouzamappro.app.BuildConfig
 import com.mouzamappro.app.MainEffect
 import com.mouzamappro.app.MainUiState
 import com.mouzamappro.app.version.AppUpdateState
@@ -65,7 +70,6 @@ import com.mouzamappro.core.designsystem.component.MmpOfflineBanner
 import com.mouzamappro.core.designsystem.component.MmpScreenScaffold
 import com.mouzamappro.core.designsystem.component.MmpSnackbarHost
 import com.mouzamappro.core.designsystem.component.MmpSnackbarTone
-import com.mouzamappro.core.designsystem.component.MmpThemeToggle
 import com.mouzamappro.core.designsystem.component.MmpTopBar
 import com.mouzamappro.core.designsystem.component.showMmpSnackbar
 import com.mouzamappro.core.designsystem.icon.MmpIcons
@@ -73,6 +77,11 @@ import com.mouzamappro.core.designsystem.theme.MmpRadius
 import com.mouzamappro.core.designsystem.theme.MmpSpacing
 import com.mouzamappro.core.designsystem.theme.MmpTheme
 import com.mouzamappro.core.designsystem.theme.MmpThemeMode
+import com.mouzamappro.feature.auth.presentation.ForgotPasswordScreen
+import com.mouzamappro.feature.auth.presentation.LoginScreen
+import com.mouzamappro.feature.auth.presentation.RegisterScreen
+import com.mouzamappro.feature.auth.presentation.SafeLogoutDialog
+import com.mouzamappro.feature.auth.presentation.VerifyOtpScreen
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 
@@ -84,14 +93,20 @@ fun MmpAppShell(
     onThemeModeSelected: (MmpThemeMode) -> Unit,
     onDismissOptionalUpdate: () -> Unit,
     onTriggerSync: () -> Unit,
+    onLogoutClick: () -> Unit,
+    onSyncAndLogout: () -> Unit,
+    onForceLogout: () -> Unit,
+    onDismissLogoutDialog: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val backStack = rememberNavBackStack(AppTabRoute.HomeTab)
     val currentRoute = backStack.lastOrNull()
+    val isAuthRoute = currentRoute.isAuthRoute()
     val currentTab = MmpBottomTab.fromRoute(currentRoute)
     val snackbarHostState = remember { SnackbarHostState() }
     val coroutineScope = rememberCoroutineScope()
     val context = LocalContext.current
+    var pendingLoginBanner by remember { mutableStateOf<String?>(null) }
 
     val selectTab: (MmpBottomTab) -> Unit = { tab ->
         if (currentRoute != tab.route) {
@@ -101,6 +116,18 @@ fun MmpAppShell(
             if (tab.route != AppTabRoute.HomeTab) {
                 backStack.add(tab.route)
             }
+        }
+    }
+
+    val navigateToLogin: () -> Unit = {
+        if (backStack.lastOrNull() != AuthRoute.Login) {
+            backStack.add(AuthRoute.Login)
+        }
+    }
+
+    val popAuthRoutes: () -> Unit = {
+        while (backStack.size > 1 && backStack.lastOrNull().isAuthRoute()) {
+            backStack.removeAt(backStack.lastIndex)
         }
     }
 
@@ -117,10 +144,22 @@ fun MmpAppShell(
         effects.collect { effect ->
             when (effect) {
                 is MainEffect.ShowSessionRevoked -> {
+                    navigateToLogin()
                     snackbarHostState.showMmpSnackbar(
                         message = effect.messageBn,
                         tone = MmpSnackbarTone.Error,
                     )
+                }
+
+                is MainEffect.ShowSnackbar -> {
+                    snackbarHostState.showMmpSnackbar(
+                        message = effect.messageBn,
+                        tone = if (effect.isError) MmpSnackbarTone.Error else MmpSnackbarTone.Success,
+                    )
+                }
+
+                MainEffect.OpenLoginForGoogleCallback -> {
+                    navigateToLogin()
                 }
             }
         }
@@ -129,58 +168,72 @@ fun MmpAppShell(
     MmpScreenScaffold(
         modifier = modifier,
         applyBottomBarNavigationPadding = false,
-        topBar = {
-            if (currentTab == MmpBottomTab.Home) {
-                MmpTopBar(
-                    title = "",
-                    leadingContent = {
-                        MmpLogo(size = MmpLogoSize.Small)
-                    },
-                    actions = {
-                        TopBarNotificationButton(
-                            unreadCount = 0,
-                            onClick = showNoAnnouncements,
-                        )
-                        TopBarAvatarButton(
-                            userName = uiState.userName,
-                            isPro = uiState.isPro,
-                            onClick = { selectTab(MmpBottomTab.Profile) },
-                        )
-                    },
-                )
-            } else {
-                MmpTopBar(
-                    title = currentTab.labelBn,
-                    actions = {
-                        TopBarNotificationButton(
-                            unreadCount = 0,
-                            onClick = showNoAnnouncements,
-                        )
-                        TopBarAvatarButton(
-                            userName = uiState.userName,
-                            isPro = uiState.isPro,
-                            onClick = { selectTab(MmpBottomTab.Profile) },
-                        )
-                    },
-                )
+        contentPadding = if (isAuthRoute) PaddingValues(0.dp) else PaddingValues(MmpSpacing.lg),
+        contentWindowInsets = if (isAuthRoute) WindowInsets(0, 0, 0, 0) else WindowInsets.safeDrawing,
+        topBar = if (isAuthRoute) {
+            null
+        } else {
+            {
+                if (currentTab == MmpBottomTab.Home) {
+                    MmpTopBar(
+                        title = "",
+                        leadingContent = {
+                            MmpLogo(size = MmpLogoSize.Small)
+                        },
+                        actions = {
+                            TopBarNotificationButton(
+                                unreadCount = 0,
+                                onClick = showNoAnnouncements,
+                            )
+                            TopBarAvatarButton(
+                                userName = uiState.userName,
+                                isPro = uiState.isPro,
+                                onClick = { selectTab(MmpBottomTab.Profile) },
+                            )
+                        },
+                    )
+                } else {
+                    MmpTopBar(
+                        title = currentTab.labelBn,
+                        actions = {
+                            TopBarNotificationButton(
+                                unreadCount = 0,
+                                onClick = showNoAnnouncements,
+                            )
+                            TopBarAvatarButton(
+                                userName = uiState.userName,
+                                isPro = uiState.isPro,
+                                onClick = { selectTab(MmpBottomTab.Profile) },
+                            )
+                        },
+                    )
+                }
             }
         },
-        offlineBanner = {
-            MmpOfflineBanner(
-                isOffline = !uiState.isOnline,
-                pendingSyncCount = uiState.pendingSyncCount,
-                actionText = if (uiState.isOnline && uiState.pendingSyncCount > 0) "সিঙ্ক" else null,
-                onActionClick = onTriggerSync,
-            )
+        offlineBanner = if (isAuthRoute) {
+            null
+        } else {
+            {
+                MmpOfflineBanner(
+                    isOffline = !uiState.isOnline,
+                    pendingSyncCount = uiState.pendingSyncCount,
+                    actionText = if (uiState.isOnline && uiState.pendingSyncCount > 0) "সিঙ্ক" else null,
+                    onActionClick = onTriggerSync,
+                )
+            }
         },
         snackbarHost = {
             MmpSnackbarHost(hostState = snackbarHostState)
         },
-        bottomBar = {
-            MmpBottomNavigationBar(
-                selectedTab = currentTab,
-                onTabSelected = selectTab,
-            )
+        bottomBar = if (isAuthRoute) {
+            null
+        } else {
+            {
+                MmpBottomNavigationBar(
+                    selectedTab = currentTab,
+                    onTabSelected = selectTab,
+                )
+            }
         },
     ) {
         NavDisplay(
@@ -223,12 +276,93 @@ fun MmpAppShell(
                     )
                 }
                 entry<AppTabRoute.ProfileTab> {
-                    ProfileTabPlaceholder(
+                    ProfileTabContent(
                         uiState = uiState,
                         onThemeModeSelected = onThemeModeSelected,
+                        onOpenLogin = navigateToLogin,
+                        onOpenRegister = { backStack.add(AuthRoute.Register) },
+                        onTriggerSync = onTriggerSync,
+                        onLogoutClick = onLogoutClick,
+                    )
+                }
+                entry<AuthRoute.Login> {
+                    val banner = pendingLoginBanner
+                    LaunchedEffect(banner) {
+                        if (banner != null) {
+                            pendingLoginBanner = null
+                        }
+                    }
+                    LoginScreen(
+                        initialBannerMessage = banner,
+                        onNavigateBack = {
+                            if (backStack.size > 1) {
+                                backStack.removeAt(backStack.lastIndex)
+                            }
+                        },
+                        onNavigateToRegister = { backStack.add(AuthRoute.Register) },
+                        onNavigateToForgotPassword = { backStack.add(AuthRoute.ForgotPassword) },
+                        onAuthenticated = popAuthRoutes,
+                    )
+                }
+                entry<AuthRoute.Register> {
+                    RegisterScreen(
+                        onNavigateBack = {
+                            if (backStack.size > 1) {
+                                backStack.removeAt(backStack.lastIndex)
+                            }
+                        },
+                        onNavigateToLogin = {
+                            if (backStack.size > 1 && backStack.lastOrNull() == AuthRoute.Register) {
+                                backStack.removeAt(backStack.lastIndex)
+                            }
+                            navigateToLogin()
+                        },
+                        onNavigateToVerifyOtp = { email ->
+                            backStack.add(AuthRoute.VerifyOtp(email))
+                        },
+                    )
+                }
+                entry<AuthRoute.VerifyOtp> { route ->
+                    VerifyOtpScreen(
+                        email = route.email,
+                        onNavigateBack = {
+                            if (backStack.size > 1) {
+                                backStack.removeAt(backStack.lastIndex)
+                            }
+                        },
+                        onAuthenticated = popAuthRoutes,
+                    )
+                }
+                entry<AuthRoute.ForgotPassword> {
+                    ForgotPasswordScreen(
+                        onNavigateBack = {
+                            if (backStack.size > 1) {
+                                backStack.removeAt(backStack.lastIndex)
+                            }
+                        },
+                        onPasswordResetCompleted = { messageBn ->
+                            pendingLoginBanner = messageBn
+                            while (backStack.size > 1 && backStack.lastOrNull() != AuthRoute.Login) {
+                                backStack.removeAt(backStack.lastIndex)
+                            }
+                            if (backStack.lastOrNull() != AuthRoute.Login) {
+                                backStack.add(AuthRoute.Login)
+                            }
+                        },
                     )
                 }
             },
+        )
+    }
+
+    val logoutPendingCount = uiState.logoutPendingCount
+    if (logoutPendingCount != null) {
+        SafeLogoutDialog(
+            pendingCount = logoutPendingCount,
+            isLoading = uiState.isLoggingOut,
+            onSyncAndLogout = onSyncAndLogout,
+            onForceLogout = onForceLogout,
+            onDismiss = onDismissLogoutDialog,
         )
     }
 
@@ -477,66 +611,6 @@ private fun TabPlaceholderContent(
             title = title,
             subtitle = subtitle,
             icon = icon,
-            modifier = Modifier.fillMaxWidth(),
-        )
-    }
-}
-
-@Composable
-private fun ProfileTabPlaceholder(
-    uiState: MainUiState,
-    onThemeModeSelected: (MmpThemeMode) -> Unit,
-) {
-    Column(
-        modifier = Modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.spacedBy(MmpSpacing.lg),
-    ) {
-        MmpCard(
-            variant = MmpCardVariant.Outlined,
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Column(verticalArrangement = Arrangement.spacedBy(MmpSpacing.md)) {
-                Text(
-                    text = "থিম পছন্দ",
-                    style = MmpTheme.typography.titleMedium,
-                    color = MmpTheme.colors.cardForeground,
-                )
-                MmpThemeToggle(
-                    selectedMode = uiState.themeMode,
-                    onModeSelected = onThemeModeSelected,
-                )
-            }
-        }
-
-        MmpCard(
-            variant = MmpCardVariant.Outlined,
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = "অ্যাপ সংস্করণ",
-                    style = MmpTheme.typography.titleMedium,
-                    color = MmpTheme.colors.cardForeground,
-                )
-                MmpBadge(
-                    text = "সংস্করণ ${BuildConfig.VERSION_NAME}",
-                    variant = MmpBadgeVariant.Neutral,
-                )
-            }
-        }
-
-        MmpEmptyState(
-            title = uiState.userName ?: "প্রোফাইল",
-            subtitle = if (uiState.isAuthenticated) {
-                "সক্রিয় সেশন সংযুক্ত রয়েছে।"
-            } else {
-                "পরবর্তী ধাপে লগইন ও সাবস্ক্রিপশন ব্যবস্থাপনা যুক্ত হবে।"
-            },
-            icon = MmpIcons.User,
             modifier = Modifier.fillMaxWidth(),
         )
     }

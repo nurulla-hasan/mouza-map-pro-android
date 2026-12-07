@@ -1,5 +1,6 @@
 package com.mouzamappro.app
 
+import android.content.Intent
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mouzamappro.app.version.AppUpdateState
@@ -7,6 +8,7 @@ import com.mouzamappro.app.version.AppVersionComparator
 import com.mouzamappro.core.common.AppResult
 import com.mouzamappro.core.common.SessionEvent
 import com.mouzamappro.core.common.SessionEventBus
+import com.mouzamappro.core.common.toBengaliMessage
 import com.mouzamappro.core.database.dao.PendingMutationDao
 import com.mouzamappro.core.designsystem.theme.MmpThemeMode
 import com.mouzamappro.core.network.AppConfigRemoteDataSource
@@ -14,6 +16,9 @@ import com.mouzamappro.core.offline.NetworkMonitor
 import com.mouzamappro.core.offline.OfflineSyncScheduler
 import com.mouzamappro.core.offline.SessionData
 import com.mouzamappro.core.offline.SessionStore
+import com.mouzamappro.feature.auth.data.GoogleAuthCallbackCoordinator
+import com.mouzamappro.feature.auth.domain.AuthRepository
+import com.mouzamappro.feature.auth.domain.LogoutResult
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -35,11 +40,18 @@ data class MainUiState(
     val isAuthenticated: Boolean = false,
     val isPro: Boolean = false,
     val userName: String? = null,
+    val userEmail: String? = null,
+    val userRole: String? = null,
+    val subscriptionEndDate: String? = null,
+    val isLoggingOut: Boolean = false,
+    val logoutPendingCount: Int? = null,
 )
 
 /** One-shot shell effects observed by [com.mouzamappro.app.navigation.MmpAppShell]. */
 sealed interface MainEffect {
     data class ShowSessionRevoked(val messageBn: String) : MainEffect
+    data class ShowSnackbar(val messageBn: String, val isError: Boolean = false) : MainEffect
+    data object OpenLoginForGoogleCallback : MainEffect
 }
 
 @HiltViewModel
@@ -50,9 +62,14 @@ class MainViewModel @Inject constructor(
     private val sessionEventBus: SessionEventBus,
     pendingMutationDao: PendingMutationDao,
     private val offlineSyncScheduler: OfflineSyncScheduler,
+    private val authRepository: AuthRepository,
+    private val googleAuthCallbackCoordinator: GoogleAuthCallbackCoordinator,
 ) : ViewModel() {
 
     private val _updateState = MutableStateFlow<AppUpdateState>(AppUpdateState.None)
+    private val _isLoggingOut = MutableStateFlow(false)
+    private val _logoutPendingCount = MutableStateFlow<Int?>(null)
+
     private val _effects = Channel<MainEffect>(Channel.BUFFERED)
     val effects: Flow<MainEffect> = _effects.receiveAsFlow()
 
@@ -61,7 +78,16 @@ class MainViewModel @Inject constructor(
         networkMonitor.isOnline,
         pendingMutationDao.observePendingCount(),
         _updateState,
-    ) { session, isOnline, pendingCount, updateState ->
+        _isLoggingOut,
+        _logoutPendingCount,
+    ) { values ->
+        val session = values[0] as SessionData
+        val isOnline = values[1] as Boolean
+        val pendingCount = values[2] as Int
+        val updateState = values[3] as AppUpdateState
+        val isLoggingOut = values[4] as Boolean
+        val logoutPendingCount = values[5] as Int?
+
         MainUiState(
             themeMode = session.themeMode.toMmpThemeMode(),
             isOnline = isOnline,
@@ -70,6 +96,11 @@ class MainViewModel @Inject constructor(
             isAuthenticated = session.isAuthenticated,
             isPro = session.isSubscribed,
             userName = session.userName,
+            userEmail = session.userEmail,
+            userRole = session.userRole,
+            subscriptionEndDate = session.subscriptionEndDate,
+            isLoggingOut = isLoggingOut,
+            logoutPendingCount = logoutPendingCount,
         )
     }.stateIn(
         scope = viewModelScope,
@@ -81,6 +112,16 @@ class MainViewModel @Inject constructor(
         offlineSyncScheduler.schedulePeriodicBroadcastCheck()
         checkAppVersion()
         observeSessionEvents()
+    }
+
+    fun onDeepLinkIntent(intent: Intent?): Boolean {
+        val handled = googleAuthCallbackCoordinator.handleUri(intent?.data)
+        if (handled) {
+            viewModelScope.launch {
+                _effects.send(MainEffect.OpenLoginForGoogleCallback)
+            }
+        }
+        return handled
     }
 
     fun onThemeModeSelected(mode: MmpThemeMode) {
@@ -99,6 +140,89 @@ class MainViewModel @Inject constructor(
         offlineSyncScheduler.enqueueImmediateSync()
     }
 
+    fun onLogoutRequested() {
+        if (_isLoggingOut.value) return
+        viewModelScope.launch {
+            _isLoggingOut.value = true
+            when (val result = authRepository.logout(force = false)) {
+                is AppResult.Success -> {
+                    _isLoggingOut.value = false
+                    when (val outcome = result.data) {
+                        LogoutResult.LoggedOut -> {
+                            _logoutPendingCount.value = null
+                            _effects.send(
+                                MainEffect.ShowSnackbar(
+                                    messageBn = "সফলভাবে লগআউট সম্পন্ন হয়েছে।",
+                                    isError = false,
+                                ),
+                            )
+                        }
+
+                        is LogoutResult.BlockedByPendingSync -> {
+                            _logoutPendingCount.value = outcome.pendingCount
+                        }
+                    }
+                }
+
+                is AppResult.Error -> {
+                    _isLoggingOut.value = false
+                    _effects.send(
+                        MainEffect.ShowSnackbar(
+                            messageBn = result.error.toBengaliMessage(),
+                            isError = true,
+                        ),
+                    )
+                }
+            }
+        }
+    }
+
+    fun onSyncAndLogout() {
+        offlineSyncScheduler.enqueueImmediateSync()
+        _logoutPendingCount.value = null
+        viewModelScope.launch {
+            _effects.send(
+                MainEffect.ShowSnackbar(
+                    messageBn = "অফলাইন হিসাব সিঙ্ক শুরু হয়েছে। সিঙ্ক সম্পন্ন হলে আবার লগআউট করুন।",
+                    isError = false,
+                ),
+            )
+        }
+    }
+
+    fun onForceLogout() {
+        if (_isLoggingOut.value) return
+        _logoutPendingCount.value = null
+        viewModelScope.launch {
+            _isLoggingOut.value = true
+            when (val result = authRepository.logout(force = true)) {
+                is AppResult.Success -> {
+                    _isLoggingOut.value = false
+                    _effects.send(
+                        MainEffect.ShowSnackbar(
+                            messageBn = "লগআউট সম্পন্ন হয়েছে।",
+                            isError = false,
+                        ),
+                    )
+                }
+
+                is AppResult.Error -> {
+                    _isLoggingOut.value = false
+                    _effects.send(
+                        MainEffect.ShowSnackbar(
+                            messageBn = result.error.toBengaliMessage(),
+                            isError = true,
+                        ),
+                    )
+                }
+            }
+        }
+    }
+
+    fun onDismissLogoutDialog() {
+        _logoutPendingCount.value = null
+    }
+
     private fun checkAppVersion() {
         viewModelScope.launch {
             when (val result = appConfigRemoteDataSource.getVersionConfig()) {
@@ -108,6 +232,7 @@ class MainViewModel @Inject constructor(
                         config = result.data,
                     )
                 }
+
                 is AppResult.Error -> {
                     // Fail open silently on startup network error so offline usage is never blocked.
                 }

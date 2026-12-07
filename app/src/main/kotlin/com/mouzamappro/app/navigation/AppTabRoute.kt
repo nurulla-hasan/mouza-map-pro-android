@@ -25,6 +25,25 @@ sealed interface AppTabRoute : NavKey {
     data object ProfileTab : AppTabRoute
 }
 
+/** Type-safe Navigation 3 keys for full-screen authentication routes. */
+@Serializable
+sealed interface AuthRoute : NavKey {
+
+    @Serializable
+    data object Login : AuthRoute
+
+    @Serializable
+    data object Register : AuthRoute
+
+    @Serializable
+    data class VerifyOtp(val email: String) : AuthRoute
+
+    @Serializable
+    data object ForgotPassword : AuthRoute
+}
+
+fun NavKey?.isAuthRoute(): Boolean = this is AuthRoute
+
 /** Bottom navigation tab metadata in Bengali. */
 enum class MmpBottomTab(
     val route: AppTabRoute,
