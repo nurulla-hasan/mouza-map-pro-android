@@ -3,6 +3,7 @@ package com.mouzamappro.app.navigation
 import android.content.Context
 import android.content.Intent
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -144,12 +145,9 @@ fun MmpAppShell(
                             unreadCount = 0,
                             onClick = showNoAnnouncements,
                         )
-                        MmpBadge(
-                            text = if (uiState.isAuthenticated) "PRO" else "ফ্রি",
-                            variant = if (uiState.isAuthenticated) MmpBadgeVariant.Pro else MmpBadgeVariant.Free,
-                        )
                         TopBarAvatarButton(
                             userName = uiState.userName,
+                            isPro = uiState.isPro,
                             onClick = { selectTab(MmpBottomTab.Profile) },
                         )
                     },
@@ -164,6 +162,7 @@ fun MmpAppShell(
                         )
                         TopBarAvatarButton(
                             userName = uiState.userName,
+                            isPro = uiState.isPro,
                             onClick = { selectTab(MmpBottomTab.Profile) },
                         )
                     },
@@ -277,28 +276,63 @@ private fun TopBarNotificationButton(
 @Composable
 private fun TopBarAvatarButton(
     userName: String?,
+    isPro: Boolean,
     onClick: () -> Unit,
 ) {
     val colors = MmpTheme.colors
     val initial = userName?.trim()?.firstOrNull()?.uppercase() ?: "ম"
+    val rainbowRing = Brush.sweepGradient(
+        listOf(
+            colors.primary,
+            colors.blueprint,
+            colors.plum,
+            colors.clay,
+            colors.gold,
+            colors.primary,
+        ),
+    )
 
     IconButton(
         onClick = onClick,
         modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp),
     ) {
-        Box(
-            modifier = Modifier
-                .size(34.dp)
-                .clip(CircleShape)
-                .background(colors.accent),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                text = initial,
-                style = MmpTheme.typography.titleMedium,
-                color = colors.accentForeground,
-                maxLines = 1,
-            )
+        if (isPro) {
+            Box(
+                modifier = Modifier
+                    .size(38.dp)
+                    .clip(CircleShape)
+                    .background(rainbowRing)
+                    .padding(2.dp)
+                    .clip(CircleShape)
+                    .background(colors.card)
+                    .padding(1.5.dp)
+                    .clip(CircleShape)
+                    .background(colors.accent),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = initial,
+                    style = MmpTheme.typography.titleMedium,
+                    color = colors.accentForeground,
+                    maxLines = 1,
+                )
+            }
+        } else {
+            Box(
+                modifier = Modifier
+                    .size(34.dp)
+                    .clip(CircleShape)
+                    .background(colors.accent)
+                    .border(1.dp, colors.border, CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = initial,
+                    style = MmpTheme.typography.titleMedium,
+                    color = colors.accentForeground,
+                    maxLines = 1,
+                )
+            }
         }
     }
 }

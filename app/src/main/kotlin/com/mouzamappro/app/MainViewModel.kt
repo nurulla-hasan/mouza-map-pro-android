@@ -33,6 +33,7 @@ data class MainUiState(
     val pendingSyncCount: Int = 0,
     val updateState: AppUpdateState = AppUpdateState.None,
     val isAuthenticated: Boolean = false,
+    val isPro: Boolean = false,
     val userName: String? = null,
 )
 
@@ -67,6 +68,7 @@ class MainViewModel @Inject constructor(
             pendingSyncCount = pendingCount,
             updateState = updateState,
             isAuthenticated = session.isAuthenticated,
+            isPro = session.isSubscribed,
             userName = session.userName,
         )
     }.stateIn(
