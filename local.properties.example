@@ -1,0 +1,5 @@
+## Copy this file to local.properties and adjust values for your local environment.
+## Do not commit local.properties or private keys to version control.
+sdk.dir=C\:\\Users\\USERNAME\\AppData\\Local\\Android\\Sdk
+API_BASE_URL=http://10.0.2.2:5000/api/v1
+PRO_OFFLINE_PUB_KEY=

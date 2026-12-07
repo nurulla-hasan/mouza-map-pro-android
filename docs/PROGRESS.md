@@ -1,0 +1,82 @@
+# Mouza Map Pro Android (`app/`) — Progress & Handoff State
+
+> **Purpose:** Single source of truth for starting a fresh **Right-Hand (Architect / Reviewer)** chat at any time without losing context, locked decisions, toolchain facts, or git state. Update this file after every approved slice.
+
+---
+
+## 1. Role Split & Workflow Rules
+
+- **Right Hand (এই চ্যাট / Architect & Reviewer):**
+  - Architecture, module specs (`docs/specs/SPEC-<module-id>.md`), writing slice-by-slice prompts for the coding agent (always including `JAVA_HOME`, recommended model tier, fresh-chat reminder, and a token-efficiency rule), read-only code review of coding-agent outputs, and git commit + push to `origin/main` after each approved slice.
+  - **NEVER** write Kotlin/Gradle application code in the Right-Hand chat (unless user explicitly asks for a small `new/web` or `new/backend` polish fix).
+- **Left Hand (বাম হাত / Coding Agent):**
+  - Runs in a fresh chat per slice to write actual Kotlin/Compose/Gradle code and run `.\gradlew.bat` verification.
+- **Zero Legacy Reuse (STRICT):**
+  - **NEVER** read, inspect, copy, or reference anything inside `d:\PROJECTS\mouza-map-pro\old\app`.
+- **Language & Style:**
+  - Respond concisely in natural **Bengali**, keeping technical identifiers, file paths, and flags in English backticks with clickable `file://` links.
+
+---
+
+## 2. Locked Product & Architecture Decisions
+
+- **Platform & Identity:** Native Android only (`applicationId = "com.mouzamappro.app"`, URI scheme `mouzamappro`). iOS users use `new/web`.
+- **Language:** **Bengali-only UI (`bn-BD`)**; no English/i18n toggle.
+- **Scope:** All user-facing features + all **11 land-surveying tools** from `new/web` + **full field-ready offline support** (72h Ed25519 Signed Offline Pro Lease, Room DB local persistence, WorkManager background sync via `/calculations/offline-recovery`, cached directory/plans/broadcasts). Admin panel and marketing/blog pages are out of scope.
+- **Maps:** Free open-source **MapLibre Android Native** (`org.maplibre.gl:android-sdk`) + free OSM/satellite XYZ tiles. **NO paid Google Maps SDK.**
+- **Notifications (Option A):** In-App Broadcast Inbox (`GET /api/v1/broadcasts/active` + Room cache + unread bell badge) + live foreground banner + `WorkManager` periodic (2–6h) local notifications. **NO Firebase/FCM.**
+- **Session Policy (Web-Identical Single Session):** Single active session (`SESSION_REVOKED` auto-logout), NOT hard 1:1 admin-only lock. App sends `deviceId`, `deviceName`, `deviceModel` on login; 72h offline lease is wiped immediately on `SESSION_REVOKED` when back online. Admin web UI (`/admin/device-locks`) was also updated to **"Active Sessions & Devices"** supporting both Web + Mobile App sessions.
+- **Edge-to-Edge & Keyboard-Safe Modals:** Strict enforcement of `AGENTS.md` + `docs/DESIGN_SYSTEM.md` Section 5 (`enableEdgeToEdge()`, `android:windowSoftInputMode="adjustResize"`, zero hardcoded system bar heights, reactive `WindowInsets`, `DialogProperties(decorFitsSystemWindows = false, usePlatformDefaultWidth = false)` in `MmpDialog`, `contentWindowInsets = { WindowInsets(0, 0, 0, 0) }` + `navigationBarsPadding().imePadding()` in `MmpBottomSheet`).
+
+---
+
+## 3. Verified Toolchain & Git State
+
+- **Workspace:** `d:\PROJECTS\mouza-map-pro\app\`
+- **JDK:** `JAVA_HOME=C:\Users\golap\.jdks\jbr-21.0.11`
+- **Gradle Wrapper:** Gradle `9.6.0` (`.\gradlew.bat`)
+- **Stack (`app/gradle/libs.versions.toml`):**
+  - AGP `9.5.3` (built-in Kotlin `2.4.21` — NO `kotlin-android`, NO `kapt`)
+  - Hilt `2.61` + KSP `2.3.15` + AndroidX Hilt `1.4.0`
+  - `compileSdk = 37.2` (`release(37) { minorApiLevel = 2 }`), `minSdk = 26`, `targetSdk = 36`
+  - Compose BOM `2026.12.00`, Navigation 3 `1.2.2`, Room `2.8.5`, Ktor `3.6.2`, Kotlinx Serialization `1.13.0`, Tink `1.24.0`, DataStore `1.3.0`, Work `2.12.0`, Coil `3.6.3`, MapLibre `13.8.0`.
+- **Source Layout:** Kotlin sources live under `src/main/kotlin/`, unit tests under `src/test/kotlin/`.
+- **Git & GitHub:**
+  - `.git` initialized in `d:\PROJECTS\mouza-map-pro\app\` on branch `main`.
+  - `origin` set to `https://github.com/nurulla-hasan/mouza-map-pro-android.git`.
+  - Initial Wave 0 (Slices 0.1–0.3) commit pushed to `origin/main`.
+
+---
+
+## 4. Foundational Docs Index
+
+- `d:\PROJECTS\mouza-map-pro\app\AGENTS.md` — Engineering constitution
+- `d:\PROJECTS\mouza-map-pro\app\docs\CAPABILITY_MAP.md` — 18 modules across Waves 0–3
+- `d:\PROJECTS\mouza-map-pro\app\docs\SPEC.md` — Master app spec & build/test commands
+- `d:\PROJECTS\mouza-map-pro\app\docs\DESIGN_SYSTEM.md` — OKLCH→ARGB tokens, typography, common components, Edge-to-Edge/IME contract
+- `d:\PROJECTS\mouza-map-pro\app\docs\API_AND_OFFLINE_CONTRACT.md` — Backend endpoints, Bengali errors, Tink+DataStore, single-flight refresh, Ed25519 lease, Room tables
+- `d:\PROJECTS\mouza-map-pro\app\docs\specs\SPEC-app-foundation.md` — Wave 0 Slices `0.1`–`0.4`
+
+---
+
+## 5. Module & Slice Progress
+
+### Wave 0 — `app-foundation`
+- [x] **Slice 0.1** — Gradle Multi-Module Skeleton (`:app`, `:core:common`, `:core:designsystem`, `:core:network`, `:core:database`, `:core:offline`) — **Done & Approved**
+- [x] **Slice 0.2** — Design System (`:core:designsystem`, bundled `Anek Bangla` + `Geist Mono`, Light/Dark/`sheet*` tokens, 25+ primitives, WindowInsets/IME-safe scaffolds/dialogs/sheets, previews, JVM tests) — **Done & Approved**
+- [x] **Slice 0.3** — Core Common, Tink Encrypted Store & Ktor Network (`:core:common`, `:core:offline`, `:core:network`) — **Done & Approved**
+- [ ] **Slice 0.4** — Room Database (`MmpDatabase` v1 + DAOs), WorkManager sync base, Navigation 3 5-tab Bengali shell (`হোম`, `টুলস`, `সার্ভেয়ার`, `হিসাব`, `প্রোফাইল`), startup `/app-config/version` check, `StrictMode` — **Prompt Ready / Next for Left Hand**
+
+### Upcoming Waves (per `docs/CAPABILITY_MAP.md`)
+- **Wave 1 (Core Product):** `auth-session` → `subscriptions-offline` → `profile-settings`, `broadcasts-inbox`, `surveyors-directory`, `calculations-cloud`
+- **Wave 2 (Standard Tools):** `tool-unit-converter` → `tool-inheritance` → `tool-bontok` → `tool-demarcation-sheet`
+- **Wave 3 (GIS / Drawing Tools):** `tool-land-measurement` → `tool-sarjomin-maap` → `tool-tracer` → `tool-pantagraph` → `tool-map-joint` → `tool-mouza-geo` → `tool-kmz-viewer`
+
+*(Before issuing slices for any Wave 1–3 module, first write `d:\PROJECTS\mouza-map-pro\app\docs\specs\SPEC-<module-id>.md` matching `new/web` & `new/backend` parity.)*
+
+---
+
+## 6. Immediate Next Actions (For Fresh Right-Hand Chat)
+
+1. Wait for / inspect Left Hand's **Slice 0.4** output (`:core:database`, `WorkManager` sync base, Navigation 3 5-tab shell, startup version check, `StrictMode`).
+2. If Slice 0.4 passes review: commit & push to `origin/main`, update `docs/PROGRESS.md`, and write `docs/specs/SPEC-auth-session.md` to kick off Wave 1.
