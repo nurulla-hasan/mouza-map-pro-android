@@ -1,18 +1,8 @@
 package com.mouzamappro.app.navigation
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Calculate
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.People
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.ReceiptLong
-import androidx.compose.material.icons.outlined.Calculate
-import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.People
-import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material.icons.outlined.ReceiptLong
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.navigation3.runtime.NavKey
+import com.mouzamappro.core.designsystem.icon.MmpIcons
 import kotlinx.serialization.Serializable
 
 /** Type-safe Navigation 3 keys for the 5 bottom-navigation tabs. */
@@ -45,32 +35,32 @@ enum class MmpBottomTab(
     Home(
         route = AppTabRoute.HomeTab,
         labelBn = "হোম",
-        icon = Icons.Outlined.Home,
-        selectedIcon = Icons.Filled.Home,
+        icon = MmpIcons.Home,
+        selectedIcon = MmpIcons.Home,
     ),
     Surveyors(
         route = AppTabRoute.SurveyorsTab,
         labelBn = "সার্ভেয়ার",
-        icon = Icons.Outlined.People,
-        selectedIcon = Icons.Filled.People,
+        icon = MmpIcons.Users,
+        selectedIcon = MmpIcons.Users,
     ),
     Tools(
         route = AppTabRoute.ToolsTab,
         labelBn = "টুলস",
-        icon = Icons.Outlined.Calculate,
-        selectedIcon = Icons.Filled.Calculate,
+        icon = MmpIcons.Compass,
+        selectedIcon = MmpIcons.Compass,
     ),
     Calculations(
         route = AppTabRoute.CalculationsTab,
         labelBn = "হিসাব",
-        icon = Icons.Outlined.ReceiptLong,
-        selectedIcon = Icons.Filled.ReceiptLong,
+        icon = MmpIcons.FileText,
+        selectedIcon = MmpIcons.FileText,
     ),
     Profile(
         route = AppTabRoute.ProfileTab,
         labelBn = "প্রোফাইল",
-        icon = Icons.Outlined.Person,
-        selectedIcon = Icons.Filled.Person,
+        icon = MmpIcons.User,
+        selectedIcon = MmpIcons.User,
     );
 
     companion object {

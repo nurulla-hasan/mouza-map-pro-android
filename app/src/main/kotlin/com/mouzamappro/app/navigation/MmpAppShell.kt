@@ -19,13 +19,9 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ReceiptLong
-import androidx.compose.material.icons.outlined.Calculate
-import androidx.compose.material.icons.outlined.Notifications
-import androidx.compose.material.icons.outlined.People
-import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.SystemUpdate
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -73,6 +69,7 @@ import com.mouzamappro.core.designsystem.component.MmpSnackbarTone
 import com.mouzamappro.core.designsystem.component.MmpThemeToggle
 import com.mouzamappro.core.designsystem.component.MmpTopBar
 import com.mouzamappro.core.designsystem.component.showMmpSnackbar
+import com.mouzamappro.core.designsystem.icon.MmpIcons
 import com.mouzamappro.core.designsystem.theme.MmpRadius
 import com.mouzamappro.core.designsystem.theme.MmpSpacing
 import com.mouzamappro.core.designsystem.theme.MmpTheme
@@ -206,7 +203,7 @@ fun MmpAppShell(
                     TabPlaceholderContent(
                         title = "টুলস",
                         subtitle = "জমি পরিমাপ, সরজমিন মাপ, বণ্টক, ট্রেসার, প্যান্টাগ্রাফ ও অন্যান্য সার্ভে টুলস।",
-                        icon = Icons.Outlined.Calculate,
+                        icon = MmpIcons.Compass,
                         badgeText = "১১টি টুল",
                     )
                 }
@@ -214,7 +211,7 @@ fun MmpAppShell(
                     TabPlaceholderContent(
                         title = "সার্ভেয়ার",
                         subtitle = "জেলা ও উপজেলা অনুযায়ী যাচাইকৃত সার্ভেয়ার ডিরেক্টরি।",
-                        icon = Icons.Outlined.People,
+                        icon = MmpIcons.Users,
                         badgeText = "অফলাইন ক্যাশ",
                     )
                 }
@@ -222,7 +219,7 @@ fun MmpAppShell(
                     TabPlaceholderContent(
                         title = "হিসাব",
                         subtitle = "সংরক্ষিত জমির হিসাব, সিঙ্ক অবস্থা ও পিডিএফ রিপোর্ট।",
-                        icon = Icons.AutoMirrored.Outlined.ReceiptLong,
+                        icon = MmpIcons.FileText,
                         badgeText = "সিঙ্ক রেডি",
                     )
                 }
@@ -256,9 +253,10 @@ private fun TopBarNotificationButton(
     ) {
         Box {
             Icon(
-                imageVector = Icons.Outlined.Notifications,
+                imageVector = MmpIcons.Bell,
                 contentDescription = "ঘোষণা ও বিজ্ঞপ্তি",
                 tint = colors.foreground,
+                modifier = Modifier.size(22.dp),
             )
             if (unreadCount > 0) {
                 Box(
@@ -395,6 +393,7 @@ private fun MmpBottomNavigationBar(
                                 imageVector = if (isSelected) tab.selectedIcon else tab.icon,
                                 contentDescription = tab.labelBn,
                                 tint = colors.primaryForeground,
+                                modifier = Modifier.size(24.dp),
                             )
                         }
                         Text(
@@ -417,19 +416,31 @@ private fun MmpBottomNavigationBar(
                                 role = Role.Tab,
                                 onClick = { onTabSelected(tab) },
                             )
-                            .padding(vertical = MmpSpacing.xs),
+                            .padding(bottom = MmpSpacing.xs),
                         horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center,
+                        verticalArrangement = Arrangement.Top,
                     ) {
+                        Box(
+                            modifier = Modifier
+                                .padding(bottom = 5.dp)
+                                .width(20.dp)
+                                .height(3.dp)
+                                .clip(MmpRadius.shapeFull)
+                                .background(
+                                    if (isSelected) colors.primary else colors.card,
+                                ),
+                        )
                         Icon(
                             imageVector = if (isSelected) tab.selectedIcon else tab.icon,
                             contentDescription = tab.labelBn,
                             tint = if (isSelected) colors.primary else colors.mutedForeground,
+                            modifier = Modifier.size(22.dp),
                         )
-                        Spacer(modifier = Modifier.height(MmpSpacing.xs))
+                        Spacer(modifier = Modifier.height(3.dp))
                         Text(
                             text = tab.labelBn,
                             style = typography.labelMedium,
+                            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
                             color = if (isSelected) colors.primary else colors.mutedForeground,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -536,7 +547,7 @@ private fun ProfileTabPlaceholder(
             } else {
                 "পরবর্তী ধাপে লগইন ও সাবস্ক্রিপশন ব্যবস্থাপনা যুক্ত হবে।"
             },
-            icon = Icons.Outlined.Person,
+            icon = MmpIcons.User,
             modifier = Modifier.fillMaxWidth(),
         )
     }

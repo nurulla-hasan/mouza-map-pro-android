@@ -4,6 +4,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,20 +20,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowForward
-import androidx.compose.material.icons.automirrored.outlined.ReceiptLong
-import androidx.compose.material.icons.outlined.AccountBalance
-import androidx.compose.material.icons.outlined.Campaign
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.GridView
-import androidx.compose.material.icons.outlined.Map
-import androidx.compose.material.icons.outlined.People
-import androidx.compose.material.icons.outlined.SquareFoot
-import androidx.compose.material.icons.outlined.Star
-import androidx.compose.material.icons.outlined.Straighten
-import androidx.compose.material.icons.outlined.SwapHoriz
-import androidx.compose.material.icons.outlined.Verified
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
@@ -52,14 +40,15 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.mouzamappro.app.MainUiState
 import com.mouzamappro.core.designsystem.component.MmpBadge
 import com.mouzamappro.core.designsystem.component.MmpBadgeVariant
+import com.mouzamappro.core.designsystem.icon.MmpIcons
 import com.mouzamappro.core.designsystem.theme.MmpRadius
 import com.mouzamappro.core.designsystem.theme.MmpSpacing
 import com.mouzamappro.core.designsystem.theme.MmpTheme
@@ -85,12 +74,15 @@ private data class HomeCalculationPreview(
 private data class HomeSurveyorPreview(
     val name: String,
     val initial: String,
-    val meta: String,
+    val district: String,
+    val experience: String,
     val rating: String,
+    val reviewCount: String,
+    val isPro: Boolean,
     val accentColor: Color,
 )
 
-/** Compact, multi-accent Bengali Home Dashboard Shell for Mouza Map Pro. */
+/** Flagship web-grade Bengali Home Dashboard Shell for Mouza Map Pro. */
 @Composable
 fun HomeTabContent(
     uiState: MainUiState,
@@ -104,17 +96,17 @@ fun HomeTabContent(
     val popularTools = listOf(
         HomeToolShortcut(
             title = "জমি পরিমাপ",
-            subtitle = "প্লট আঁকা ও ক্যালিব্রেশন",
+            subtitle = "প্লট আঁকা ও স্কেল ক্যালিব্রেশন",
             accentColor = colors.primary,
-            icon = Icons.Outlined.SquareFoot,
+            icon = MmpIcons.Ruler,
             badgeVariant = MmpBadgeVariant.Pro,
             badgeText = "PRO",
         ),
         HomeToolShortcut(
-            title = "সরজমিন মাপ",
-            subtitle = "কর্ণ ও বাহু দিয়ে ক্ষেত্রফল",
+            title = "প্যান্টাগ্রাফ",
+            subtitle = "C.S ⇄ B.S স্কেল রূপান্তর",
             accentColor = colors.clay,
-            icon = Icons.Outlined.Straighten,
+            icon = MmpIcons.Layers,
             badgeVariant = MmpBadgeVariant.Free,
             badgeText = "ফ্রি",
         ),
@@ -122,23 +114,23 @@ fun HomeTabContent(
             title = "বণ্টক ও ভাগ",
             subtitle = "হিস্যা অনুযায়ী পলিগন ভাগ",
             accentColor = colors.blueprint,
-            icon = Icons.Outlined.GridView,
+            icon = MmpIcons.Grid2x2Plus,
             badgeVariant = MmpBadgeVariant.Pro,
             badgeText = "PRO",
         ),
         HomeToolShortcut(
             title = "মৌজা জিও-ম্যাপ",
-            subtitle = "স্যাটেলাইট ওভারলে ও GPS",
+            subtitle = "কেএমজেড ও স্যাটেলাইট লেয়ার",
             accentColor = colors.plum,
-            icon = Icons.Outlined.Map,
+            icon = MmpIcons.MapPinned,
             badgeVariant = MmpBadgeVariant.Pro,
             badgeText = "PRO",
         ),
         HomeToolShortcut(
             title = "উত্তরাধিকার",
-            subtitle = "ফারায়েজ ও হিন্দু আইন",
+            subtitle = "ফারায়েজ ও হিন্দু আইন হিসাব",
             accentColor = if (colors.isDark) colors.gold else colors.goldForeground,
-            icon = Icons.Outlined.AccountBalance,
+            icon = MmpIcons.Scale,
             badgeVariant = MmpBadgeVariant.Free,
             badgeText = "ফ্রি",
         ),
@@ -146,7 +138,7 @@ fun HomeTabContent(
             title = "একক রূপান্তর",
             subtitle = "শতক, কাঠা, বিঘা, একর",
             accentColor = colors.chart4,
-            icon = Icons.Outlined.SwapHoriz,
+            icon = MmpIcons.ArrowLeftRight,
             badgeVariant = MmpBadgeVariant.Free,
             badgeText = "ফ্রি",
         ),
@@ -159,15 +151,15 @@ fun HomeTabContent(
             resultValue = "১২.৫০ শতক",
             statusLabel = "সিঙ্কড",
             accentColor = colors.primary,
-            icon = Icons.Outlined.SquareFoot,
+            icon = MmpIcons.Ruler,
         ),
         HomeCalculationPreview(
             title = "উত্তরপাড়া ৩ বাহু ক্ষেত্রফল",
-            meta = "সরজমিন মাপ • গতকাল",
+            meta = "প্যান্টাগ্রাফ • গতকাল",
             resultValue = "৮.২৫ শতক",
             statusLabel = "সিঙ্কড",
             accentColor = colors.clay,
-            icon = Icons.Outlined.Straighten,
+            icon = MmpIcons.Layers,
         ),
         HomeCalculationPreview(
             title = "মৌজা বণ্টক হিস্যা (৩ ভাগ)",
@@ -175,7 +167,7 @@ fun HomeTabContent(
             resultValue = "৩৩.৩০ শতক",
             statusLabel = "সিঙ্কড",
             accentColor = colors.blueprint,
-            icon = Icons.Outlined.GridView,
+            icon = MmpIcons.Grid2x2Plus,
         ),
     )
 
@@ -183,22 +175,31 @@ fun HomeTabContent(
         HomeSurveyorPreview(
             name = "মোঃ রফিকুল ইসলাম",
             initial = "র",
-            meta = "ঢাকা • ৮ বছর অভিজ্ঞতা",
+            district = "ঢাকা",
+            experience = "৮ বছর",
             rating = "৪.৯",
+            reviewCount = "২৪",
+            isPro = true,
             accentColor = colors.primary,
         ),
         HomeSurveyorPreview(
             name = "আব্দুল করিম সার্ভেয়ার",
             initial = "ক",
-            meta = "চট্টগ্রাম • ১১ বছর অভিজ্ঞতা",
+            district = "চট্টগ্রাম",
+            experience = "১১ বছর",
             rating = "৪.৮",
+            reviewCount = "১৮",
+            isPro = true,
             accentColor = colors.plum,
         ),
         HomeSurveyorPreview(
             name = "তানভীর আহমেদ",
             initial = "ত",
-            meta = "রাজশাহী • ৬ বছর অভিজ্ঞতা",
+            district = "রাজশাহী",
+            experience = "৬ বছর",
             rating = "৪.৮",
+            reviewCount = "১২",
+            isPro = false,
             accentColor = colors.clay,
         ),
     )
@@ -220,21 +221,21 @@ fun HomeTabContent(
         ) {
             QuickAccentChip(
                 label = "প্রো প্ল্যান",
-                icon = Icons.Outlined.Star,
+                icon = MmpIcons.Crown,
                 accentColor = colors.clay,
                 onClick = { onNavigateToTab(MmpBottomTab.Profile) },
                 modifier = Modifier.weight(1f),
             )
             QuickAccentChip(
                 label = "হিসাব ও সিঙ্ক",
-                icon = Icons.AutoMirrored.Outlined.ReceiptLong,
+                icon = MmpIcons.FileText,
                 accentColor = colors.blueprint,
                 onClick = { onNavigateToTab(MmpBottomTab.Calculations) },
                 modifier = Modifier.weight(1f),
             )
             QuickAccentChip(
                 label = "সার্ভেয়ার",
-                icon = Icons.Outlined.People,
+                icon = MmpIcons.Users,
                 accentColor = colors.plum,
                 onClick = { onNavigateToTab(MmpBottomTab.Surveyors) },
                 modifier = Modifier.weight(1f),
@@ -245,8 +246,8 @@ fun HomeTabContent(
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 shape = MmpRadius.shapeMd,
-                color = colors.accent,
-                contentColor = colors.accentForeground,
+                color = colors.card,
+                contentColor = colors.cardForeground,
                 border = BorderStroke(1.dp, colors.clay.copy(alpha = 0.25f)),
             ) {
                 Row(
@@ -256,16 +257,24 @@ fun HomeTabContent(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(MmpSpacing.sm),
                 ) {
-                    Icon(
-                        imageVector = Icons.Outlined.Campaign,
-                        contentDescription = null,
-                        tint = colors.clay,
-                        modifier = Modifier.size(18.dp),
-                    )
+                    Box(
+                        modifier = Modifier
+                            .size(30.dp)
+                            .clip(CircleShape)
+                            .background(colors.clay.copy(alpha = 0.14f)),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            imageVector = MmpIcons.Megaphone,
+                            contentDescription = null,
+                            tint = colors.clay,
+                            modifier = Modifier.size(16.dp),
+                        )
+                    }
                     Text(
                         text = "অফলাইন মৌজা ম্যাপ ও ৭২ ঘণ্টা প্রো সাপোর্ট প্রস্তুত হচ্ছে।",
                         style = typography.labelMedium,
-                        color = colors.accentForeground,
+                        color = colors.cardForeground,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier
@@ -277,10 +286,10 @@ fun HomeTabContent(
                         modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp),
                     ) {
                         Icon(
-                            imageVector = Icons.Outlined.Close,
+                            imageVector = MmpIcons.X,
                             contentDescription = "বন্ধ করুন",
-                            tint = colors.accentForeground,
-                            modifier = Modifier.size(18.dp),
+                            tint = colors.mutedForeground,
+                            modifier = Modifier.size(16.dp),
                         )
                     }
                 }
@@ -349,11 +358,28 @@ fun HomeTabContent(
                 }
             }
 
-            recentCalculations.forEach { calculation ->
-                RecentCalculationRow(
-                    calculation = calculation,
-                    onClick = { onNavigateToTab(MmpBottomTab.Calculations) },
-                )
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = MmpRadius.shapeLg,
+                color = colors.card,
+                contentColor = colors.cardForeground,
+                border = BorderStroke(1.dp, colors.border),
+                shadowElevation = if (colors.isDark) 0.dp else 1.dp,
+            ) {
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    recentCalculations.forEachIndexed { index, calculation ->
+                        RecentCalculationRow(
+                            calculation = calculation,
+                            onClick = { onNavigateToTab(MmpBottomTab.Calculations) },
+                        )
+                        if (index < recentCalculations.lastIndex) {
+                            HorizontalDivider(
+                                color = colors.border.copy(alpha = 0.6f),
+                                modifier = Modifier.padding(horizontal = MmpSpacing.md),
+                            )
+                        }
+                    }
+                }
             }
         }
 
@@ -404,7 +430,7 @@ private fun HeroDashboardCard(
         modifier = Modifier
             .fillMaxWidth()
             .shadow(
-                elevation = if (colors.isDark) 0.dp else 8.dp,
+                elevation = if (colors.isDark) 0.dp else 10.dp,
                 shape = MmpRadius.shapeXl,
                 ambientColor = colors.primary,
                 spotColor = colors.primary,
@@ -413,11 +439,36 @@ private fun HeroDashboardCard(
             .background(Brush.linearGradient(listOf(colors.primary, colors.ring))),
     ) {
         Canvas(modifier = Modifier.matchParentSize()) {
-            val strokeColor = colors.primaryForeground.copy(alpha = 0.10f)
             val w = size.width
             val h = size.height
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(
+                        colors.highlight.copy(alpha = 0.16f),
+                        colors.primary.copy(alpha = 0f),
+                    ),
+                    center = Offset(w * 0.88f, h * 0.18f),
+                    radius = h * 0.85f,
+                ),
+                center = Offset(w * 0.88f, h * 0.18f),
+                radius = h * 0.85f,
+            )
+
+            val strokeColor = colors.primaryForeground.copy(alpha = 0.11f)
+            val gridStep = 28.dp.toPx()
+            var x = gridStep
+            while (x < w) {
+                drawLine(
+                    color = strokeColor.copy(alpha = 0.05f),
+                    start = Offset(x, 0f),
+                    end = Offset(x, h),
+                    strokeWidth = 0.8.dp.toPx(),
+                )
+                x += gridStep
+            }
+
             val plotPath = Path().apply {
-                moveTo(w * 0.64f, h * 0.04f)
+                moveTo(w * 0.62f, h * 0.04f)
                 lineTo(w * 0.96f, h * 0.08f)
                 lineTo(w * 1.02f, h * 0.48f)
                 lineTo(w * 0.78f, h * 0.68f)
@@ -427,20 +478,14 @@ private fun HeroDashboardCard(
             drawPath(
                 path = plotPath,
                 color = strokeColor,
-                style = Stroke(width = 1.5.dp.toPx()),
-            )
-            drawLine(
-                color = strokeColor,
-                start = Offset(w * 0.64f, h * 0.04f),
-                end = Offset(w * 0.78f, h * 0.68f),
-                strokeWidth = 1.2.dp.toPx(),
+                style = Stroke(width = 1.4.dp.toPx()),
             )
             drawCircle(
                 color = strokeColor,
                 radius = h * 0.18f,
                 center = Offset(w * 0.84f, h * 0.28f),
                 style = Stroke(
-                    width = 1.2.dp.toPx(),
+                    width = 1.1.dp.toPx(),
                     pathEffect = PathEffect.dashPathEffect(floatArrayOf(8f, 8f)),
                 ),
             )
@@ -481,6 +526,7 @@ private fun HeroDashboardCard(
                     shape = MmpRadius.shapeFull,
                     color = colors.primaryForeground.copy(alpha = 0.16f),
                     contentColor = colors.primaryForeground,
+                    border = BorderStroke(1.dp, colors.primaryForeground.copy(alpha = 0.22f)),
                 ) {
                     Row(
                         modifier = Modifier.padding(horizontal = MmpSpacing.sm, vertical = MmpSpacing.xs),
@@ -541,24 +587,26 @@ private fun HeroDashboardCard(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(
-                        imageVector = Icons.Outlined.Straighten,
+                        imageVector = MmpIcons.Ruler,
                         contentDescription = null,
                         tint = colors.primary,
+                        modifier = Modifier.size(18.dp),
                     )
                     Spacer(modifier = Modifier.width(MmpSpacing.sm))
                     Text(
                         text = "নতুন জমি মাপুন",
                         style = typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
                         color = colors.primary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                     Spacer(modifier = Modifier.width(MmpSpacing.xs))
                     Icon(
-                        imageVector = Icons.AutoMirrored.Outlined.ArrowForward,
+                        imageVector = MmpIcons.ArrowUpRight,
                         contentDescription = null,
                         tint = colors.primary,
-                        modifier = Modifier.size(18.dp),
+                        modifier = Modifier.size(17.dp),
                     )
                 }
             }
@@ -579,6 +627,10 @@ private fun HeroStatBox(
         modifier = modifier
             .clip(MmpRadius.shapeMd)
             .background(colors.primaryForeground.copy(alpha = 0.14f))
+            .border(
+                BorderStroke(1.dp, colors.primaryForeground.copy(alpha = 0.18f)),
+                MmpRadius.shapeMd,
+            )
             .padding(horizontal = MmpSpacing.sm, vertical = MmpSpacing.sm),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
@@ -609,32 +661,41 @@ private fun QuickAccentChip(
 ) {
     val colors = MmpTheme.colors
     val typography = MmpTheme.typography
-    val surfaceColor = accentColor.copy(alpha = 0.10f).compositeOver(colors.card)
 
     Surface(
         onClick = onClick,
         modifier = modifier.defaultMinSize(minHeight = 48.dp),
         shape = MmpRadius.shapeMd,
-        color = surfaceColor,
-        contentColor = accentColor,
-        border = BorderStroke(1.dp, accentColor.copy(alpha = 0.25f)),
+        color = colors.card,
+        contentColor = colors.cardForeground,
+        border = BorderStroke(1.dp, colors.border),
+        shadowElevation = if (colors.isDark) 0.dp else 1.dp,
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = MmpSpacing.sm, vertical = MmpSpacing.sm),
+            modifier = Modifier.padding(horizontal = MmpSpacing.sm, vertical = MmpSpacing.xs),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center,
         ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = accentColor,
-                modifier = Modifier.size(16.dp),
-            )
-            Spacer(modifier = Modifier.width(MmpSpacing.xs))
+            Box(
+                modifier = Modifier
+                    .size(26.dp)
+                    .clip(CircleShape)
+                    .background(accentColor.copy(alpha = 0.14f)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = accentColor,
+                    modifier = Modifier.size(14.dp),
+                )
+            }
+            Spacer(modifier = Modifier.width(6.dp))
             Text(
                 text = label,
                 style = typography.labelMedium,
-                color = colors.foreground,
+                fontWeight = FontWeight.Medium,
+                color = colors.cardForeground,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -650,15 +711,14 @@ private fun ToolShortcutCard(
 ) {
     val colors = MmpTheme.colors
     val typography = MmpTheme.typography
-    val cardColor = tool.accentColor.copy(alpha = 0.045f).compositeOver(colors.card)
 
     Surface(
         onClick = onClick,
         modifier = modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp),
         shape = MmpRadius.shapeLg,
-        color = cardColor,
+        color = colors.card,
         contentColor = colors.cardForeground,
-        border = BorderStroke(1.dp, tool.accentColor.copy(alpha = 0.22f)),
+        border = BorderStroke(1.dp, colors.border),
         shadowElevation = if (colors.isDark) 0.dp else 1.5.dp,
     ) {
         Column(modifier = Modifier.padding(MmpSpacing.md)) {
@@ -669,13 +729,9 @@ private fun ToolShortcutCard(
             ) {
                 Box(
                     modifier = Modifier
-                        .size(36.dp)
+                        .size(38.dp)
                         .clip(MmpRadius.shapeMd)
-                        .background(tool.accentColor.copy(alpha = 0.14f))
-                        .border(
-                            BorderStroke(1.dp, tool.accentColor.copy(alpha = 0.22f)),
-                            MmpRadius.shapeMd,
-                        ),
+                        .background(tool.accentColor.copy(alpha = 0.14f)),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
@@ -685,10 +741,22 @@ private fun ToolShortcutCard(
                         modifier = Modifier.size(20.dp),
                     )
                 }
-                MmpBadge(
-                    text = tool.badgeText,
-                    variant = tool.badgeVariant,
-                )
+
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    MmpBadge(
+                        text = tool.badgeText,
+                        variant = tool.badgeVariant,
+                    )
+                    Icon(
+                        imageVector = MmpIcons.ArrowUpRight,
+                        contentDescription = null,
+                        tint = colors.mutedForeground,
+                        modifier = Modifier.size(14.dp),
+                    )
+                }
             }
 
             Spacer(modifier = Modifier.height(MmpSpacing.sm))
@@ -696,6 +764,7 @@ private fun ToolShortcutCard(
             Text(
                 text = tool.title,
                 style = typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
                 color = colors.cardForeground,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -722,79 +791,77 @@ private fun RecentCalculationRow(
 ) {
     val colors = MmpTheme.colors
     val typography = MmpTheme.typography
-    val cardColor = calculation.accentColor.copy(alpha = 0.04f).compositeOver(colors.card)
 
-    Surface(
-        onClick = onClick,
+    Row(
         modifier = modifier
             .fillMaxWidth()
-            .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp),
-        shape = MmpRadius.shapeLg,
-        color = cardColor,
-        contentColor = colors.cardForeground,
-        border = BorderStroke(1.dp, calculation.accentColor.copy(alpha = 0.22f)),
-        shadowElevation = if (colors.isDark) 0.dp else 1.dp,
+            .defaultMinSize(minHeight = 60.dp)
+            .clickable(onClick = onClick)
+            .padding(horizontal = MmpSpacing.md, vertical = MmpSpacing.sm),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(MmpSpacing.md),
     ) {
-        Row(
+        Box(
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(MmpSpacing.md),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(MmpSpacing.md),
+                .size(38.dp)
+                .clip(MmpRadius.shapeMd)
+                .background(calculation.accentColor.copy(alpha = 0.14f)),
+            contentAlignment = Alignment.Center,
         ) {
-            Box(
-                modifier = Modifier
-                    .size(38.dp)
-                    .clip(MmpRadius.shapeMd)
-                    .background(calculation.accentColor.copy(alpha = 0.14f))
-                    .border(
-                        BorderStroke(1.dp, calculation.accentColor.copy(alpha = 0.22f)),
-                        MmpRadius.shapeMd,
-                    ),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    imageVector = calculation.icon,
-                    contentDescription = null,
-                    tint = calculation.accentColor,
-                    modifier = Modifier.size(20.dp),
-                )
-            }
+            Icon(
+                imageVector = calculation.icon,
+                contentDescription = null,
+                tint = calculation.accentColor,
+                modifier = Modifier.size(19.dp),
+            )
+        }
 
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(2.dp),
-            ) {
-                Text(
-                    text = calculation.title,
-                    style = typography.titleMedium,
-                    color = colors.cardForeground,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Text(
-                    text = calculation.meta,
-                    style = typography.labelMedium,
-                    color = colors.mutedForeground,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            Text(
+                text = calculation.title,
+                style = typography.titleMedium,
+                color = colors.cardForeground,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = calculation.meta,
+                style = typography.labelMedium,
+                color = colors.mutedForeground,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
 
-            Column(
-                horizontalAlignment = Alignment.End,
-                verticalArrangement = Arrangement.spacedBy(4.dp),
+        Column(
+            horizontalAlignment = Alignment.End,
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            Text(
+                text = calculation.resultValue,
+                style = typography.monoValue,
+                color = calculation.accentColor,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                Text(
-                    text = calculation.resultValue,
-                    style = typography.monoValue,
-                    color = calculation.accentColor,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                Box(
+                    modifier = Modifier
+                        .size(6.dp)
+                        .clip(CircleShape)
+                        .background(colors.primary),
                 )
-                MmpBadge(
+                Text(
                     text = calculation.statusLabel,
-                    variant = MmpBadgeVariant.Pro,
+                    style = typography.labelMedium,
+                    color = colors.primary,
+                    maxLines = 1,
                 )
             }
         }
@@ -809,8 +876,17 @@ private fun TopSurveyorRow(
 ) {
     val colors = MmpTheme.colors
     val typography = MmpTheme.typography
-    val cardColor = surveyor.accentColor.copy(alpha = 0.04f).compositeOver(colors.card)
     val goldAccent = if (colors.isDark) colors.gold else colors.goldForeground
+    val rainbowRing = Brush.sweepGradient(
+        listOf(
+            colors.primary,
+            colors.blueprint,
+            colors.plum,
+            colors.clay,
+            colors.gold,
+            colors.primary,
+        ),
+    )
 
     Surface(
         onClick = onClick,
@@ -818,9 +894,9 @@ private fun TopSurveyorRow(
             .fillMaxWidth()
             .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp),
         shape = MmpRadius.shapeLg,
-        color = cardColor,
+        color = colors.card,
         contentColor = colors.cardForeground,
-        border = BorderStroke(1.dp, surveyor.accentColor.copy(alpha = 0.22f)),
+        border = BorderStroke(1.dp, colors.border),
         shadowElevation = if (colors.isDark) 0.dp else 1.dp,
     ) {
         Row(
@@ -830,27 +906,49 @@ private fun TopSurveyorRow(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(MmpSpacing.md),
         ) {
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .clip(CircleShape)
-                    .background(surveyor.accentColor.copy(alpha = 0.16f))
-                    .border(
-                        BorderStroke(1.dp, surveyor.accentColor.copy(alpha = 0.28f)),
-                        CircleShape,
-                    ),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    text = surveyor.initial,
-                    style = typography.titleMedium,
-                    color = surveyor.accentColor,
-                )
+            if (surveyor.isPro) {
+                Box(
+                    modifier = Modifier
+                        .size(40.dp)
+                        .clip(CircleShape)
+                        .background(rainbowRing)
+                        .padding(2.dp)
+                        .clip(CircleShape)
+                        .background(colors.card)
+                        .padding(1.5.dp)
+                        .clip(CircleShape)
+                        .background(surveyor.accentColor.copy(alpha = 0.14f)),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = surveyor.initial,
+                        style = typography.titleMedium,
+                        color = surveyor.accentColor,
+                    )
+                }
+            } else {
+                Box(
+                    modifier = Modifier
+                        .size(38.dp)
+                        .clip(CircleShape)
+                        .background(surveyor.accentColor.copy(alpha = 0.14f))
+                        .border(
+                            BorderStroke(1.dp, surveyor.accentColor.copy(alpha = 0.25f)),
+                            CircleShape,
+                        ),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = surveyor.initial,
+                        style = typography.titleMedium,
+                        color = surveyor.accentColor,
+                    )
+                }
             }
 
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(2.dp),
+                verticalArrangement = Arrangement.spacedBy(3.dp),
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -859,50 +957,95 @@ private fun TopSurveyorRow(
                     Text(
                         text = surveyor.name,
                         style = typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
                         color = colors.cardForeground,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f, fill = false),
                     )
                     Icon(
-                        imageVector = Icons.Outlined.Verified,
+                        imageVector = MmpIcons.BadgeCheck,
                         contentDescription = null,
                         tint = colors.primary,
-                        modifier = Modifier.size(16.dp),
+                        modifier = Modifier.size(15.dp),
                     )
+                    if (surveyor.isPro) {
+                        MmpBadge(
+                            text = "প্রো",
+                            variant = MmpBadgeVariant.BestOffer,
+                        )
+                    }
                 }
+
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(3.dp),
+                    ) {
+                        Icon(
+                            imageVector = MmpIcons.MapPin,
+                            contentDescription = null,
+                            tint = colors.mutedForeground,
+                            modifier = Modifier.size(12.dp),
+                        )
+                        Text(
+                            text = surveyor.district,
+                            style = typography.labelMedium,
+                            color = colors.mutedForeground,
+                            maxLines = 1,
+                        )
+                    }
+                    Text(
+                        text = "•",
+                        style = typography.labelMedium,
+                        color = colors.mutedForeground,
+                    )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(3.dp),
+                    ) {
+                        Icon(
+                            imageVector = MmpIcons.Briefcase,
+                            contentDescription = null,
+                            tint = colors.mutedForeground,
+                            modifier = Modifier.size(12.dp),
+                        )
+                        Text(
+                            text = surveyor.experience,
+                            style = typography.labelMedium,
+                            color = colors.mutedForeground,
+                            maxLines = 1,
+                        )
+                    }
+                }
+            }
+
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(3.dp),
+            ) {
+                Icon(
+                    imageVector = MmpIcons.StarFilled,
+                    contentDescription = null,
+                    tint = goldAccent,
+                    modifier = Modifier.size(14.dp),
+                )
                 Text(
-                    text = surveyor.meta,
+                    text = surveyor.rating,
+                    style = typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    color = colors.cardForeground,
+                    maxLines = 1,
+                )
+                Text(
+                    text = "(${surveyor.reviewCount})",
                     style = typography.labelMedium,
                     color = colors.mutedForeground,
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
                 )
-            }
-
-            Surface(
-                shape = MmpRadius.shapeFull,
-                color = goldAccent.copy(alpha = 0.14f),
-                border = BorderStroke(1.dp, goldAccent.copy(alpha = 0.28f)),
-            ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = MmpSpacing.sm, vertical = MmpSpacing.xs),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(3.dp),
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.Star,
-                        contentDescription = null,
-                        tint = goldAccent,
-                        modifier = Modifier.size(14.dp),
-                    )
-                    Text(
-                        text = surveyor.rating,
-                        style = typography.labelMedium,
-                        color = goldAccent,
-                        maxLines = 1,
-                    )
-                }
             }
         }
     }
