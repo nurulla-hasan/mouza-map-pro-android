@@ -60,14 +60,6 @@ data class MmpColors(
     val chart3: Color,
     val chart4: Color,
     val chart5: Color,
-    val heroStart: Color,
-    val heroEnd: Color,
-    val heroBorder: Color,
-    val heroForeground: Color,
-    val heroTileBackground: Color,
-    val heroTileBorder: Color,
-    val heroCtaContainer: Color,
-    val heroCtaContent: Color,
     val sheetPaper: Color = MmpSheetPalette.sheetPaper,
     val sheetSurface: Color = MmpSheetPalette.sheetSurface,
     val sheetInk: Color = MmpSheetPalette.sheetInk,
@@ -116,14 +108,6 @@ val MmpLightColors = MmpColors(
     chart3 = Color(0xFFE1BB74),
     chart4 = Color(0xFF578861),
     chart5 = Color(0xFF5A4A34),
-    heroStart = Color(0xFF008B5D),
-    heroEnd = Color(0xFF006132),
-    heroBorder = Color(0x00000000),
-    heroForeground = Color(0xFFFCFCFC),
-    heroTileBackground = Color(0x24FCFCFC),
-    heroTileBorder = Color(0x2EFCFCFC),
-    heroCtaContainer = Color(0xFFFCFCFC),
-    heroCtaContent = Color(0xFF008B5D),
 )
 
 val MmpDarkColors = MmpColors(
@@ -162,14 +146,6 @@ val MmpDarkColors = MmpColors(
     chart3 = Color(0xFFE8C17A),
     chart4 = Color(0xFF339A83),
     chart5 = Color(0xFF608470),
-    heroStart = Color(0xFF14271E),
-    heroEnd = Color(0xFF0E1A15),
-    heroBorder = Color(0x3829B67C),
-    heroForeground = Color(0xFFF1F4F2),
-    heroTileBackground = Color(0x12FFFFFF),
-    heroTileBorder = Color(0x1AFFFFFF),
-    heroCtaContainer = Color(0xFF29B67C),
-    heroCtaContent = Color(0xFF030C07),
 )
 
 internal fun MmpColors.toMaterialColorScheme(): ColorScheme {

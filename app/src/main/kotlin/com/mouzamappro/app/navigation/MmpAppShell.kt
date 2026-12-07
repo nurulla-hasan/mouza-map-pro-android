@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.SystemUpdate
@@ -416,20 +415,10 @@ private fun MmpBottomNavigationBar(
                                 role = Role.Tab,
                                 onClick = { onTabSelected(tab) },
                             )
-                            .padding(bottom = MmpSpacing.xs),
+                            .padding(vertical = MmpSpacing.xs),
                         horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Top,
+                        verticalArrangement = Arrangement.Center,
                     ) {
-                        Box(
-                            modifier = Modifier
-                                .padding(bottom = 5.dp)
-                                .width(20.dp)
-                                .height(3.dp)
-                                .clip(MmpRadius.shapeFull)
-                                .background(
-                                    if (isSelected) colors.primary else colors.card,
-                                ),
-                        )
                         Icon(
                             imageVector = if (isSelected) tab.selectedIcon else tab.icon,
                             contentDescription = tab.labelBn,

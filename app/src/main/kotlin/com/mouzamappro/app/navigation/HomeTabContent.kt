@@ -425,6 +425,14 @@ private fun HeroDashboardCard(
 ) {
     val colors = MmpTheme.colors
     val typography = MmpTheme.typography
+    val heroStart = if (colors.isDark) colors.accent else colors.primary
+    val heroEnd = if (colors.isDark) colors.card else colors.ring
+    val heroBorder = if (colors.isDark) colors.primary.copy(alpha = 0.25f) else colors.primary.copy(alpha = 0f)
+    val heroForeground = if (colors.isDark) colors.foreground else colors.primaryForeground
+    val heroTileBg = if (colors.isDark) colors.foreground.copy(alpha = 0.08f) else colors.primaryForeground.copy(alpha = 0.14f)
+    val heroTileBorder = if (colors.isDark) colors.border else colors.primaryForeground.copy(alpha = 0.18f)
+    val heroCtaContainer = if (colors.isDark) colors.primary else colors.primaryForeground
+    val heroCtaContent = if (colors.isDark) colors.primaryForeground else colors.primary
 
     Box(
         modifier = Modifier
@@ -436,8 +444,8 @@ private fun HeroDashboardCard(
                 spotColor = colors.primary,
             )
             .clip(MmpRadius.shapeXl)
-            .background(Brush.linearGradient(listOf(colors.heroStart, colors.heroEnd)))
-            .border(BorderStroke(1.dp, colors.heroBorder), MmpRadius.shapeXl),
+            .background(Brush.linearGradient(listOf(heroStart, heroEnd)))
+            .border(BorderStroke(1.dp, heroBorder), MmpRadius.shapeXl),
     ) {
         Canvas(modifier = Modifier.matchParentSize()) {
             val w = size.width
@@ -446,7 +454,7 @@ private fun HeroDashboardCard(
                 brush = Brush.radialGradient(
                     colors = listOf(
                         if (colors.isDark) colors.primary.copy(alpha = 0.22f) else colors.highlight.copy(alpha = 0.16f),
-                        colors.heroStart.copy(alpha = 0f),
+                        heroStart.copy(alpha = 0f),
                     ),
                     center = Offset(w * 0.88f, h * 0.18f),
                     radius = h * 0.85f,
@@ -455,7 +463,7 @@ private fun HeroDashboardCard(
                 radius = h * 0.85f,
             )
 
-            val strokeColor = colors.heroForeground.copy(alpha = 0.09f)
+            val strokeColor = heroForeground.copy(alpha = 0.09f)
             val gridStep = 28.dp.toPx()
             var x = gridStep
             while (x < w) {
@@ -512,12 +520,12 @@ private fun HeroDashboardCard(
                     Text(
                         text = "আসসালামু আলাইকুম,",
                         style = typography.labelMedium,
-                        color = colors.heroForeground.copy(alpha = 0.85f),
+                        color = heroForeground.copy(alpha = 0.85f),
                     )
                     Text(
                         text = uiState.userName?.takeIf { it.isNotBlank() } ?: "মৌজা ম্যাপ প্রো",
                         style = typography.titleLarge,
-                        color = colors.heroForeground,
+                        color = heroForeground,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -525,9 +533,9 @@ private fun HeroDashboardCard(
 
                 Surface(
                     shape = MmpRadius.shapeFull,
-                    color = colors.heroTileBackground,
-                    contentColor = colors.heroForeground,
-                    border = BorderStroke(1.dp, colors.heroTileBorder),
+                    color = heroTileBg,
+                    contentColor = heroForeground,
+                    border = BorderStroke(1.dp, heroTileBorder),
                 ) {
                     Row(
                         modifier = Modifier.padding(horizontal = MmpSpacing.sm, vertical = MmpSpacing.xs),
@@ -543,7 +551,7 @@ private fun HeroDashboardCard(
                         Text(
                             text = if (uiState.isOnline) "অনলাইন সিঙ্ক" else "অফলাইন রেডি",
                             style = typography.labelMedium,
-                            color = colors.heroForeground,
+                            color = heroForeground,
                             maxLines = 1,
                         )
                     }
@@ -557,16 +565,25 @@ private fun HeroDashboardCard(
                 HeroStatBox(
                     value = "০টি",
                     label = "মোট হিসাব",
+                    backgroundColor = heroTileBg,
+                    borderColor = heroTileBorder,
+                    foregroundColor = heroForeground,
                     modifier = Modifier.weight(1f),
                 )
                 HeroStatBox(
                     value = "০টি",
                     label = "মাপা প্লট",
+                    backgroundColor = heroTileBg,
+                    borderColor = heroTileBorder,
+                    foregroundColor = heroForeground,
                     modifier = Modifier.weight(1f),
                 )
                 HeroStatBox(
                     value = if (uiState.isOnline) "সিঙ্কড" else "অফলাইন",
                     label = "অবস্থা",
+                    backgroundColor = heroTileBg,
+                    borderColor = heroTileBorder,
+                    foregroundColor = heroForeground,
                     modifier = Modifier.weight(1f),
                 )
             }
@@ -577,8 +594,8 @@ private fun HeroDashboardCard(
                     .fillMaxWidth()
                     .defaultMinSize(minHeight = 48.dp),
                 shape = MmpRadius.shapeLg,
-                color = colors.heroCtaContainer,
-                contentColor = colors.heroCtaContent,
+                color = heroCtaContainer,
+                contentColor = heroCtaContent,
             ) {
                 Row(
                     modifier = Modifier
@@ -590,7 +607,7 @@ private fun HeroDashboardCard(
                     Icon(
                         imageVector = MmpIcons.Ruler,
                         contentDescription = null,
-                        tint = colors.heroCtaContent,
+                        tint = heroCtaContent,
                         modifier = Modifier.size(18.dp),
                     )
                     Spacer(modifier = Modifier.width(MmpSpacing.sm))
@@ -598,7 +615,7 @@ private fun HeroDashboardCard(
                         text = "নতুন জমি মাপুন",
                         style = typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
-                        color = colors.heroCtaContent,
+                        color = heroCtaContent,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -606,7 +623,7 @@ private fun HeroDashboardCard(
                     Icon(
                         imageVector = MmpIcons.ArrowUpRight,
                         contentDescription = null,
-                        tint = colors.heroCtaContent,
+                        tint = heroCtaContent,
                         modifier = Modifier.size(17.dp),
                     )
                 }
@@ -619,17 +636,19 @@ private fun HeroDashboardCard(
 private fun HeroStatBox(
     value: String,
     label: String,
+    backgroundColor: Color,
+    borderColor: Color,
+    foregroundColor: Color,
     modifier: Modifier = Modifier,
 ) {
-    val colors = MmpTheme.colors
     val typography = MmpTheme.typography
 
     Column(
         modifier = modifier
             .clip(MmpRadius.shapeMd)
-            .background(colors.heroTileBackground)
+            .background(backgroundColor)
             .border(
-                BorderStroke(1.dp, colors.heroTileBorder),
+                BorderStroke(1.dp, borderColor),
                 MmpRadius.shapeMd,
             )
             .padding(horizontal = MmpSpacing.sm, vertical = MmpSpacing.sm),
@@ -638,14 +657,14 @@ private fun HeroStatBox(
         Text(
             text = value,
             style = typography.monoValue,
-            color = colors.heroForeground,
+            color = foregroundColor,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
         Text(
             text = label,
             style = typography.labelMedium,
-            color = colors.heroForeground.copy(alpha = 0.85f),
+            color = foregroundColor.copy(alpha = 0.85f),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
