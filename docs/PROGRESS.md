@@ -34,7 +34,7 @@
 
 - **Workspace:** `d:\PROJECTS\mouza-map-pro\app\`
 - **JDK:** `JAVA_HOME=C:\Users\golap\.jdks\jbr-21.0.11`
-- **Gradle Wrapper:** Gradle `9.6.0` (`.\gradlew.bat`)
+- **Gradle Wrapper:** Gradle `9.6.0` (`.\gradlew.bat`; `gradle.properties` includes `ksp.incremental=false` to prevent AGP 9.5.3 + KSP 2.3.15 stale incremental cache retries)
 - **Stack (`app/gradle/libs.versions.toml`):**
   - AGP `9.5.3` (built-in Kotlin `2.4.21` — NO `kotlin-android`, NO `kapt`)
   - Hilt `2.61` + KSP `2.3.15` + AndroidX Hilt `1.4.0`
@@ -44,7 +44,7 @@
 - **Git & GitHub:**
   - `.git` initialized in `d:\PROJECTS\mouza-map-pro\app\` on branch `main`.
   - `origin` set to `https://github.com/nurulla-hasan/mouza-map-pro-android.git`.
-  - Initial Wave 0 (Slices 0.1–0.3) commit pushed to `origin/main`.
+  - Wave 0 (`app-foundation`, Slices 0.1–0.4) committed and pushed to `origin/main`.
 
 ---
 
@@ -65,7 +65,7 @@
 - [x] **Slice 0.1** — Gradle Multi-Module Skeleton (`:app`, `:core:common`, `:core:designsystem`, `:core:network`, `:core:database`, `:core:offline`) — **Done & Approved**
 - [x] **Slice 0.2** — Design System (`:core:designsystem`, bundled `Anek Bangla` + `Geist Mono`, Light/Dark/`sheet*` tokens, 25+ primitives, WindowInsets/IME-safe scaffolds/dialogs/sheets, previews, JVM tests) — **Done & Approved**
 - [x] **Slice 0.3** — Core Common, Tink Encrypted Store & Ktor Network (`:core:common`, `:core:offline`, `:core:network`) — **Done & Approved**
-- [ ] **Slice 0.4** — Room Database (`MmpDatabase` v1 + DAOs), WorkManager sync base, Navigation 3 5-tab Bengali shell (`হোম`, `টুলস`, `সার্ভেয়ার`, `হিসাব`, `প্রোফাইল`), startup `/app-config/version` check, `StrictMode` — **Prompt Ready / Next for Left Hand**
+- [x] **Slice 0.4** — Room Database (`MmpDatabase` v1 + 9 entities/DAOs + exported schema), WorkManager `HiltWorker` sync base, Navigation 3 5-tab Bengali shell (`হোম`, `টুলস`, `সার্ভেয়ার`, `হিসাব`, `প্রোফাইল`), startup `/app-config/version` check, persisted theme wiring, `StrictMode` — **Done & Approved**
 
 ### Upcoming Waves (per `docs/CAPABILITY_MAP.md`)
 - **Wave 1 (Core Product):** `auth-session` → `subscriptions-offline` → `profile-settings`, `broadcasts-inbox`, `surveyors-directory`, `calculations-cloud`
@@ -78,5 +78,5 @@
 
 ## 6. Immediate Next Actions (For Fresh Right-Hand Chat)
 
-1. Wait for / inspect Left Hand's **Slice 0.4** output (`:core:database`, `WorkManager` sync base, Navigation 3 5-tab shell, startup version check, `StrictMode`).
-2. If Slice 0.4 passes review: commit & push to `origin/main`, update `docs/PROGRESS.md`, and write `docs/specs/SPEC-auth-session.md` to kick off Wave 1.
+1. Write `d:\PROJECTS\mouza-map-pro\app\docs\specs\SPEC-auth-session.md` matching `new/web` & `new/backend` auth parity (credential login with device metadata, register + 6-digit OTP verify/resend, forgot/reset password, Google OAuth PKCE via Chrome Custom Tabs + `mouzamappro://` deep link, safe logout guard).
+2. Issue **Wave 1 — Slice 1.1** prompt for Left Hand.

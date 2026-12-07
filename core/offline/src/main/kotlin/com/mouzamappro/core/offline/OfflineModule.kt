@@ -33,6 +33,12 @@ abstract class OfflineModule {
     @Singleton
     abstract fun bindNetworkMonitor(impl: ConnectivityNetworkMonitor): NetworkMonitor
 
+    @Binds
+    @Singleton
+    abstract fun bindOfflineSyncScheduler(
+        impl: WorkManagerOfflineSyncScheduler,
+    ): OfflineSyncScheduler
+
     companion object {
         @Provides
         @Singleton
