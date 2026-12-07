@@ -7,14 +7,19 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.unit.dp
 
-/** Standard corner radius tokens for Mouza Map Pro. */
+/**
+ * Standard corner radius tokens for Mouza Map Pro.
+ * Derived from [base] (mirroring CSS `--radius`), so adjusting [base] scales the entire app uniformly.
+ */
 @Immutable
 object MmpRadius {
-    val sm = 10.dp
-    val md = 12.dp
-    val lg = 16.dp
-    val xl = 22.dp
-    val xxl = 28.dp
+    val base = 20.dp
+
+    val sm = (base - 6.dp).coerceAtLeast(6.dp)
+    val md = (base - 4.dp).coerceAtLeast(8.dp)
+    val lg = base
+    val xl = base + 6.dp
+    val xxl = base + 12.dp
     val full = 999.dp
 
     val shapeSm = RoundedCornerShape(sm)
