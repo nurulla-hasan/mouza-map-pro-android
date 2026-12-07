@@ -32,6 +32,7 @@ import androidx.compose.material.icons.outlined.SquareFoot
 import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material.icons.outlined.Straighten
 import androidx.compose.material.icons.outlined.SwapHoriz
+import androidx.compose.material.icons.outlined.Verified
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
@@ -70,6 +71,23 @@ private data class HomeToolShortcut(
     val icon: ImageVector,
     val badgeVariant: MmpBadgeVariant,
     val badgeText: String,
+)
+
+private data class HomeCalculationPreview(
+    val title: String,
+    val meta: String,
+    val resultValue: String,
+    val statusLabel: String,
+    val accentColor: Color,
+    val icon: ImageVector,
+)
+
+private data class HomeSurveyorPreview(
+    val name: String,
+    val initial: String,
+    val meta: String,
+    val rating: String,
+    val accentColor: Color,
 )
 
 /** Compact, multi-accent Bengali Home Dashboard Shell for Mouza Map Pro. */
@@ -131,6 +149,57 @@ fun HomeTabContent(
             icon = Icons.Outlined.SwapHoriz,
             badgeVariant = MmpBadgeVariant.Free,
             badgeText = "ফ্রি",
+        ),
+    )
+
+    val recentCalculations = listOf(
+        HomeCalculationPreview(
+            title = "দাগ নং ৪১২ — প্লট মাপ",
+            meta = "জমি পরিমাপ • আজ",
+            resultValue = "১২.৫০ শতক",
+            statusLabel = "সিঙ্কড",
+            accentColor = colors.primary,
+            icon = Icons.Outlined.SquareFoot,
+        ),
+        HomeCalculationPreview(
+            title = "উত্তরপাড়া ৩ বাহু ক্ষেত্রফল",
+            meta = "সরজমিন মাপ • গতকাল",
+            resultValue = "৮.২৫ শতক",
+            statusLabel = "সিঙ্কড",
+            accentColor = colors.clay,
+            icon = Icons.Outlined.Straighten,
+        ),
+        HomeCalculationPreview(
+            title = "মৌজা বণ্টক হিস্যা (৩ ভাগ)",
+            meta = "বণ্টক ও ভাগ • ২ দিন আগে",
+            resultValue = "৩৩.৩০ শতক",
+            statusLabel = "সিঙ্কড",
+            accentColor = colors.blueprint,
+            icon = Icons.Outlined.GridView,
+        ),
+    )
+
+    val topSurveyors = listOf(
+        HomeSurveyorPreview(
+            name = "মোঃ রফিকুল ইসলাম",
+            initial = "র",
+            meta = "ঢাকা • ৮ বছর অভিজ্ঞতা",
+            rating = "৪.৯",
+            accentColor = colors.primary,
+        ),
+        HomeSurveyorPreview(
+            name = "আব্দুল করিম সার্ভেয়ার",
+            initial = "ক",
+            meta = "চট্টগ্রাম • ১১ বছর অভিজ্ঞতা",
+            rating = "৪.৮",
+            accentColor = colors.plum,
+        ),
+        HomeSurveyorPreview(
+            name = "তানভীর আহমেদ",
+            initial = "ত",
+            meta = "রাজশাহী • ৬ বছর অভিজ্ঞতা",
+            rating = "৪.৮",
+            accentColor = colors.clay,
         ),
     )
 
@@ -257,26 +326,66 @@ fun HomeTabContent(
             }
         }
 
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(MmpSpacing.sm),
-        ) {
-            CompactSectionSummaryCard(
-                icon = Icons.AutoMirrored.Outlined.ReceiptLong,
-                accentColor = colors.primary,
-                title = "সাম্প্রতিক হিসাব",
-                subtitle = "সিঙ্ক ও পিডিএফ রিপোর্ট",
-                onClick = { onNavigateToTab(MmpBottomTab.Calculations) },
-                modifier = Modifier.weight(1f),
-            )
-            CompactSectionSummaryCard(
-                icon = Icons.Outlined.People,
-                accentColor = colors.clay,
-                title = "সার্ভেয়ার ডিরেক্টরি",
-                subtitle = "জেলাভিত্তিক যাচাইকৃত",
-                onClick = { onNavigateToTab(MmpBottomTab.Surveyors) },
-                modifier = Modifier.weight(1f),
-            )
+        Column(verticalArrangement = Arrangement.spacedBy(MmpSpacing.sm)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = "সাম্প্রতিক হিসাব",
+                    style = typography.titleLarge,
+                    color = colors.foreground,
+                )
+                TextButton(
+                    onClick = { onNavigateToTab(MmpBottomTab.Calculations) },
+                    modifier = Modifier.defaultMinSize(minHeight = 48.dp),
+                ) {
+                    Text(
+                        text = "সব দেখুন",
+                        style = typography.labelLarge,
+                        color = colors.primary,
+                    )
+                }
+            }
+
+            recentCalculations.forEach { calculation ->
+                RecentCalculationRow(
+                    calculation = calculation,
+                    onClick = { onNavigateToTab(MmpBottomTab.Calculations) },
+                )
+            }
+        }
+
+        Column(verticalArrangement = Arrangement.spacedBy(MmpSpacing.sm)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = "শীর্ষ সার্ভেয়ার",
+                    style = typography.titleLarge,
+                    color = colors.foreground,
+                )
+                TextButton(
+                    onClick = { onNavigateToTab(MmpBottomTab.Surveyors) },
+                    modifier = Modifier.defaultMinSize(minHeight = 48.dp),
+                ) {
+                    Text(
+                        text = "সব দেখুন",
+                        style = typography.labelLarge,
+                        color = colors.primary,
+                    )
+                }
+            }
+
+            topSurveyors.forEach { surveyor ->
+                TopSurveyorRow(
+                    surveyor = surveyor,
+                    onClick = { onNavigateToTab(MmpBottomTab.Surveyors) },
+                )
+            }
         }
 
         Spacer(modifier = Modifier.height(MmpSpacing.lg))
@@ -606,59 +715,195 @@ private fun ToolShortcutCard(
 }
 
 @Composable
-private fun CompactSectionSummaryCard(
-    icon: ImageVector,
-    accentColor: Color,
-    title: String,
-    subtitle: String,
+private fun RecentCalculationRow(
+    calculation: HomeCalculationPreview,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val colors = MmpTheme.colors
     val typography = MmpTheme.typography
-    val cardColor = accentColor.copy(alpha = 0.05f).compositeOver(colors.card)
+    val cardColor = calculation.accentColor.copy(alpha = 0.04f).compositeOver(colors.card)
 
     Surface(
         onClick = onClick,
-        modifier = modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp),
+        modifier = modifier
+            .fillMaxWidth()
+            .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp),
         shape = MmpRadius.shapeLg,
         color = cardColor,
         contentColor = colors.cardForeground,
-        border = BorderStroke(1.dp, accentColor.copy(alpha = 0.22f)),
+        border = BorderStroke(1.dp, calculation.accentColor.copy(alpha = 0.22f)),
         shadowElevation = if (colors.isDark) 0.dp else 1.dp,
     ) {
-        Column(
-            modifier = Modifier.padding(MmpSpacing.md),
-            verticalArrangement = Arrangement.spacedBy(MmpSpacing.xs),
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(MmpSpacing.md),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(MmpSpacing.md),
         ) {
             Box(
                 modifier = Modifier
-                    .size(34.dp)
+                    .size(38.dp)
                     .clip(MmpRadius.shapeMd)
-                    .background(accentColor.copy(alpha = 0.14f)),
+                    .background(calculation.accentColor.copy(alpha = 0.14f))
+                    .border(
+                        BorderStroke(1.dp, calculation.accentColor.copy(alpha = 0.22f)),
+                        MmpRadius.shapeMd,
+                    ),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
-                    imageVector = icon,
+                    imageVector = calculation.icon,
                     contentDescription = null,
-                    tint = accentColor,
-                    modifier = Modifier.size(18.dp),
+                    tint = calculation.accentColor,
+                    modifier = Modifier.size(20.dp),
                 )
             }
-            Text(
-                text = title,
-                style = typography.titleMedium,
-                color = colors.cardForeground,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                text = subtitle,
-                style = typography.labelMedium,
-                color = colors.mutedForeground,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                Text(
+                    text = calculation.title,
+                    style = typography.titleMedium,
+                    color = colors.cardForeground,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = calculation.meta,
+                    style = typography.labelMedium,
+                    color = colors.mutedForeground,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+
+            Column(
+                horizontalAlignment = Alignment.End,
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Text(
+                    text = calculation.resultValue,
+                    style = typography.monoValue,
+                    color = calculation.accentColor,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                MmpBadge(
+                    text = calculation.statusLabel,
+                    variant = MmpBadgeVariant.Pro,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun TopSurveyorRow(
+    surveyor: HomeSurveyorPreview,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = MmpTheme.colors
+    val typography = MmpTheme.typography
+    val cardColor = surveyor.accentColor.copy(alpha = 0.04f).compositeOver(colors.card)
+    val goldAccent = if (colors.isDark) colors.gold else colors.goldForeground
+
+    Surface(
+        onClick = onClick,
+        modifier = modifier
+            .fillMaxWidth()
+            .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp),
+        shape = MmpRadius.shapeLg,
+        color = cardColor,
+        contentColor = colors.cardForeground,
+        border = BorderStroke(1.dp, surveyor.accentColor.copy(alpha = 0.22f)),
+        shadowElevation = if (colors.isDark) 0.dp else 1.dp,
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(MmpSpacing.md),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(MmpSpacing.md),
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(40.dp)
+                    .clip(CircleShape)
+                    .background(surveyor.accentColor.copy(alpha = 0.16f))
+                    .border(
+                        BorderStroke(1.dp, surveyor.accentColor.copy(alpha = 0.28f)),
+                        CircleShape,
+                    ),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = surveyor.initial,
+                    style = typography.titleMedium,
+                    color = surveyor.accentColor,
+                )
+            }
+
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Text(
+                        text = surveyor.name,
+                        style = typography.titleMedium,
+                        color = colors.cardForeground,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                    Icon(
+                        imageVector = Icons.Outlined.Verified,
+                        contentDescription = null,
+                        tint = colors.primary,
+                        modifier = Modifier.size(16.dp),
+                    )
+                }
+                Text(
+                    text = surveyor.meta,
+                    style = typography.labelMedium,
+                    color = colors.mutedForeground,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+
+            Surface(
+                shape = MmpRadius.shapeFull,
+                color = goldAccent.copy(alpha = 0.14f),
+                border = BorderStroke(1.dp, goldAccent.copy(alpha = 0.28f)),
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = MmpSpacing.sm, vertical = MmpSpacing.xs),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(3.dp),
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.Star,
+                        contentDescription = null,
+                        tint = goldAccent,
+                        modifier = Modifier.size(14.dp),
+                    )
+                    Text(
+                        text = surveyor.rating,
+                        style = typography.labelMedium,
+                        color = goldAccent,
+                        maxLines = 1,
+                    )
+                }
+            }
         }
     }
 }
