@@ -283,7 +283,7 @@ fun HomeTabContent(
                     )
                     IconButton(
                         onClick = { showAnnouncement = false },
-                        modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp),
+                        modifier = Modifier.size(36.dp),
                     ) {
                         Icon(
                             imageVector = MmpIcons.X,
@@ -592,7 +592,7 @@ private fun HeroDashboardCard(
                 onClick = onMeasureClick,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .defaultMinSize(minHeight = 48.dp),
+                    .defaultMinSize(minHeight = 42.dp),
                 shape = MmpRadius.shapeLg,
                 color = heroCtaContainer,
                 contentColor = heroCtaContent,
@@ -684,7 +684,7 @@ private fun QuickAccentChip(
 
     Surface(
         onClick = onClick,
-        modifier = modifier.defaultMinSize(minHeight = 48.dp),
+        modifier = modifier.defaultMinSize(minHeight = 38.dp),
         shape = MmpRadius.shapeMd,
         color = colors.card,
         contentColor = colors.cardForeground,
@@ -698,7 +698,7 @@ private fun QuickAccentChip(
         ) {
             Box(
                 modifier = Modifier
-                    .size(26.dp)
+                    .size(22.dp)
                     .clip(CircleShape)
                     .background(accentColor.copy(alpha = 0.14f)),
                 contentAlignment = Alignment.Center,
@@ -707,7 +707,7 @@ private fun QuickAccentChip(
                     imageVector = icon,
                     contentDescription = null,
                     tint = accentColor,
-                    modifier = Modifier.size(14.dp),
+                    modifier = Modifier.size(13.dp),
                 )
             }
             Spacer(modifier = Modifier.width(6.dp))

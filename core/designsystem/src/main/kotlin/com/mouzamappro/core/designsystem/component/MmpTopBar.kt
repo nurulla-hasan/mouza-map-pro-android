@@ -71,8 +71,8 @@ fun MmpTopBar(
                 modifier = Modifier
                     .fillMaxWidth()
                     .then(insetModifier)
-                    .defaultMinSize(minHeight = 56.dp)
-                    .padding(horizontal = MmpSpacing.sm, vertical = MmpSpacing.xs),
+                    .defaultMinSize(minHeight = 48.dp)
+                    .padding(horizontal = MmpSpacing.sm, vertical = 2.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(MmpSpacing.xs),
             ) {

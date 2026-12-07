@@ -64,21 +64,21 @@ fun MmpThemeToggle(
                     shadowElevation = if (isSelected && !colors.isDark) 1.dp else 0.dp,
                     modifier = Modifier
                         .weight(1f)
-                        .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp),
+                        .defaultMinSize(minWidth = 40.dp, minHeight = 36.dp),
                 ) {
                     Row(
-                        modifier = Modifier.padding(horizontal = MmpSpacing.sm, vertical = MmpSpacing.sm),
+                        modifier = Modifier.padding(horizontal = MmpSpacing.sm, vertical = 6.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(MmpSpacing.xs, Alignment.CenterHorizontally),
                     ) {
                         Icon(
                             imageVector = icon,
                             contentDescription = null,
-                            modifier = Modifier.size(18.dp),
+                            modifier = Modifier.size(15.dp),
                         )
                         Text(
                             text = mode.labelBn,
-                            style = typography.labelLarge,
+                            style = typography.labelMedium,
                         )
                     }
                 }

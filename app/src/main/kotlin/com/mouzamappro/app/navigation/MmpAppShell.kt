@@ -495,7 +495,7 @@ private fun MmpBottomNavigationBar(
                     Box(
                         modifier = Modifier
                             .weight(1f)
-                            .height(60.dp)
+                            .height(52.dp)
                             .clickable(
                                 interactionSource = remember { MutableInteractionSource() },
                                 indication = null,
@@ -507,8 +507,8 @@ private fun MmpBottomNavigationBar(
                         Box(
                             modifier = Modifier
                                 .align(Alignment.TopCenter)
-                                .offset(y = (-18).dp)
-                                .size(50.dp)
+                                .offset(y = (-14).dp)
+                                .size(44.dp)
                                 .shadow(
                                     elevation = MmpSpacing.xs,
                                     shape = MmpRadius.shapeLg,
@@ -526,7 +526,7 @@ private fun MmpBottomNavigationBar(
                                 imageVector = if (isSelected) tab.selectedIcon else tab.icon,
                                 contentDescription = tab.labelBn,
                                 tint = colors.primaryForeground,
-                                modifier = Modifier.size(24.dp),
+                                modifier = Modifier.size(20.dp),
                             )
                         }
                         Text(
@@ -536,20 +536,20 @@ private fun MmpBottomNavigationBar(
                             color = if (isSelected) colors.primary else colors.foreground,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.padding(bottom = MmpSpacing.xs),
+                            modifier = Modifier.padding(bottom = 2.dp),
                         )
                     }
                 } else {
                     Column(
                         modifier = Modifier
                             .weight(1f)
-                            .defaultMinSize(minHeight = 60.dp)
+                            .defaultMinSize(minHeight = 52.dp)
                             .clip(MmpRadius.shapeMd)
                             .clickable(
                                 role = Role.Tab,
                                 onClick = { onTabSelected(tab) },
                             )
-                            .padding(vertical = MmpSpacing.xs),
+                            .padding(vertical = 2.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center,
                     ) {
@@ -557,9 +557,9 @@ private fun MmpBottomNavigationBar(
                             imageVector = if (isSelected) tab.selectedIcon else tab.icon,
                             contentDescription = tab.labelBn,
                             tint = if (isSelected) colors.primary else colors.mutedForeground,
-                            modifier = Modifier.size(22.dp),
+                            modifier = Modifier.size(20.dp),
                         )
-                        Spacer(modifier = Modifier.height(3.dp))
+                        Spacer(modifier = Modifier.height(2.dp))
                         Text(
                             text = tab.labelBn,
                             style = typography.labelMedium,
