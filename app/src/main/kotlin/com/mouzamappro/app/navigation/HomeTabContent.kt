@@ -1,0 +1,520 @@
+package com.mouzamappro.app.navigation
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import androidx.compose.material.icons.outlined.AccountBalance
+import androidx.compose.material.icons.outlined.Campaign
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.GridView
+import androidx.compose.material.icons.outlined.Map
+import androidx.compose.material.icons.outlined.People
+import androidx.compose.material.icons.outlined.ReceiptLong
+import androidx.compose.material.icons.outlined.SquareFoot
+import androidx.compose.material.icons.outlined.Straighten
+import androidx.compose.material.icons.outlined.SwapHoriz
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.mouzamappro.app.MainUiState
+import com.mouzamappro.core.designsystem.component.MmpBadge
+import com.mouzamappro.core.designsystem.component.MmpBadgeVariant
+import com.mouzamappro.core.designsystem.component.MmpButton
+import com.mouzamappro.core.designsystem.component.MmpButtonVariant
+import com.mouzamappro.core.designsystem.component.MmpCard
+import com.mouzamappro.core.designsystem.component.MmpCardVariant
+import com.mouzamappro.core.designsystem.theme.MmpRadius
+import com.mouzamappro.core.designsystem.theme.MmpSpacing
+import com.mouzamappro.core.designsystem.theme.MmpTheme
+
+private data class HomeToolShortcut(
+    val title: String,
+    val subtitle: String,
+    val accentColor: Color,
+    val icon: ImageVector,
+    val badgeVariant: MmpBadgeVariant,
+    val badgeText: String,
+)
+
+/** Rich Bengali Home Dashboard Shell for Mouza Map Pro. */
+@Composable
+fun HomeTabContent(
+    uiState: MainUiState,
+    onNavigateToTab: (MmpBottomTab) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = MmpTheme.colors
+    val typography = MmpTheme.typography
+    var showAnnouncement by rememberSaveable { mutableStateOf(true) }
+
+    val popularTools = listOf(
+        HomeToolShortcut(
+            title = "জমি পরিমাপ",
+            subtitle = "প্লট আঁকা ও ক্যালিব্রেশন",
+            accentColor = colors.primary,
+            icon = Icons.Outlined.SquareFoot,
+            badgeVariant = MmpBadgeVariant.Pro,
+            badgeText = "PRO",
+        ),
+        HomeToolShortcut(
+            title = "সরজমিন মাপ",
+            subtitle = "কর্ণ ও বাহু দিয়ে ক্ষেত্রফল",
+            accentColor = colors.clay,
+            icon = Icons.Outlined.Straighten,
+            badgeVariant = MmpBadgeVariant.Free,
+            badgeText = "ফ্রি",
+        ),
+        HomeToolShortcut(
+            title = "বণ্টক ও ভাগ",
+            subtitle = "হিস্যা অনুযায়ী পলিগন ভাগ",
+            accentColor = colors.blueprint,
+            icon = Icons.Outlined.GridView,
+            badgeVariant = MmpBadgeVariant.Pro,
+            badgeText = "PRO",
+        ),
+        HomeToolShortcut(
+            title = "মৌজা জিও-ম্যাপ",
+            subtitle = "স্যাটেলাইট ওভারলে ও GPS",
+            accentColor = colors.plum,
+            icon = Icons.Outlined.Map,
+            badgeVariant = MmpBadgeVariant.Pro,
+            badgeText = "PRO",
+        ),
+        HomeToolShortcut(
+            title = "উত্তরাধিকার",
+            subtitle = "ফারায়েজ ও হিন্দু আইন",
+            accentColor = if (colors.isDark) colors.gold else colors.goldForeground,
+            icon = Icons.Outlined.AccountBalance,
+            badgeVariant = MmpBadgeVariant.Free,
+            badgeText = "ফ্রি",
+        ),
+        HomeToolShortcut(
+            title = "একক রূপান্তর",
+            subtitle = "শতক, কাঠা, বিঘা, একর",
+            accentColor = colors.secondary,
+            icon = Icons.Outlined.SwapHoriz,
+            badgeVariant = MmpBadgeVariant.Free,
+            badgeText = "ফ্রি",
+        ),
+    )
+
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(MmpSpacing.lg),
+    ) {
+        HeroDashboardCard(
+            uiState = uiState,
+            onMeasureClick = { onNavigateToTab(MmpBottomTab.Tools) },
+        )
+
+        if (showAnnouncement) {
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = MmpRadius.shapeMd,
+                color = colors.accent,
+                contentColor = colors.accentForeground,
+                border = BorderStroke(1.dp, colors.clay.copy(alpha = 0.25f)),
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(
+                            start = MmpSpacing.md,
+                            top = MmpSpacing.xs,
+                            bottom = MmpSpacing.xs,
+                            end = MmpSpacing.xs,
+                        ),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(MmpSpacing.sm),
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.Campaign,
+                        contentDescription = null,
+                        tint = colors.clay,
+                    )
+                    Text(
+                        text = "অফলাইন মৌজা ম্যাপ ও ৭২ ঘণ্টা প্রো সাপোর্ট প্রস্তুত হচ্ছে।",
+                        style = typography.bodyMedium,
+                        color = colors.accentForeground,
+                        modifier = Modifier.weight(1f),
+                    )
+                    IconButton(
+                        onClick = { showAnnouncement = false },
+                        modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.Close,
+                            contentDescription = "বন্ধ করুন",
+                            tint = colors.accentForeground,
+                        )
+                    }
+                }
+            }
+        }
+
+        Column(verticalArrangement = Arrangement.spacedBy(MmpSpacing.md)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = "জনপ্রিয় সার্ভে টুলস",
+                    style = typography.titleLarge,
+                    color = colors.foreground,
+                )
+                MmpButton(
+                    text = "সব দেখুন (১১)",
+                    variant = MmpButtonVariant.Ghost,
+                    onClick = { onNavigateToTab(MmpBottomTab.Tools) },
+                )
+            }
+
+            popularTools.chunked(2).forEach { rowTools ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(MmpSpacing.md),
+                ) {
+                    rowTools.forEach { tool ->
+                        ToolShortcutCard(
+                            tool = tool,
+                            onClick = { onNavigateToTab(MmpBottomTab.Tools) },
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                }
+            }
+        }
+
+        Column(verticalArrangement = Arrangement.spacedBy(MmpSpacing.md)) {
+            Text(
+                text = "সাম্প্রতিক হিসাব",
+                style = typography.titleLarge,
+                color = colors.foreground,
+            )
+            HomeSectionSummaryCard(
+                icon = Icons.Outlined.ReceiptLong,
+                accentColor = colors.primary,
+                title = "সংরক্ষিত জমির হিসাব দেখুন",
+                subtitle = "সকল পরিমাপ, সিঙ্ক অবস্থা ও পিডিএফ রিপোর্ট",
+                onClick = { onNavigateToTab(MmpBottomTab.Calculations) },
+            )
+        }
+
+        Column(verticalArrangement = Arrangement.spacedBy(MmpSpacing.md)) {
+            Text(
+                text = "যাচাইকৃত সার্ভেয়ার",
+                style = typography.titleLarge,
+                color = colors.foreground,
+            )
+            HomeSectionSummaryCard(
+                icon = Icons.Outlined.People,
+                accentColor = colors.blueprint,
+                title = "যাচাইকৃত সার্ভেয়ার খুঁজুন",
+                subtitle = "জেলা ও উপজেলা অনুযায়ী নিবন্ধিত সার্ভেয়ার ডিরেক্টরি",
+                onClick = { onNavigateToTab(MmpBottomTab.Surveyors) },
+            )
+        }
+
+        Spacer(modifier = Modifier.height(MmpSpacing.xl))
+    }
+}
+
+@Composable
+private fun HeroDashboardCard(
+    uiState: MainUiState,
+    onMeasureClick: () -> Unit,
+) {
+    val colors = MmpTheme.colors
+    val typography = MmpTheme.typography
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(MmpRadius.shapeXl)
+            .background(Brush.linearGradient(listOf(colors.primary, colors.ring)))
+            .padding(MmpSpacing.lg),
+        verticalArrangement = Arrangement.spacedBy(MmpSpacing.lg),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.Top,
+        ) {
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(end = MmpSpacing.sm),
+                verticalArrangement = Arrangement.spacedBy(MmpSpacing.xs),
+            ) {
+                Text(
+                    text = "আসসালামু আলাইকুম,",
+                    style = typography.bodyMedium,
+                    color = colors.primaryForeground.copy(alpha = 0.85f),
+                )
+                Text(
+                    text = uiState.userName?.takeIf { it.isNotBlank() } ?: "মৌজা ম্যাপ প্রো",
+                    style = typography.titleLarge,
+                    color = colors.primaryForeground,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+
+            Surface(
+                shape = MmpRadius.shapeFull,
+                color = colors.primaryForeground.copy(alpha = 0.16f),
+                contentColor = colors.primaryForeground,
+            ) {
+                Text(
+                    text = if (uiState.isOnline) "অনলাইন সিঙ্ক" else "অফলাইন রেডি",
+                    style = typography.labelMedium,
+                    color = colors.primaryForeground,
+                    maxLines = 1,
+                    modifier = Modifier.padding(horizontal = MmpSpacing.sm, vertical = MmpSpacing.xs),
+                )
+            }
+        }
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(MmpSpacing.sm),
+        ) {
+            HeroStatBox(
+                value = "০টি",
+                label = "মোট হিসাব",
+                modifier = Modifier.weight(1f),
+            )
+            HeroStatBox(
+                value = "০টি",
+                label = "মাপা প্লট",
+                modifier = Modifier.weight(1f),
+            )
+            HeroStatBox(
+                value = if (uiState.isOnline) "সিঙ্কড" else "অফলাইন",
+                label = "অবস্থা",
+                modifier = Modifier.weight(1f),
+            )
+        }
+
+        Surface(
+            onClick = onMeasureClick,
+            modifier = Modifier
+                .fillMaxWidth()
+                .defaultMinSize(minHeight = 48.dp),
+            shape = MmpRadius.shapeMd,
+            color = colors.primaryForeground,
+            contentColor = colors.primary,
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = MmpSpacing.lg, vertical = MmpSpacing.md),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.Straighten,
+                    contentDescription = null,
+                    tint = colors.primary,
+                )
+                Spacer(modifier = Modifier.width(MmpSpacing.sm))
+                Text(
+                    text = "নতুন জমি মাপুন",
+                    style = typography.titleMedium,
+                    color = colors.primary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun HeroStatBox(
+    value: String,
+    label: String,
+    modifier: Modifier = Modifier,
+) {
+    val colors = MmpTheme.colors
+    val typography = MmpTheme.typography
+
+    Column(
+        modifier = modifier
+            .clip(MmpRadius.shapeMd)
+            .background(colors.primaryForeground.copy(alpha = 0.14f))
+            .padding(horizontal = MmpSpacing.sm, vertical = MmpSpacing.md),
+        verticalArrangement = Arrangement.spacedBy(MmpSpacing.xs),
+    ) {
+        Text(
+            text = value,
+            style = typography.monoValue,
+            color = colors.primaryForeground,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Text(
+            text = label,
+            style = typography.labelMedium,
+            color = colors.primaryForeground.copy(alpha = 0.85f),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+@Composable
+private fun ToolShortcutCard(
+    tool: HomeToolShortcut,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = MmpTheme.colors
+    val typography = MmpTheme.typography
+
+    MmpCard(
+        variant = MmpCardVariant.Outlined,
+        onClick = onClick,
+        contentPadding = PaddingValues(MmpSpacing.md),
+        modifier = modifier,
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(MmpSpacing.xxl + MmpSpacing.xs)
+                    .clip(MmpRadius.shapeMd)
+                    .background(tool.accentColor.copy(alpha = 0.14f)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = tool.icon,
+                    contentDescription = null,
+                    tint = tool.accentColor,
+                )
+            }
+            MmpBadge(
+                text = tool.badgeText,
+                variant = tool.badgeVariant,
+            )
+        }
+
+        Spacer(modifier = Modifier.height(MmpSpacing.md))
+
+        Text(
+            text = tool.title,
+            style = typography.titleMedium,
+            color = colors.cardForeground,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+
+        Spacer(modifier = Modifier.height(MmpSpacing.xs))
+
+        Text(
+            text = tool.subtitle,
+            style = typography.labelMedium,
+            color = colors.mutedForeground,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+@Composable
+private fun HomeSectionSummaryCard(
+    icon: ImageVector,
+    accentColor: Color,
+    title: String,
+    subtitle: String,
+    onClick: () -> Unit,
+) {
+    val colors = MmpTheme.colors
+    val typography = MmpTheme.typography
+
+    MmpCard(
+        variant = MmpCardVariant.Outlined,
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(MmpSpacing.md),
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(MmpSpacing.xxl + MmpSpacing.sm)
+                    .clip(MmpRadius.shapeMd)
+                    .background(accentColor.copy(alpha = 0.12f)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = accentColor,
+                )
+            }
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(MmpSpacing.xs),
+            ) {
+                Text(
+                    text = title,
+                    style = typography.titleMedium,
+                    color = colors.cardForeground,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = subtitle,
+                    style = typography.labelMedium,
+                    color = colors.mutedForeground,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Icon(
+                imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+                contentDescription = null,
+                tint = colors.mutedForeground,
+            )
+        }
+    }
+}

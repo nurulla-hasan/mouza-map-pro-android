@@ -48,17 +48,17 @@ enum class MmpBottomTab(
         icon = Icons.Outlined.Home,
         selectedIcon = Icons.Filled.Home,
     ),
-    Tools(
-        route = AppTabRoute.ToolsTab,
-        labelBn = "টুলস",
-        icon = Icons.Outlined.Calculate,
-        selectedIcon = Icons.Filled.Calculate,
-    ),
     Surveyors(
         route = AppTabRoute.SurveyorsTab,
         labelBn = "সার্ভেয়ার",
         icon = Icons.Outlined.People,
         selectedIcon = Icons.Filled.People,
+    ),
+    Tools(
+        route = AppTabRoute.ToolsTab,
+        labelBn = "টুলস",
+        icon = Icons.Outlined.Calculate,
+        selectedIcon = Icons.Filled.Calculate,
     ),
     Calculations(
         route = AppTabRoute.CalculationsTab,

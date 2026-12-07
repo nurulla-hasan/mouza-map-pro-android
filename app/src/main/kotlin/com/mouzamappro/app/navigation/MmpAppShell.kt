@@ -2,34 +2,50 @@ package com.mouzamappro.app.navigation
 
 import android.content.Context
 import android.content.Intent
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Calculate
-import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.People
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.ReceiptLong
 import androidx.compose.material.icons.outlined.SystemUpdate
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
@@ -38,7 +54,6 @@ import com.mouzamappro.app.BuildConfig
 import com.mouzamappro.app.MainEffect
 import com.mouzamappro.app.MainUiState
 import com.mouzamappro.app.version.AppUpdateState
-import com.mouzamappro.core.common.CoreCommonInfo
 import com.mouzamappro.core.designsystem.component.MmpBadge
 import com.mouzamappro.core.designsystem.component.MmpBadgeVariant
 import com.mouzamappro.core.designsystem.component.MmpButton
@@ -57,10 +72,12 @@ import com.mouzamappro.core.designsystem.component.MmpSnackbarTone
 import com.mouzamappro.core.designsystem.component.MmpThemeToggle
 import com.mouzamappro.core.designsystem.component.MmpTopBar
 import com.mouzamappro.core.designsystem.component.showMmpSnackbar
+import com.mouzamappro.core.designsystem.theme.MmpRadius
 import com.mouzamappro.core.designsystem.theme.MmpSpacing
 import com.mouzamappro.core.designsystem.theme.MmpTheme
 import com.mouzamappro.core.designsystem.theme.MmpThemeMode
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.launch
 
 /** Root Navigation 3 5-tab Bengali shell for Mouza Map Pro. */
 @Composable
@@ -76,7 +93,28 @@ fun MmpAppShell(
     val currentRoute = backStack.lastOrNull()
     val currentTab = MmpBottomTab.fromRoute(currentRoute)
     val snackbarHostState = remember { SnackbarHostState() }
+    val coroutineScope = rememberCoroutineScope()
     val context = LocalContext.current
+
+    val selectTab: (MmpBottomTab) -> Unit = { tab ->
+        if (currentRoute != tab.route) {
+            while (backStack.size > 1) {
+                backStack.removeAt(backStack.lastIndex)
+            }
+            if (tab.route != AppTabRoute.HomeTab) {
+                backStack.add(tab.route)
+            }
+        }
+    }
+
+    val showNoAnnouncements: () -> Unit = {
+        coroutineScope.launch {
+            snackbarHostState.showMmpSnackbar(
+                message = "কোনো নতুন ঘোষণা নেই",
+                tone = MmpSnackbarTone.Default,
+            )
+        }
+    }
 
     LaunchedEffect(effects) {
         effects.collect { effect ->
@@ -93,6 +131,7 @@ fun MmpAppShell(
 
     MmpScreenScaffold(
         modifier = modifier,
+        applyBottomBarNavigationPadding = false,
         topBar = {
             if (currentTab == MmpBottomTab.Home) {
                 MmpTopBar(
@@ -101,20 +140,31 @@ fun MmpAppShell(
                         MmpLogo(size = MmpLogoSize.Small)
                     },
                     actions = {
+                        TopBarNotificationButton(
+                            unreadCount = 0,
+                            onClick = showNoAnnouncements,
+                        )
                         MmpBadge(
-                            text = "v${BuildConfig.VERSION_NAME}",
-                            variant = MmpBadgeVariant.Pro,
+                            text = if (uiState.isAuthenticated) "PRO" else "ফ্রি",
+                            variant = if (uiState.isAuthenticated) MmpBadgeVariant.Pro else MmpBadgeVariant.Free,
+                        )
+                        TopBarAvatarButton(
+                            userName = uiState.userName,
+                            onClick = { selectTab(MmpBottomTab.Profile) },
                         )
                     },
                 )
             } else {
                 MmpTopBar(
                     title = currentTab.labelBn,
-                    subtitle = CoreCommonInfo.APP_NAME_BN,
                     actions = {
-                        MmpBadge(
-                            text = "v${BuildConfig.VERSION_NAME}",
-                            variant = MmpBadgeVariant.Pro,
+                        TopBarNotificationButton(
+                            unreadCount = 0,
+                            onClick = showNoAnnouncements,
+                        )
+                        TopBarAvatarButton(
+                            userName = uiState.userName,
+                            onClick = { selectTab(MmpBottomTab.Profile) },
                         )
                     },
                 )
@@ -134,16 +184,7 @@ fun MmpAppShell(
         bottomBar = {
             MmpBottomNavigationBar(
                 selectedTab = currentTab,
-                onTabSelected = { tab ->
-                    if (currentRoute != tab.route) {
-                        while (backStack.size > 1) {
-                            backStack.removeAt(backStack.lastIndex)
-                        }
-                        if (tab.route != AppTabRoute.HomeTab) {
-                            backStack.add(tab.route)
-                        }
-                    }
-                },
+                onTabSelected = selectTab,
             )
         },
     ) {
@@ -157,11 +198,9 @@ fun MmpAppShell(
             modifier = Modifier.fillMaxSize(),
             entryProvider = entryProvider {
                 entry<AppTabRoute.HomeTab> {
-                    TabPlaceholderContent(
-                        title = "হোম",
-                        subtitle = "মৌজা ম্যাপ প্রো-তে স্বাগতম। দ্রুত সার্ভে টুলস ও সংরক্ষিত হিসাব এখানে পাওয়া যাবে।",
-                        icon = Icons.Outlined.Home,
-                        badgeText = "Wave 0 প্রস্তুত",
+                    HomeTabContent(
+                        uiState = uiState,
+                        onNavigateToTab = selectTab,
                     )
                 }
                 entry<AppTabRoute.ToolsTab> {
@@ -206,6 +245,65 @@ fun MmpAppShell(
 }
 
 @Composable
+private fun TopBarNotificationButton(
+    unreadCount: Int,
+    onClick: () -> Unit,
+) {
+    val colors = MmpTheme.colors
+
+    IconButton(
+        onClick = onClick,
+        modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp),
+    ) {
+        Box {
+            Icon(
+                imageVector = Icons.Outlined.Notifications,
+                contentDescription = "ঘোষণা ও বিজ্ঞপ্তি",
+                tint = colors.foreground,
+            )
+            if (unreadCount > 0) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .size(MmpSpacing.sm)
+                        .clip(CircleShape)
+                        .background(colors.clay),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun TopBarAvatarButton(
+    userName: String?,
+    onClick: () -> Unit,
+) {
+    val colors = MmpTheme.colors
+    val initial = userName?.trim()?.firstOrNull()?.uppercase() ?: "ম"
+
+    IconButton(
+        onClick = onClick,
+        modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp),
+    ) {
+        Box(
+            modifier = Modifier
+                .size(34.dp)
+                .clip(CircleShape)
+                .background(colors.accent),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = initial,
+                style = MmpTheme.typography.titleMedium,
+                color = colors.accentForeground,
+                maxLines = 1,
+            )
+        }
+    }
+}
+
+@Composable
 private fun MmpBottomNavigationBar(
     selectedTab: MmpBottomTab,
     onTabSelected: (MmpBottomTab) -> Unit,
@@ -213,40 +311,97 @@ private fun MmpBottomNavigationBar(
     val colors = MmpTheme.colors
     val typography = MmpTheme.typography
 
-    Column(modifier = Modifier.fillMaxWidth()) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(colors.card),
+    ) {
         HorizontalDivider(color = colors.border)
-        NavigationBar(
-            containerColor = colors.card,
-            contentColor = colors.foreground,
-            windowInsets = WindowInsets(0, 0, 0, 0),
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .navigationBarsPadding()
+                .padding(horizontal = MmpSpacing.xs),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             MmpBottomTab.entries.forEach { tab ->
                 val isSelected = tab == selectedTab
-                NavigationBarItem(
-                    selected = isSelected,
-                    onClick = { onTabSelected(tab) },
-                    icon = {
-                        Icon(
-                            imageVector = if (isSelected) tab.selectedIcon else tab.icon,
-                            contentDescription = tab.labelBn,
-                        )
-                    },
-                    label = {
+                if (tab == MmpBottomTab.Tools) {
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(60.dp)
+                            .clickable(
+                                interactionSource = remember { MutableInteractionSource() },
+                                indication = null,
+                                role = Role.Tab,
+                                onClick = { onTabSelected(tab) },
+                            ),
+                        contentAlignment = Alignment.BottomCenter,
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .align(Alignment.TopCenter)
+                                .offset(y = (-14).dp)
+                                .size(52.dp)
+                                .shadow(
+                                    elevation = MmpSpacing.xs,
+                                    shape = MmpRadius.shapeLg,
+                                    clip = false,
+                                )
+                                .background(colors.background, MmpRadius.shapeLg)
+                                .padding(3.dp)
+                                .clip(MmpRadius.shapeMd)
+                                .background(
+                                    Brush.linearGradient(listOf(colors.primary, colors.ring)),
+                                ),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                imageVector = if (isSelected) tab.selectedIcon else tab.icon,
+                                contentDescription = tab.labelBn,
+                                tint = colors.primaryForeground,
+                            )
+                        }
                         Text(
                             text = tab.labelBn,
                             style = typography.labelMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = if (isSelected) colors.primary else colors.foreground,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.padding(bottom = MmpSpacing.xs),
+                        )
+                    }
+                } else {
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .defaultMinSize(minHeight = 60.dp)
+                            .clip(MmpRadius.shapeMd)
+                            .clickable(
+                                role = Role.Tab,
+                                onClick = { onTabSelected(tab) },
+                            )
+                            .padding(vertical = MmpSpacing.xs),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center,
+                    ) {
+                        Icon(
+                            imageVector = if (isSelected) tab.selectedIcon else tab.icon,
+                            contentDescription = tab.labelBn,
+                            tint = if (isSelected) colors.primary else colors.mutedForeground,
+                        )
+                        Spacer(modifier = Modifier.height(MmpSpacing.xs))
+                        Text(
+                            text = tab.labelBn,
+                            style = typography.labelMedium,
+                            color = if (isSelected) colors.primary else colors.mutedForeground,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
-                    },
-                    colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = colors.primary,
-                        selectedTextColor = colors.primary,
-                        indicatorColor = colors.primary.copy(alpha = 0.12f),
-                        unselectedIconColor = colors.mutedForeground,
-                        unselectedTextColor = colors.mutedForeground,
-                    ),
-                )
+                    }
+                }
             }
         }
     }
@@ -315,6 +470,27 @@ private fun ProfileTabPlaceholder(
                 MmpThemeToggle(
                     selectedMode = uiState.themeMode,
                     onModeSelected = onThemeModeSelected,
+                )
+            }
+        }
+
+        MmpCard(
+            variant = MmpCardVariant.Outlined,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = "অ্যাপ সংস্করণ",
+                    style = MmpTheme.typography.titleMedium,
+                    color = MmpTheme.colors.cardForeground,
+                )
+                MmpBadge(
+                    text = "সংস্করণ ${BuildConfig.VERSION_NAME}",
+                    variant = MmpBadgeVariant.Neutral,
                 )
             }
         }

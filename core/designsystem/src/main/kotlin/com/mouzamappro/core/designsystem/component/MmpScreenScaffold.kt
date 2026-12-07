@@ -38,6 +38,7 @@ fun MmpScreenScaffold(
     modifier: Modifier = Modifier,
     topBar: (@Composable () -> Unit)? = null,
     bottomBar: (@Composable () -> Unit)? = null,
+    applyBottomBarNavigationPadding: Boolean = true,
     offlineBanner: (@Composable () -> Unit)? = null,
     snackbarHost: (@Composable () -> Unit)? = null,
     floatingActionButton: (@Composable () -> Unit)? = null,
@@ -55,11 +56,15 @@ fun MmpScreenScaffold(
         },
         bottomBar = {
             if (bottomBar != null) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .navigationBarsPadding(),
-                ) {
+                if (applyBottomBarNavigationPadding) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .navigationBarsPadding(),
+                    ) {
+                        bottomBar()
+                    }
+                } else {
                     bottomBar()
                 }
             }

@@ -27,6 +27,7 @@
 - **Notifications (Option A):** In-App Broadcast Inbox (`GET /api/v1/broadcasts/active` + Room cache + unread bell badge) + live foreground banner + `WorkManager` periodic (2–6h) local notifications. **NO Firebase/FCM.**
 - **Session Policy (Web-Identical Single Session):** Single active session (`SESSION_REVOKED` auto-logout), NOT hard 1:1 admin-only lock. App sends `deviceId`, `deviceName`, `deviceModel` on login; 72h offline lease is wiped immediately on `SESSION_REVOKED` when back online. Admin web UI (`/admin/device-locks`) was also updated to **"Active Sessions & Devices"** supporting both Web + Mobile App sessions.
 - **Edge-to-Edge & Keyboard-Safe Modals:** Strict enforcement of `AGENTS.md` + `docs/DESIGN_SYSTEM.md` Section 5 (`enableEdgeToEdge()`, `android:windowSoftInputMode="adjustResize"`, zero hardcoded system bar heights, reactive `WindowInsets`, `DialogProperties(decorFitsSystemWindows = false, usePlatformDefaultWidth = false)` in `MmpDialog`, `contentWindowInsets = { WindowInsets(0, 0, 0, 0) }` + `navigationBarsPadding().imePadding()` in `MmpBottomSheet`).
+- **Shell Navigation Style (Option B — Locked):** Seamless edge-to-edge bottom navigation bar (`হোম`, `সার্ভেয়ার`, elevated center emerald `টুলস` action button, `হিসাব`, `প্রোফাইল`) with `MmpTheme.colors.card` extending continuously behind `navigationBarsPadding()`; Top Navbar uses compact `MmpLogo`, notification bell, `PRO/ফ্রি` badge, and circular profile avatar.
 
 ---
 
@@ -44,7 +45,7 @@
 - **Git & GitHub:**
   - `.git` initialized in `d:\PROJECTS\mouza-map-pro\app\` on branch `main`.
   - `origin` set to `https://github.com/nurulla-hasan/mouza-map-pro-android.git`.
-  - Wave 0 (`app-foundation`, Slices 0.1–0.4) committed and pushed to `origin/main`.
+  - Wave 0 (`app-foundation`, Slices 0.1–0.5) committed and pushed to `origin/main`.
 
 ---
 
@@ -66,6 +67,7 @@
 - [x] **Slice 0.2** — Design System (`:core:designsystem`, bundled `Anek Bangla` + `Geist Mono`, Light/Dark/`sheet*` tokens, 25+ primitives, WindowInsets/IME-safe scaffolds/dialogs/sheets, previews, JVM tests) — **Done & Approved**
 - [x] **Slice 0.3** — Core Common, Tink Encrypted Store & Ktor Network (`:core:common`, `:core:offline`, `:core:network`) — **Done & Approved**
 - [x] **Slice 0.4** — Room Database (`MmpDatabase` v1 + 9 entities/DAOs + exported schema), WorkManager `HiltWorker` sync base, Navigation 3 5-tab Bengali shell (`হোম`, `টুলস`, `সার্ভেয়ার`, `হিসাব`, `প্রোফাইল`), startup `/app-config/version` check, persisted theme wiring, `StrictMode` — **Done & Approved**
+- [x] **Slice 0.5** — UI Shell Polish (Approved Option B Bottom Navigation Bar with elevated center `টুলস` action + seamless system nav bar surface, polished Top Navbar, and Bengali Home Dashboard shell) — **Done & Approved**
 
 ### Upcoming Waves (per `docs/CAPABILITY_MAP.md`)
 - **Wave 1 (Core Product):** `auth-session` → `subscriptions-offline` → `profile-settings`, `broadcasts-inbox`, `surveyors-directory`, `calculations-cloud`

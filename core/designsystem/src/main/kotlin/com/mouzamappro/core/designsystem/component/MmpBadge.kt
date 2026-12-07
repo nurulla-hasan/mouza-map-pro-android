@@ -74,13 +74,13 @@ fun MmpBadge(
 
     Surface(
         modifier = modifier,
-        shape = MmpRadius.shapeSm,
+        shape = MmpRadius.shapeFull,
         color = container,
         contentColor = content,
         border = BorderStroke(1.dp, borderColor),
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = MmpSpacing.sm, vertical = MmpSpacing.xs),
+            modifier = Modifier.padding(horizontal = MmpSpacing.sm, vertical = 2.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(MmpSpacing.xs),
         ) {
@@ -88,7 +88,7 @@ fun MmpBadge(
                 Icon(
                     imageVector = leadingIcon,
                     contentDescription = null,
-                    modifier = Modifier.size(14.dp),
+                    modifier = Modifier.size(12.dp),
                 )
             }
             Text(
