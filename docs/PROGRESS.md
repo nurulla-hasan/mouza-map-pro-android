@@ -28,6 +28,7 @@
 - **Session Policy (Web-Identical Single Session):** Single active session (`SESSION_REVOKED` auto-logout), NOT hard 1:1 admin-only lock. App sends `deviceId`, `deviceName`, `deviceModel` on login; 72h offline lease is wiped immediately on `SESSION_REVOKED` when back online. Admin web UI (`/admin/device-locks`) was also updated to **"Active Sessions & Devices"** supporting both Web + Mobile App sessions.
 - **Edge-to-Edge & Keyboard-Safe Modals:** Strict enforcement of `AGENTS.md` + `docs/DESIGN_SYSTEM.md` Section 5 (`enableEdgeToEdge()`, `android:windowSoftInputMode="adjustResize"`, zero hardcoded system bar heights, reactive `WindowInsets`, `DialogProperties(decorFitsSystemWindows = false, usePlatformDefaultWidth = false)` in `MmpDialog`, `contentWindowInsets = { WindowInsets(0, 0, 0, 0) }` + `navigationBarsPadding().imePadding()` in `MmpBottomSheet`).
 - **Shell Navigation Style (Option B — Locked):** Seamless edge-to-edge bottom navigation bar (`হোম`, `সার্ভেয়ার`, elevated center emerald `টুলস` action button, `হিসাব`, `প্রোফাইল`) with `MmpTheme.colors.card` extending continuously behind `navigationBarsPadding()`; Top Navbar uses compact `MmpLogo`, notification bell, `PRO/ফ্রি` badge, and circular profile avatar.
+- **Multi-Accent & Compact UI Principle (Locked):** Avoid monotonous single-color layouts; balance semantic domain accents (`primary`, `clay`, `blueprint`, `gold`, `plum`, `chart4`) and favor compact, information-rich layouts that fit more features cleanly above the fold while preserving `48.dp+` touch targets and Light/Dark parity.
 
 ---
 
