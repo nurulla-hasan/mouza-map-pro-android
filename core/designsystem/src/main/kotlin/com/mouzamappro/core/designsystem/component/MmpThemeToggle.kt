@@ -1,6 +1,7 @@
 package com.mouzamappro.core.designsystem.component
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
@@ -17,6 +18,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.mouzamappro.core.designsystem.theme.MmpRadius
 import com.mouzamappro.core.designsystem.theme.MmpSpacing
@@ -56,7 +59,6 @@ fun MmpThemeToggle(
                 }
 
                 Surface(
-                    onClick = { onModeSelected(mode) },
                     shape = MmpRadius.shapeMd,
                     color = if (isSelected) colors.card else colors.muted,
                     contentColor = if (isSelected) colors.primary else colors.mutedForeground,
@@ -64,7 +66,12 @@ fun MmpThemeToggle(
                     shadowElevation = if (isSelected && !colors.isDark) 1.dp else 0.dp,
                     modifier = Modifier
                         .weight(1f)
-                        .defaultMinSize(minWidth = 40.dp, minHeight = 36.dp),
+                        .defaultMinSize(minHeight = 36.dp)
+                        .clip(MmpRadius.shapeMd)
+                        .clickable(
+                            role = Role.Tab,
+                            onClick = { onModeSelected(mode) },
+                        ),
                 ) {
                     Row(
                         modifier = Modifier.padding(horizontal = MmpSpacing.sm, vertical = 6.dp),

@@ -13,7 +13,7 @@ import androidx.compose.ui.unit.dp
  */
 @Immutable
 object MmpRadius {
-    val base = 20.dp
+    val base = 24.dp
 
     val sm = (base - 6.dp).coerceAtLeast(6.dp)
     val md = (base - 4.dp).coerceAtLeast(8.dp)
