@@ -29,4 +29,5 @@ include(
     ":core:network",
     ":core:database",
     ":core:offline",
+    ":feature:auth",
 )

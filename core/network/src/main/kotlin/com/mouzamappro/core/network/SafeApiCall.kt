@@ -59,6 +59,55 @@ suspend inline fun <reified T> safeApiCall(
     }
 }
 
+/**
+ * Executes a Ktor call returning [ApiEnvelope] where `data` may be `null` (e.g. OTP/reset/logout)
+ * and succeeds whenever `statusCode in 200..299` and `envelope.success == true`.
+ */
+@Suppress("TooGenericExceptionCaught")
+suspend inline fun safeApiCallUnit(
+    json: Json = DefaultNetworkJson,
+    crossinline block: suspend () -> HttpResponse,
+): AppResult<Unit> {
+    return try {
+        val response = block()
+        val statusCode = response.status.value
+
+        if (response.call.attributes.getOrNull(SESSION_REVOKED_ATTRIBUTE) == true) {
+            return AppResult.Error(AppError.SessionRevoked())
+        }
+
+        val rawBody = response.bodyAsText()
+        if (statusCode in 200..299) {
+            if (rawBody.isBlank()) {
+                return AppResult.Success(Unit)
+            }
+            val envelope = json.decodeFromString<ApiEnvelope<JsonElement?>>(rawBody)
+            if (envelope.success) {
+                AppResult.Success(Unit)
+            } else {
+                AppResult.Error(mapEnvelopeError(statusCode, envelope))
+            }
+        } else {
+            val errorEnvelope = decodeErrorEnvelope(rawBody, json)
+            AppResult.Error(mapEnvelopeError(statusCode, errorEnvelope))
+        }
+    } catch (ce: CancellationException) {
+        throw ce
+    } catch (timeout: HttpRequestTimeoutException) {
+        AppResult.Error(AppError.Timeout(timeout.message))
+    } catch (timeout: ConnectTimeoutException) {
+        AppResult.Error(AppError.Timeout(timeout.message))
+    } catch (timeout: SocketTimeoutException) {
+        AppResult.Error(AppError.Timeout(timeout.message))
+    } catch (io: IOException) {
+        AppResult.Error(AppError.NetworkError(io.message))
+    } catch (serialization: SerializationException) {
+        AppResult.Error(AppError.Unknown(serialization.message))
+    } catch (t: Throwable) {
+        AppResult.Error(AppError.Unknown(t.message))
+    }
+}
+
 @PublishedApi
 internal fun decodeErrorEnvelope(rawBody: String, json: Json): ApiEnvelope<JsonElement?>? {
     if (rawBody.isBlank()) return null

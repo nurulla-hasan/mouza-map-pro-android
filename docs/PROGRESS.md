@@ -27,7 +27,7 @@
 - **Notifications (Option A):** In-App Broadcast Inbox (`GET /api/v1/broadcasts/active` + Room cache + unread bell badge) + live foreground banner + `WorkManager` periodic (2–6h) local notifications. **NO Firebase/FCM.**
 - **Session Policy (Web-Identical Single Session):** Single active session (`SESSION_REVOKED` auto-logout), NOT hard 1:1 admin-only lock. App sends `deviceId`, `deviceName`, `deviceModel` on login; 72h offline lease is wiped immediately on `SESSION_REVOKED` when back online. Admin web UI (`/admin/device-locks`) was also updated to **"Active Sessions & Devices"** supporting both Web + Mobile App sessions.
 - **Edge-to-Edge & Keyboard-Safe Modals:** Strict enforcement of `AGENTS.md` + `docs/DESIGN_SYSTEM.md` Section 5 (`enableEdgeToEdge()`, `android:windowSoftInputMode="adjustResize"`, zero hardcoded system bar heights, reactive `WindowInsets`, `DialogProperties(decorFitsSystemWindows = false, usePlatformDefaultWidth = false)` in `MmpDialog`, `contentWindowInsets = { WindowInsets(0, 0, 0, 0) }` + `navigationBarsPadding().imePadding()` in `MmpBottomSheet`).
-- **Shell Navigation Style (Option B — Locked):** Seamless edge-to-edge bottom navigation bar (`হোম`, `সার্ভেয়ার`, elevated center emerald `টুলস` action button, `হিসাব`, `প্রোফাইল`) with `MmpTheme.colors.card` extending continuously behind `navigationBarsPadding()`; Top Navbar uses compact `MmpLogo`, notification bell, `PRO/ফ্রি` badge, and circular profile avatar.
+- **Shell Navigation Style (Option B — Locked):** Seamless edge-to-edge bottom navigation bar (`হোম`, `সার্ভেয়ার`, elevated center emerald `টুলস` action button, `হিসাব`, `প্রোফাইল`) with `MmpTheme.colors.card` extending continuously behind `navigationBarsPadding()`; Top Navbar uses compact `MmpLogo`, notification bell, and circular profile avatar (with web-identical rainbow border ring for PRO users, no `PRO/ফ্রি` header badge).
 - **Multi-Accent & Compact UI Principle (Locked):** Avoid monotonous single-color layouts; balance semantic domain accents (`primary`, `clay`, `blueprint`, `gold`, `plum`, `chart4`) and favor compact, information-rich layouts that fit more features cleanly above the fold while preserving `48.dp+` touch targets and Light/Dark parity.
 
 ---
@@ -72,8 +72,8 @@
 - [x] **Slice 0.5** — UI Shell Polish (Approved Option B Bottom Navigation Bar with elevated center `টুলস` action + seamless system nav bar surface, polished Top Navbar, and Bengali Home Dashboard shell) — **Done & Approved**
 
 ### Wave 1 — `auth-session` (`docs/specs/SPEC-auth-session.md`)
-- [ ] **Slice 1.1** — `:core:network` `safeApiCallUnit`, `:feature:auth` Data/Domain (`AuthRemoteDataSource`, `GooglePkceHelper`, `DeviceInfoProvider`, `AuthRepository`, Safe Logout Guard) & JVM Unit Tests — **Prompt Ready / Next for Left Hand**
-- [ ] **Slice 1.2** — `:feature:auth` Bengali Compose UI (`Login`, `Register`, `VerifyOtp`, `ForgotPassword`), `mouzamappro://` Chrome Custom Tabs Deep Link & `:app` Navigation 3 Wiring — **Pending**
+- [x] **Slice 1.1** — `:core:network` `safeApiCallUnit`, `:feature:auth` Data/Domain (`AuthRemoteDataSource`, `GooglePkceHelper`, `DeviceInfoProvider`, `AuthRepository`, Safe Logout Guard) & JVM Unit Tests — **Done & Approved**
+- [ ] **Slice 1.2** — `:feature:auth` Bengali Compose UI (`Login`, `Register`, `VerifyOtp`, `ForgotPassword`), `mouzamappro://` Chrome Custom Tabs Deep Link & `:app` Navigation 3 Wiring — **Prompt Ready / Next for Left Hand**
 
 ### Upcoming Waves (per `docs/CAPABILITY_MAP.md`)
 - **Wave 1 (Core Product remaining):** `subscriptions-offline` → `profile-settings`, `broadcasts-inbox`, `surveyors-directory`, `calculations-cloud`
@@ -86,5 +86,5 @@
 
 ## 6. Immediate Next Actions (For Fresh Right-Hand Chat)
 
-1. Wait for / inspect Left Hand's **Wave 1 — Slice 1.1** output (`:core:network` `safeApiCallUnit` + `:feature:auth` data/domain/PKCE/tests).
-2. If Slice 1.1 passes review: commit & push to `origin/main`, update `docs/PROGRESS.md`, and issue **Slice 1.2** prompt (Compose Auth UI, Chrome Custom Tabs + `mouzamappro://` deep link, `:app` Navigation 3 integration).
+1. Wait for / inspect Left Hand's **Wave 1 — Slice 1.2** output (`:feature:auth` Compose UI, Chrome Custom Tabs + `mouzamappro://` deep link, `:app` Navigation 3 integration).
+2. If Slice 1.2 passes review: commit & push to `origin/main`, update `docs/PROGRESS.md`, write `docs/specs/SPEC-subscriptions-offline.md`, and start **Wave 1 — `subscriptions-offline`**.
