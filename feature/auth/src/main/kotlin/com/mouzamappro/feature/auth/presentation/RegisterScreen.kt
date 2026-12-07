@@ -27,7 +27,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.mouzamappro.core.designsystem.component.MmpBadgeVariant
 import com.mouzamappro.core.designsystem.component.MmpButton
 import com.mouzamappro.core.designsystem.component.MmpButtonSize
 import com.mouzamappro.core.designsystem.component.MmpButtonVariant
@@ -95,7 +94,7 @@ internal fun RegisterContent(
     MmpScreenScaffold(
         modifier = modifier,
         scrollable = true,
-        verticalArrangement = Arrangement.spacedBy(MmpSpacing.md),
+        verticalArrangement = Arrangement.spacedBy(MmpSpacing.md, Alignment.CenterVertically),
         topBar = {
             MmpTopBar(
                 title = "",
@@ -109,10 +108,9 @@ internal fun RegisterContent(
     ) {
         AuthHeader(
             showLogo = true,
-            badgeText = "ফ্রি নিবন্ধন",
-            badgeVariant = MmpBadgeVariant.Free,
             title = "নতুন অ্যাকাউন্ট তৈরি করুন",
             subtitle = "ইমেইল যাচাইয়ের মাধ্যমে নিরাপদ অ্যাকাউন্ট খুলুন।",
+            centered = true,
         )
 
         MmpCard(

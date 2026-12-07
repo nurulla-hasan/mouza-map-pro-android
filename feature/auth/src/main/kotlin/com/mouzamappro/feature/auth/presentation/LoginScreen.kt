@@ -34,7 +34,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.mouzamappro.core.designsystem.component.MmpBadgeVariant
 import com.mouzamappro.core.designsystem.component.MmpButton
 import com.mouzamappro.core.designsystem.component.MmpButtonSize
 import com.mouzamappro.core.designsystem.component.MmpButtonVariant
@@ -123,7 +122,7 @@ internal fun LoginContent(
     MmpScreenScaffold(
         modifier = modifier,
         scrollable = true,
-        verticalArrangement = Arrangement.spacedBy(MmpSpacing.md),
+        verticalArrangement = Arrangement.spacedBy(MmpSpacing.md, Alignment.CenterVertically),
         topBar = {
             MmpTopBar(
                 title = "",
@@ -137,10 +136,9 @@ internal fun LoginContent(
     ) {
         AuthHeader(
             showLogo = true,
-            badgeText = "ক্লাউড সিঙ্ক",
-            badgeVariant = MmpBadgeVariant.Free,
             title = "অ্যাকাউন্টে সাইন ইন করুন",
             subtitle = "আপনার সংরক্ষিত হিসাব ও PRO সুবিধা সিঙ্ক করুন।",
+            centered = true,
         )
 
         MmpCard(

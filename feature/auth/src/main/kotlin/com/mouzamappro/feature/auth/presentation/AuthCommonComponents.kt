@@ -20,6 +20,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.mouzamappro.core.designsystem.component.MmpBadge
 import com.mouzamappro.core.designsystem.component.MmpBadgeVariant
@@ -40,6 +41,7 @@ internal fun AuthHeader(
     icon: ImageVector? = null,
     accentColor: Color? = null,
     showLogo: Boolean = false,
+    centered: Boolean = true,
 ) {
     val colors = MmpTheme.colors
     val typography = MmpTheme.typography
@@ -47,6 +49,7 @@ internal fun AuthHeader(
 
     Column(
         modifier = modifier.fillMaxWidth(),
+        horizontalAlignment = if (centered) Alignment.CenterHorizontally else Alignment.Start,
         verticalArrangement = Arrangement.spacedBy(MmpSpacing.xs),
     ) {
         if (showLogo || badgeText != null || icon != null) {
@@ -54,7 +57,11 @@ internal fun AuthHeader(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(bottom = 2.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = when {
+                    centered && (showLogo || icon != null) && badgeText == null -> Arrangement.Center
+                    centered -> Arrangement.spacedBy(MmpSpacing.sm, Alignment.CenterHorizontally)
+                    else -> Arrangement.SpaceBetween
+                },
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (showLogo) {
@@ -89,11 +96,13 @@ internal fun AuthHeader(
             style = typography.titleLarge,
             fontWeight = FontWeight.Bold,
             color = colors.foreground,
+            textAlign = if (centered) TextAlign.Center else TextAlign.Start,
         )
         Text(
             text = subtitle,
             style = typography.bodyMedium,
             color = colors.mutedForeground,
+            textAlign = if (centered) TextAlign.Center else TextAlign.Start,
         )
     }
 }
