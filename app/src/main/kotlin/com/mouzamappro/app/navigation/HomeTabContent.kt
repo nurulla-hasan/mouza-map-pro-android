@@ -374,7 +374,7 @@ fun HomeTabContent(
                         )
                         if (index < recentCalculations.lastIndex) {
                             HorizontalDivider(
-                                color = colors.border.copy(alpha = 0.6f),
+                                color = colors.border,
                                 modifier = Modifier.padding(horizontal = MmpSpacing.md),
                             )
                         }
@@ -436,7 +436,8 @@ private fun HeroDashboardCard(
                 spotColor = colors.primary,
             )
             .clip(MmpRadius.shapeXl)
-            .background(Brush.linearGradient(listOf(colors.primary, colors.ring))),
+            .background(Brush.linearGradient(listOf(colors.heroStart, colors.heroEnd)))
+            .border(BorderStroke(1.dp, colors.heroBorder), MmpRadius.shapeXl),
     ) {
         Canvas(modifier = Modifier.matchParentSize()) {
             val w = size.width
@@ -444,8 +445,8 @@ private fun HeroDashboardCard(
             drawCircle(
                 brush = Brush.radialGradient(
                     colors = listOf(
-                        colors.highlight.copy(alpha = 0.16f),
-                        colors.primary.copy(alpha = 0f),
+                        if (colors.isDark) colors.primary.copy(alpha = 0.22f) else colors.highlight.copy(alpha = 0.16f),
+                        colors.heroStart.copy(alpha = 0f),
                     ),
                     center = Offset(w * 0.88f, h * 0.18f),
                     radius = h * 0.85f,
@@ -454,12 +455,12 @@ private fun HeroDashboardCard(
                 radius = h * 0.85f,
             )
 
-            val strokeColor = colors.primaryForeground.copy(alpha = 0.11f)
+            val strokeColor = colors.heroForeground.copy(alpha = 0.09f)
             val gridStep = 28.dp.toPx()
             var x = gridStep
             while (x < w) {
                 drawLine(
-                    color = strokeColor.copy(alpha = 0.05f),
+                    color = strokeColor.copy(alpha = 0.045f),
                     start = Offset(x, 0f),
                     end = Offset(x, h),
                     strokeWidth = 0.8.dp.toPx(),
@@ -511,12 +512,12 @@ private fun HeroDashboardCard(
                     Text(
                         text = "আসসালামু আলাইকুম,",
                         style = typography.labelMedium,
-                        color = colors.primaryForeground.copy(alpha = 0.85f),
+                        color = colors.heroForeground.copy(alpha = 0.85f),
                     )
                     Text(
                         text = uiState.userName?.takeIf { it.isNotBlank() } ?: "মৌজা ম্যাপ প্রো",
                         style = typography.titleLarge,
-                        color = colors.primaryForeground,
+                        color = colors.heroForeground,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -524,9 +525,9 @@ private fun HeroDashboardCard(
 
                 Surface(
                     shape = MmpRadius.shapeFull,
-                    color = colors.primaryForeground.copy(alpha = 0.16f),
-                    contentColor = colors.primaryForeground,
-                    border = BorderStroke(1.dp, colors.primaryForeground.copy(alpha = 0.22f)),
+                    color = colors.heroTileBackground,
+                    contentColor = colors.heroForeground,
+                    border = BorderStroke(1.dp, colors.heroTileBorder),
                 ) {
                     Row(
                         modifier = Modifier.padding(horizontal = MmpSpacing.sm, vertical = MmpSpacing.xs),
@@ -537,12 +538,12 @@ private fun HeroDashboardCard(
                             modifier = Modifier
                                 .size(6.dp)
                                 .clip(CircleShape)
-                                .background(colors.highlight),
+                                .background(if (colors.isDark) colors.primary else colors.highlight),
                         )
                         Text(
                             text = if (uiState.isOnline) "অনলাইন সিঙ্ক" else "অফলাইন রেডি",
                             style = typography.labelMedium,
-                            color = colors.primaryForeground,
+                            color = colors.heroForeground,
                             maxLines = 1,
                         )
                     }
@@ -576,8 +577,8 @@ private fun HeroDashboardCard(
                     .fillMaxWidth()
                     .defaultMinSize(minHeight = 48.dp),
                 shape = MmpRadius.shapeLg,
-                color = colors.primaryForeground,
-                contentColor = colors.primary,
+                color = colors.heroCtaContainer,
+                contentColor = colors.heroCtaContent,
             ) {
                 Row(
                     modifier = Modifier
@@ -589,7 +590,7 @@ private fun HeroDashboardCard(
                     Icon(
                         imageVector = MmpIcons.Ruler,
                         contentDescription = null,
-                        tint = colors.primary,
+                        tint = colors.heroCtaContent,
                         modifier = Modifier.size(18.dp),
                     )
                     Spacer(modifier = Modifier.width(MmpSpacing.sm))
@@ -597,7 +598,7 @@ private fun HeroDashboardCard(
                         text = "নতুন জমি মাপুন",
                         style = typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
-                        color = colors.primary,
+                        color = colors.heroCtaContent,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -605,7 +606,7 @@ private fun HeroDashboardCard(
                     Icon(
                         imageVector = MmpIcons.ArrowUpRight,
                         contentDescription = null,
-                        tint = colors.primary,
+                        tint = colors.heroCtaContent,
                         modifier = Modifier.size(17.dp),
                     )
                 }
@@ -626,9 +627,9 @@ private fun HeroStatBox(
     Column(
         modifier = modifier
             .clip(MmpRadius.shapeMd)
-            .background(colors.primaryForeground.copy(alpha = 0.14f))
+            .background(colors.heroTileBackground)
             .border(
-                BorderStroke(1.dp, colors.primaryForeground.copy(alpha = 0.18f)),
+                BorderStroke(1.dp, colors.heroTileBorder),
                 MmpRadius.shapeMd,
             )
             .padding(horizontal = MmpSpacing.sm, vertical = MmpSpacing.sm),
@@ -637,14 +638,14 @@ private fun HeroStatBox(
         Text(
             text = value,
             style = typography.monoValue,
-            color = colors.primaryForeground,
+            color = colors.heroForeground,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
         Text(
             text = label,
             style = typography.labelMedium,
-            color = colors.primaryForeground.copy(alpha = 0.85f),
+            color = colors.heroForeground.copy(alpha = 0.85f),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
