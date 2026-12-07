@@ -1,12 +1,14 @@
 package com.mouzamappro.feature.auth.presentation
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
@@ -14,9 +16,87 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.mouzamappro.core.designsystem.component.MmpBadge
+import com.mouzamappro.core.designsystem.component.MmpBadgeVariant
+import com.mouzamappro.core.designsystem.component.MmpLogo
+import com.mouzamappro.core.designsystem.component.MmpLogoSize
+import com.mouzamappro.core.designsystem.icon.MmpIcons
 import com.mouzamappro.core.designsystem.theme.MmpRadius
 import com.mouzamappro.core.designsystem.theme.MmpSpacing
 import com.mouzamappro.core.designsystem.theme.MmpTheme
+
+@Composable
+internal fun AuthHeader(
+    title: String,
+    subtitle: String,
+    modifier: Modifier = Modifier,
+    badgeText: String? = null,
+    badgeVariant: MmpBadgeVariant = MmpBadgeVariant.Free,
+    icon: ImageVector? = null,
+    accentColor: Color? = null,
+    showLogo: Boolean = false,
+) {
+    val colors = MmpTheme.colors
+    val typography = MmpTheme.typography
+    val resolvedAccent = accentColor ?: colors.primary
+
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(MmpSpacing.xs),
+    ) {
+        if (showLogo || badgeText != null || icon != null) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 2.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (showLogo) {
+                    MmpLogo(size = MmpLogoSize.Small)
+                } else if (icon != null) {
+                    Box(
+                        modifier = Modifier
+                            .size(38.dp)
+                            .clip(MmpRadius.shapeMd)
+                            .background(resolvedAccent.copy(alpha = 0.14f)),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            imageVector = icon,
+                            contentDescription = null,
+                            tint = resolvedAccent,
+                            modifier = Modifier.size(19.dp),
+                        )
+                    }
+                }
+                if (badgeText != null) {
+                    MmpBadge(
+                        text = badgeText,
+                        variant = badgeVariant,
+                    )
+                }
+            }
+        }
+
+        Text(
+            text = title,
+            style = typography.titleLarge,
+            fontWeight = FontWeight.Bold,
+            color = colors.foreground,
+        )
+        Text(
+            text = subtitle,
+            style = typography.bodyMedium,
+            color = colors.mutedForeground,
+        )
+    }
+}
 
 @Composable
 internal fun AuthErrorBanner(
@@ -29,8 +109,9 @@ internal fun AuthErrorBanner(
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = MmpRadius.shapeMd,
-        color = colors.destructive.copy(alpha = 0.12f),
+        color = colors.destructive.copy(alpha = 0.10f),
         contentColor = colors.destructive,
+        border = BorderStroke(1.dp, colors.destructive.copy(alpha = 0.25f)),
     ) {
         Row(
             modifier = Modifier
@@ -40,14 +121,14 @@ internal fun AuthErrorBanner(
             horizontalArrangement = Arrangement.spacedBy(MmpSpacing.sm),
         ) {
             Icon(
-                imageVector = Icons.Outlined.ErrorOutline,
+                imageVector = MmpIcons.AlertCircle,
                 contentDescription = null,
                 tint = colors.destructive,
-                modifier = Modifier.size(MmpSpacing.lg),
+                modifier = Modifier.size(17.dp),
             )
             Text(
                 text = message,
-                style = MmpTheme.typography.bodyMedium,
+                style = MmpTheme.typography.labelMedium,
                 color = colors.destructive,
                 modifier = Modifier.weight(1f),
             )

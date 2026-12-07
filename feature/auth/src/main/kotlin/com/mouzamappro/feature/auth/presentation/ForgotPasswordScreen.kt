@@ -2,30 +2,23 @@ package com.mouzamappro.feature.auth.presentation
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Email
-import androidx.compose.material.icons.outlined.LockReset
-import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material3.Icon
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mouzamappro.core.designsystem.component.BengaliNumberFormatter
-import com.mouzamappro.core.designsystem.component.MmpBadge
 import com.mouzamappro.core.designsystem.component.MmpBadgeVariant
 import com.mouzamappro.core.designsystem.component.MmpButton
 import com.mouzamappro.core.designsystem.component.MmpButtonSize
@@ -40,6 +33,7 @@ import com.mouzamappro.core.designsystem.component.MmpSnackbarTone
 import com.mouzamappro.core.designsystem.component.MmpTextField
 import com.mouzamappro.core.designsystem.component.MmpTopBar
 import com.mouzamappro.core.designsystem.component.showMmpSnackbar
+import com.mouzamappro.core.designsystem.icon.MmpIcons
 import com.mouzamappro.core.designsystem.theme.MmpSpacing
 import com.mouzamappro.core.designsystem.theme.MmpTheme
 
@@ -94,7 +88,6 @@ internal fun ForgotPasswordContent(
     modifier: Modifier = Modifier,
 ) {
     val colors = MmpTheme.colors
-    val typography = MmpTheme.typography
 
     val stepBadgeText = when (uiState.step) {
         ForgotPasswordStep.RequestEmail -> "ধাপ ১/৩"
@@ -126,45 +119,23 @@ internal fun ForgotPasswordContent(
         verticalArrangement = Arrangement.spacedBy(MmpSpacing.md),
         topBar = {
             MmpTopBar(
-                title = "পাসওয়ার্ড রিসেট",
+                title = "",
                 onNavigateBack = onTopBarBack,
+                showBottomDivider = false,
             )
         },
         snackbarHost = {
             MmpSnackbarHost(hostState = snackbarHostState)
         },
     ) {
-        MmpCard(
-            variant = MmpCardVariant.Accent,
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(MmpSpacing.sm),
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    MmpBadge(
-                        text = stepBadgeText,
-                        variant = stepBadgeVariant,
-                        leadingIcon = Icons.Outlined.LockReset,
-                    )
-                }
-                Text(
-                    text = stepTitle,
-                    style = typography.titleLarge,
-                    color = colors.accentForeground,
-                )
-                Text(
-                    text = stepSubtitle,
-                    style = typography.bodyMedium,
-                    color = colors.accentForeground.copy(alpha = 0.85f),
-                )
-            }
-        }
+        AuthHeader(
+            icon = MmpIcons.KeyRound,
+            accentColor = colors.clay,
+            badgeText = stepBadgeText,
+            badgeVariant = stepBadgeVariant,
+            title = stepTitle,
+            subtitle = stepSubtitle,
+        )
 
         MmpCard(
             variant = MmpCardVariant.Outlined,
@@ -172,7 +143,7 @@ internal fun ForgotPasswordContent(
         ) {
             Column(
                 modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(MmpSpacing.md),
+                verticalArrangement = Arrangement.spacedBy(MmpSpacing.sm),
             ) {
                 AuthErrorBanner(message = uiState.generalError)
 
@@ -187,9 +158,9 @@ internal fun ForgotPasswordContent(
                             enabled = !uiState.isSubmitting,
                             leadingIcon = {
                                 Icon(
-                                    imageVector = Icons.Outlined.Email,
+                                    imageVector = MmpIcons.Mail,
                                     contentDescription = null,
-                                    modifier = Modifier.size(MmpSpacing.lg),
+                                    modifier = Modifier.size(18.dp),
                                 )
                             },
                             keyboardOptions = KeyboardOptions(
@@ -203,7 +174,7 @@ internal fun ForgotPasswordContent(
                             text = "রিসেট কোড পাঠান",
                             loadingText = "কোড পাঠানো হচ্ছে...",
                             variant = MmpButtonVariant.Primary,
-                            size = MmpButtonSize.Large,
+                            size = MmpButtonSize.Default,
                             isLoading = uiState.isSubmitting,
                             modifier = Modifier.fillMaxWidth(),
                             onClick = { onAction(ForgotPasswordAction.SubmitEmail) },
@@ -224,7 +195,7 @@ internal fun ForgotPasswordContent(
                             text = "কোড যাচাই করুন",
                             loadingText = "যাচাই হচ্ছে...",
                             variant = MmpButtonVariant.Primary,
-                            size = MmpButtonSize.Large,
+                            size = MmpButtonSize.Default,
                             isLoading = uiState.isSubmitting,
                             enabled = !uiState.isSubmitting && !uiState.isResending,
                             modifier = Modifier.fillMaxWidth(),
@@ -244,7 +215,7 @@ internal fun ForgotPasswordContent(
                             loadingText = "কোড পাঠানো হচ্ছে...",
                             variant = MmpButtonVariant.Outline,
                             size = MmpButtonSize.Default,
-                            leadingIcon = Icons.Outlined.Refresh,
+                            leadingIcon = MmpIcons.RotateCcw,
                             isLoading = uiState.isResending,
                             enabled = uiState.canResend,
                             modifier = Modifier.fillMaxWidth(),
@@ -281,7 +252,7 @@ internal fun ForgotPasswordContent(
                             text = "পাসওয়ার্ড পরিবর্তন করুন",
                             loadingText = "পরিবর্তন হচ্ছে...",
                             variant = MmpButtonVariant.Primary,
-                            size = MmpButtonSize.Large,
+                            size = MmpButtonSize.Default,
                             isLoading = uiState.isSubmitting,
                             modifier = Modifier.fillMaxWidth(),
                             onClick = { onAction(ForgotPasswordAction.ResetPassword) },
