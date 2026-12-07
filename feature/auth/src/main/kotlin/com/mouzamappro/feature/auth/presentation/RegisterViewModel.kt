@@ -1,16 +1,24 @@
 package com.mouzamappro.feature.auth.presentation
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mouzamappro.core.common.AppResult
 import com.mouzamappro.core.common.toBengaliMessage
+import com.mouzamappro.core.network.ApiBaseUrl
+import com.mouzamappro.feature.auth.data.GoogleAuthCallbackCoordinator
+import com.mouzamappro.feature.auth.data.GoogleAuthCallbackResult
+import com.mouzamappro.feature.auth.data.GooglePkceHelper
 import com.mouzamappro.feature.auth.domain.AuthRepository
+import com.mouzamappro.feature.auth.domain.AuthUser
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -25,16 +33,24 @@ data class RegisterUiState(
     val passwordError: String? = null,
     val generalError: String? = null,
     val isSubmitting: Boolean = false,
-)
+    val isGoogleLoading: Boolean = false,
+) {
+    val isBusy: Boolean
+        get() = isSubmitting || isGoogleLoading
+}
 
 sealed interface RegisterAction {
     data class NameChanged(val value: String) : RegisterAction
     data class EmailChanged(val value: String) : RegisterAction
     data class PasswordChanged(val value: String) : RegisterAction
     data object Submit : RegisterAction
+    data object StartGoogleLogin : RegisterAction
+    data object GoogleLaunchFailed : RegisterAction
 }
 
 sealed interface RegisterEffect {
+    data class LaunchGoogleAuth(val url: String) : RegisterEffect
+    data class NavigateAuthenticated(val user: AuthUser) : RegisterEffect
     data class NavigateToVerifyOtp(val email: String) : RegisterEffect
     data class ShowMessage(val messageBn: String, val isError: Boolean = false) : RegisterEffect
 }
@@ -42,6 +58,9 @@ sealed interface RegisterEffect {
 @HiltViewModel
 class RegisterViewModel @Inject constructor(
     private val authRepository: AuthRepository,
+    private val googleAuthCallbackCoordinator: GoogleAuthCallbackCoordinator,
+    @param:ApiBaseUrl private val apiBaseUrl: String,
+    private val savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(RegisterUiState())
@@ -49,6 +68,10 @@ class RegisterViewModel @Inject constructor(
 
     private val _effects = Channel<RegisterEffect>(Channel.BUFFERED)
     val effects: Flow<RegisterEffect> = _effects.receiveAsFlow()
+
+    init {
+        observeGoogleCallbacks()
+    }
 
     fun onAction(action: RegisterAction) {
         when (action) {
@@ -65,12 +88,22 @@ class RegisterViewModel @Inject constructor(
             }
 
             RegisterAction.Submit -> submitRegister()
+            RegisterAction.StartGoogleLogin -> startGoogleLogin()
+            RegisterAction.GoogleLaunchFailed -> {
+                clearPendingPkceVerifier()
+                _uiState.update {
+                    it.copy(
+                        isGoogleLoading = false,
+                        generalError = GOOGLE_LAUNCH_ERROR_BN,
+                    )
+                }
+            }
         }
     }
 
     private fun submitRegister() {
         val snapshot = _uiState.value
-        if (snapshot.isSubmitting) return
+        if (snapshot.isBusy) return
 
         val nameError = AuthValidation.validateName(snapshot.name)
         val emailError = AuthValidation.validateEmail(snapshot.email)
@@ -127,5 +160,117 @@ class RegisterViewModel @Inject constructor(
                 }
             }
         }
+    }
+
+    private fun startGoogleLogin() {
+        if (_uiState.value.isBusy) return
+
+        try {
+            val pkce = GooglePkceHelper.generatePkceChallenge()
+            val authUrl = GooglePkceHelper.buildGoogleAuthUrl(
+                apiBaseUrl = apiBaseUrl,
+                codeChallenge = pkce.codeChallenge,
+            )
+            savedStateHandle[KEY_CODE_VERIFIER] = pkce.codeVerifier
+            googleAuthCallbackCoordinator.storePendingCodeVerifier(pkce.codeVerifier)
+
+            _uiState.update {
+                it.copy(
+                    isGoogleLoading = true,
+                    generalError = null,
+                )
+            }
+            viewModelScope.launch {
+                _effects.send(RegisterEffect.LaunchGoogleAuth(authUrl))
+            }
+        } catch (ce: CancellationException) {
+            throw ce
+        } catch (_: Throwable) {
+            clearPendingPkceVerifier()
+            _uiState.update {
+                it.copy(
+                    isGoogleLoading = false,
+                    generalError = GOOGLE_AUTH_FAILED_BN,
+                )
+            }
+        }
+    }
+
+    private fun observeGoogleCallbacks() {
+        viewModelScope.launch {
+            googleAuthCallbackCoordinator.pendingCallback
+                .filterNotNull()
+                .collect { callback ->
+                    googleAuthCallbackCoordinator.consumeCallback()
+                    handleGoogleCallback(callback)
+                }
+        }
+    }
+
+    private suspend fun handleGoogleCallback(callback: GoogleAuthCallbackResult) {
+        when (callback) {
+            is GoogleAuthCallbackResult.Failure -> {
+                clearPendingPkceVerifier()
+                _uiState.update {
+                    it.copy(
+                        isGoogleLoading = false,
+                        generalError = GOOGLE_AUTH_FAILED_BN,
+                    )
+                }
+                _effects.send(RegisterEffect.ShowMessage(GOOGLE_AUTH_FAILED_BN, isError = true))
+            }
+
+            is GoogleAuthCallbackResult.Success -> {
+                val verifier = consumePendingPkceVerifier()
+                if (verifier.isNullOrBlank()) {
+                    _uiState.update {
+                        it.copy(
+                            isGoogleLoading = false,
+                            generalError = GOOGLE_AUTH_FAILED_BN,
+                        )
+                    }
+                    _effects.send(RegisterEffect.ShowMessage(GOOGLE_AUTH_FAILED_BN, isError = true))
+                    return
+                }
+
+                _uiState.update { it.copy(isGoogleLoading = true, generalError = null) }
+                when (val result = authRepository.exchangeGoogleAuthCode(callback.code, verifier)) {
+                    is AppResult.Success -> {
+                        _uiState.update { it.copy(isGoogleLoading = false) }
+                        _effects.send(RegisterEffect.NavigateAuthenticated(result.data))
+                    }
+
+                    is AppResult.Error -> {
+                        val message = result.error.toBengaliMessage()
+                        _uiState.update {
+                            it.copy(
+                                isGoogleLoading = false,
+                                generalError = message,
+                            )
+                        }
+                        _effects.send(RegisterEffect.ShowMessage(message, isError = true))
+                    }
+                }
+            }
+        }
+    }
+
+    private fun consumePendingPkceVerifier(): String? {
+        val fromSavedState = savedStateHandle.remove<String>(KEY_CODE_VERIFIER)
+        val fromCoordinator = googleAuthCallbackCoordinator.consumePendingCodeVerifier()
+        return fromSavedState?.takeIf { it.isNotBlank() } ?: fromCoordinator
+    }
+
+    private fun clearPendingPkceVerifier() {
+        savedStateHandle.remove<String>(KEY_CODE_VERIFIER)
+        googleAuthCallbackCoordinator.clearPendingCodeVerifier()
+    }
+
+    private companion object {
+        const val KEY_CODE_VERIFIER = "google_pkce_code_verifier"
+        const val GOOGLE_AUTH_FAILED_BN =
+            "গুগল সাইন-ইন সম্পন্ন করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।"
+        const val GOOGLE_LAUNCH_ERROR_BN =
+            "ব্রাউজার চালু করা যায়নি। অনুগ্রহ করে ডিভাইসের ব্রাউজার যাচাই করুন।"
     }
 }

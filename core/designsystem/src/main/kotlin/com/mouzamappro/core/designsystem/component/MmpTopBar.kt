@@ -44,7 +44,7 @@ fun MmpTopBar(
     leadingContent: (@Composable () -> Unit)? = null,
     variant: MmpTopBarVariant = MmpTopBarVariant.Solid,
     applySystemBarInsets: Boolean = true,
-    showBottomDivider: Boolean = variant == MmpTopBarVariant.Solid,
+    showBottomDivider: Boolean = false,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     val colors = MmpTheme.colors
@@ -71,8 +71,8 @@ fun MmpTopBar(
                 modifier = Modifier
                     .fillMaxWidth()
                     .then(insetModifier)
-                    .defaultMinSize(minHeight = 48.dp)
-                    .padding(horizontal = MmpSpacing.sm, vertical = 2.dp),
+                    .defaultMinSize(minHeight = 46.dp)
+                    .padding(horizontal = MmpSpacing.md, vertical = 0.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(MmpSpacing.xs),
             ) {
@@ -80,7 +80,7 @@ fun MmpTopBar(
                     onNavigateBack != null -> {
                         IconButton(
                             onClick = onNavigateBack,
-                            modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp),
+                            modifier = Modifier.size(42.dp),
                         ) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
@@ -134,7 +134,7 @@ fun MmpTopBar(
 
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(MmpSpacing.xs),
+                    horizontalArrangement = Arrangement.spacedBy(MmpSpacing.sm),
                     content = actions,
                 )
             }

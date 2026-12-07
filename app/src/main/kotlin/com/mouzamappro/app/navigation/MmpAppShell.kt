@@ -25,7 +25,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.SystemUpdate
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.SnackbarHostState
@@ -320,6 +319,7 @@ fun MmpAppShell(
                         onNavigateToVerifyOtp = { email ->
                             backStack.add(AuthRoute.VerifyOtp(email))
                         },
+                        onAuthenticated = popAuthRoutes,
                     )
                 }
                 entry<AuthRoute.VerifyOtp> { route ->
@@ -382,14 +382,14 @@ private fun TopBarNotificationButton(
 
     IconButton(
         onClick = onClick,
-        modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp),
+        modifier = Modifier.size(42.dp),
     ) {
         Box {
             Icon(
                 imageVector = MmpIcons.Bell,
                 contentDescription = "ঘোষণা ও বিজ্ঞপ্তি",
                 tint = colors.mutedForeground,
-                modifier = Modifier.size(20.dp),
+                modifier = Modifier.size(22.dp),
             )
             if (unreadCount > 0) {
                 Box(
@@ -425,7 +425,7 @@ private fun TopBarAvatarButton(
 
     IconButton(
         onClick = onClick,
-        modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp),
+        modifier = Modifier.size(42.dp),
     ) {
         if (isPro) {
             Box(
@@ -481,7 +481,6 @@ private fun MmpBottomNavigationBar(
             .fillMaxWidth()
             .background(colors.card),
     ) {
-        HorizontalDivider(color = colors.border)
         Row(
             modifier = Modifier
                 .fillMaxWidth()

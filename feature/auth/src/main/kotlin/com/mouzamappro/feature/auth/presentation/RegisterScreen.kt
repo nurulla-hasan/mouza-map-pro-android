@@ -18,6 +18,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -49,15 +50,25 @@ fun RegisterScreen(
     onNavigateBack: () -> Unit,
     onNavigateToLogin: () -> Unit,
     onNavigateToVerifyOtp: (email: String) -> Unit,
+    onAuthenticated: () -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: RegisterViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
+    val context = LocalContext.current
 
     LaunchedEffect(viewModel) {
         viewModel.effects.collect { effect ->
             when (effect) {
+                is RegisterEffect.LaunchGoogleAuth -> {
+                    val launched = GoogleAuthTabLauncher.launch(context, effect.url)
+                    if (!launched) {
+                        viewModel.onAction(RegisterAction.GoogleLaunchFailed)
+                    }
+                }
+
+                is RegisterEffect.NavigateAuthenticated -> onAuthenticated()
                 is RegisterEffect.NavigateToVerifyOtp -> onNavigateToVerifyOtp(effect.email)
                 is RegisterEffect.ShowMessage -> {
                     snackbarHostState.showMmpSnackbar(
@@ -130,7 +141,7 @@ internal fun RegisterContent(
                     placeholder = "আপনার নাম লিখুন",
                     helperText = "কমপক্ষে ২ অক্ষর",
                     errorText = uiState.nameError,
-                    enabled = !uiState.isSubmitting,
+                    enabled = !uiState.isBusy,
                     leadingIcon = {
                         Icon(
                             imageVector = MmpIcons.User,
@@ -150,7 +161,7 @@ internal fun RegisterContent(
                     label = "ইমেইল",
                     placeholder = "example@mail.com",
                     errorText = uiState.emailError,
-                    enabled = !uiState.isSubmitting,
+                    enabled = !uiState.isBusy,
                     leadingIcon = {
                         Icon(
                             imageVector = MmpIcons.Mail,
@@ -171,7 +182,7 @@ internal fun RegisterContent(
                     placeholder = "কমপক্ষে ৮ অক্ষরের পাসওয়ার্ড",
                     helperText = "কমপক্ষে ৮ অক্ষর ব্যবহার করুন",
                     errorText = uiState.passwordError,
-                    enabled = !uiState.isSubmitting,
+                    enabled = !uiState.isBusy,
                     imeAction = ImeAction.Done,
                     onKeyboardAction = { onAction(RegisterAction.Submit) },
                 )
@@ -182,10 +193,22 @@ internal fun RegisterContent(
                     variant = MmpButtonVariant.Primary,
                     size = MmpButtonSize.Default,
                     isLoading = uiState.isSubmitting,
+                    enabled = !uiState.isBusy,
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(top = MmpSpacing.xs),
                     onClick = { onAction(RegisterAction.Submit) },
+                )
+
+                AuthDividerWithLabel(
+                    label = "অথবা",
+                    modifier = Modifier.padding(vertical = 2.dp),
+                )
+
+                GoogleContinueButton(
+                    isLoading = uiState.isGoogleLoading,
+                    enabled = !uiState.isBusy,
+                    onClick = { onAction(RegisterAction.StartGoogleLogin) },
                 )
             }
         }
@@ -210,7 +233,7 @@ internal fun RegisterContent(
                 modifier = Modifier
                     .clip(MmpRadius.shapeSm)
                     .clickable(
-                        enabled = !uiState.isSubmitting,
+                        enabled = !uiState.isBusy,
                         role = Role.Button,
                         onClick = onNavigateToLogin,
                     )

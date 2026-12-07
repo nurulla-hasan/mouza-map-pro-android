@@ -44,7 +44,12 @@ fun MmpScreenScaffold(
     floatingActionButton: (@Composable () -> Unit)? = null,
     scrollable: Boolean = false,
     maxContentWidth: Dp = 840.dp,
-    contentPadding: PaddingValues = PaddingValues(MmpSpacing.lg),
+    contentPadding: PaddingValues = PaddingValues(
+        start = MmpSpacing.lg,
+        top = MmpSpacing.sm,
+        end = MmpSpacing.lg,
+        bottom = MmpSpacing.md,
+    ),
     verticalArrangement: Arrangement.Vertical = Arrangement.spacedBy(MmpSpacing.lg),
     containerColor: Color = MmpTheme.colors.background,
     contentWindowInsets: WindowInsets = WindowInsets.safeDrawing,
