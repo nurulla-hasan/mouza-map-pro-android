@@ -388,8 +388,8 @@ private fun TopBarNotificationButton(
             Icon(
                 imageVector = MmpIcons.Bell,
                 contentDescription = "ঘোষণা ও বিজ্ঞপ্তি",
-                tint = colors.foreground,
-                modifier = Modifier.size(22.dp),
+                tint = colors.mutedForeground,
+                modifier = Modifier.size(20.dp),
             )
             if (unreadCount > 0) {
                 Box(

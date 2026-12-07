@@ -38,10 +38,10 @@ enum class MmpButtonSize(
     val horizontalPadding: Dp,
     val iconSize: Dp,
 ) {
-    Default(minHeight = 48.dp, horizontalPadding = 16.dp, iconSize = 18.dp),
-    Large(minHeight = 52.dp, horizontalPadding = 20.dp, iconSize = 20.dp),
-    ExtraLarge(minHeight = 56.dp, horizontalPadding = 24.dp, iconSize = 22.dp),
-    Icon(minHeight = 48.dp, horizontalPadding = 0.dp, iconSize = 20.dp),
+    Default(minHeight = 42.dp, horizontalPadding = 14.dp, iconSize = 16.dp),
+    Large(minHeight = 46.dp, horizontalPadding = 18.dp, iconSize = 18.dp),
+    ExtraLarge(minHeight = 48.dp, horizontalPadding = 20.dp, iconSize = 19.dp),
+    Icon(minHeight = 42.dp, horizontalPadding = 0.dp, iconSize = 18.dp),
 }
 
 /**
@@ -65,14 +65,15 @@ fun MmpButton(
     val palette = resolveButtonPalette(variant, colors)
 
     val textStyle = when (size) {
-        MmpButtonSize.ExtraLarge, MmpButtonSize.Large -> typography.titleMedium
-        MmpButtonSize.Default, MmpButtonSize.Icon -> typography.labelLarge
+        MmpButtonSize.ExtraLarge -> typography.titleMedium
+        MmpButtonSize.Large, MmpButtonSize.Default, MmpButtonSize.Icon -> typography.labelLarge
     }
 
-    val contentPadding = if (size == MmpButtonSize.Icon) {
-        PaddingValues(0.dp)
-    } else {
-        PaddingValues(horizontal = size.horizontalPadding, vertical = MmpSpacing.sm)
+    val contentPadding = when (size) {
+        MmpButtonSize.Icon -> PaddingValues(0.dp)
+        MmpButtonSize.Default -> PaddingValues(horizontal = size.horizontalPadding, vertical = 6.dp)
+        MmpButtonSize.Large -> PaddingValues(horizontal = size.horizontalPadding, vertical = 8.dp)
+        MmpButtonSize.ExtraLarge -> PaddingValues(horizontal = size.horizontalPadding, vertical = 10.dp)
     }
 
     Button(
@@ -92,7 +93,7 @@ fun MmpButton(
             pressedElevation = 0.dp,
             disabledElevation = 0.dp,
         ),
-        modifier = modifier.defaultMinSize(minWidth = 48.dp, minHeight = size.minHeight),
+        modifier = modifier.defaultMinSize(minWidth = 42.dp, minHeight = size.minHeight),
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -162,7 +163,7 @@ fun MmpButton(
             disabledContentColor = palette.content.copy(alpha = 0.55f),
         ),
         elevation = ButtonDefaults.buttonElevation(0.dp, 0.dp, 0.dp),
-        modifier = modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp),
+        modifier = modifier.defaultMinSize(minWidth = 42.dp, minHeight = 42.dp),
     ) {
         if (isLoading) {
             CircularProgressIndicator(

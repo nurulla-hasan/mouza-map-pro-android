@@ -82,7 +82,7 @@ fun MmpPasswordField(
         if (!label.isNullOrBlank()) {
             Text(
                 text = label,
-                style = typography.labelLarge,
+                style = typography.labelMedium,
                 color = if (isError) colors.destructive else colors.foreground,
             )
         }
@@ -91,14 +91,14 @@ fun MmpPasswordField(
             state = textFieldState,
             modifier = Modifier
                 .fillMaxWidth()
-                .defaultMinSize(minHeight = 48.dp),
+                .defaultMinSize(minHeight = 44.dp),
             enabled = enabled,
-            textStyle = typography.bodyLarge.copy(color = colors.foreground),
+            textStyle = typography.bodyMedium.copy(color = colors.foreground),
             placeholder = if (!placeholder.isNullOrBlank()) {
                 {
                     Text(
                         text = placeholder,
-                        style = typography.bodyLarge,
+                        style = typography.bodyMedium,
                         color = colors.mutedForeground,
                     )
                 }
@@ -109,7 +109,7 @@ fun MmpPasswordField(
                 IconButton(
                     onClick = { passwordVisible = !passwordVisible },
                     enabled = enabled,
-                    modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp),
+                    modifier = Modifier.size(40.dp),
                 ) {
                     Icon(
                         imageVector = if (passwordVisible) {
@@ -123,7 +123,7 @@ fun MmpPasswordField(
                             "পাসওয়ার্ড দেখুন"
                         },
                         tint = colors.mutedForeground,
-                        modifier = Modifier.size(20.dp),
+                        modifier = Modifier.size(18.dp),
                     )
                 }
             },
@@ -139,6 +139,12 @@ fun MmpPasswordField(
             ),
             onKeyboardAction = onKeyboardAction,
             shape = MmpRadius.shapeMd,
+            contentPadding = OutlinedTextFieldDefaults.contentPadding(
+                start = 14.dp,
+                top = 10.dp,
+                end = 14.dp,
+                bottom = 10.dp,
+            ),
             colors = OutlinedTextFieldDefaults.colors(
                 focusedContainerColor = colors.card,
                 unfocusedContainerColor = colors.card,
@@ -164,7 +170,7 @@ fun MmpPasswordField(
         if (supportingMessage != null) {
             Text(
                 text = supportingMessage,
-                style = typography.bodyMedium,
+                style = typography.labelMedium,
                 color = if (isError) colors.destructive else colors.mutedForeground,
             )
         }

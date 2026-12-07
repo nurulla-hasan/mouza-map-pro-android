@@ -30,7 +30,7 @@ fun MmpCard(
     variant: MmpCardVariant = MmpCardVariant.Outlined,
     onClick: (() -> Unit)? = null,
     enabled: Boolean = true,
-    contentPadding: PaddingValues = PaddingValues(MmpSpacing.lg),
+    contentPadding: PaddingValues = PaddingValues(MmpSpacing.md),
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = MmpTheme.colors
@@ -47,9 +47,9 @@ fun MmpCard(
         MmpCardVariant.Accent -> colors.accentForeground
     }
     val border = when (variant) {
-        MmpCardVariant.Elevated -> BorderStroke(1.dp, colors.border.copy(alpha = 0.65f))
+        MmpCardVariant.Elevated -> BorderStroke(1.dp, colors.border)
         MmpCardVariant.Outlined -> BorderStroke(1.dp, colors.border)
-        MmpCardVariant.Muted -> BorderStroke(1.dp, colors.border.copy(alpha = 0.50f))
+        MmpCardVariant.Muted -> BorderStroke(1.dp, colors.border)
         MmpCardVariant.Accent -> BorderStroke(1.dp, colors.primary.copy(alpha = 0.28f))
     }
     val shadowElevation = if (variant == MmpCardVariant.Elevated && !colors.isDark) 2.dp else 0.dp

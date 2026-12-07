@@ -44,7 +44,7 @@ fun MmpTextField(
     singleLine: Boolean = true,
     minLines: Int = 1,
     maxLines: Int = if (singleLine) 1 else 5,
-    textStyle: TextStyle = MmpTheme.typography.bodyLarge,
+    textStyle: TextStyle = MmpTheme.typography.bodyMedium,
     leadingIcon: (@Composable () -> Unit)? = null,
     trailingIcon: (@Composable () -> Unit)? = null,
     suffix: (@Composable () -> Unit)? = null,
@@ -88,7 +88,7 @@ fun MmpTextField(
         if (!label.isNullOrBlank()) {
             Text(
                 text = label,
-                style = typography.labelLarge,
+                style = typography.labelMedium,
                 color = if (isError) colors.destructive else colors.foreground,
             )
         }
@@ -97,7 +97,7 @@ fun MmpTextField(
             state = textFieldState,
             modifier = Modifier
                 .fillMaxWidth()
-                .defaultMinSize(minHeight = 48.dp),
+                .defaultMinSize(minHeight = 44.dp),
             enabled = enabled,
             readOnly = readOnly,
             textStyle = textStyle.copy(color = colors.foreground),
@@ -122,6 +122,12 @@ fun MmpTextField(
             onKeyboardAction = onKeyboardAction,
             lineLimits = lineLimits,
             shape = MmpRadius.shapeMd,
+            contentPadding = OutlinedTextFieldDefaults.contentPadding(
+                start = 14.dp,
+                top = 10.dp,
+                end = 14.dp,
+                bottom = 10.dp,
+            ),
             colors = OutlinedTextFieldDefaults.colors(
                 focusedContainerColor = colors.card,
                 unfocusedContainerColor = colors.card,
@@ -149,7 +155,7 @@ fun MmpTextField(
         if (supportingMessage != null) {
             Text(
                 text = supportingMessage,
-                style = typography.bodyMedium,
+                style = typography.labelMedium,
                 color = if (isError) colors.destructive else colors.mutedForeground,
             )
         }
