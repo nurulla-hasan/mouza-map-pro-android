@@ -20,8 +20,8 @@ class MmpColorsTokenParityTest {
         assertThat(MmpDarkColors.primary).isEqualTo(Color(0xFF29B67C))
         assertThat(MmpDarkColors.clay).isEqualTo(Color(0xFFE08764))
         assertThat(MmpDarkColors.blueprint).isEqualTo(Color(0xFF23B1F2))
-        assertThat(MmpDarkColors.border).isEqualTo(Color(0x1AFFFFFF))
-        assertThat(MmpDarkColors.input).isEqualTo(Color(0x24FFFFFF))
+        assertThat(MmpDarkColors.border).isEqualTo(Color(0xFF2B302D))
+        assertThat(MmpDarkColors.input).isEqualTo(Color(0xFF333936))
     }
 
     @Test
