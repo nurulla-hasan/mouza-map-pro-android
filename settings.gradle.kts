@@ -32,4 +32,5 @@ include(
     ":feature:auth",
     ":feature:subscription",
     ":feature:profile",
+    ":feature:broadcast",
 )

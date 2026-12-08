@@ -62,6 +62,7 @@
 - `d:\PROJECTS\mouza-map-pro\app\docs\specs\SPEC-subscriptions-offline.md` — Wave 1 `subscriptions-offline` Slices `2.1`–`2.2`
 - `d:\PROJECTS\mouza-map-pro\app\docs\specs\SPEC-profile-settings.md` — Wave 1 `profile-settings` Slices `3.1`–`3.2`
 - `d:\PROJECTS\mouza-map-pro\app\docs\specs\SPEC-broadcasts-inbox.md` — Wave 1 `broadcasts-inbox` Slices `4.1`–`4.2`
+- `d:\PROJECTS\mouza-map-pro\app\docs\specs\SPEC-surveyors-directory.md` — Wave 1 `surveyors-directory` Slices `5.1`–`5.3`
 
 ---
 
@@ -87,8 +88,13 @@
 - [x] **Slice 3.2** — `:feature:profile` Bengali Compose UI (`ProfileViewModel`, `ProfileEditScreen` with Photo Picker + Coil 3 + <= 5 MB compression, `ChangePasswordSheet`), `ProfileTabContent`, unified dynamic TopBar (`ShellTopBarGreeting` across all 5 tabs) + `:app` Navigation 3 wiring (`ProfileRoute.EditProfile`), and `ProfileViewModelTest` — **Done & Approved**
 
 ### Wave 1 — `broadcasts-inbox` (`docs/specs/SPEC-broadcasts-inbox.md`)
-- [ ] **Slice 4.1** — `:feature:broadcast` Gradle setup, Domain Models, `BroadcastRemoteDataSource` (`GET /broadcasts/active`), `BroadcastRepositoryImpl` (Room `CachedBroadcastDao` flag preservation & expiry pruning), `BroadcastPollWorker` (`@HiltWorker` + 4h schedule + `mmp_broadcasts` local notification), Hilt `BroadcastModule`, and `BroadcastRepositoryImplTest`
+- [x] **Slice 4.1** — `:feature:broadcast` Gradle setup, Domain Models, `BroadcastRemoteDataSource` (`GET /broadcasts/active`), `BroadcastRepositoryImpl` (Room `CachedBroadcastDao` flag preservation & expiry pruning), `BroadcastPollWorker` (`@HiltWorker` + 4h schedule + `mmp_broadcasts` local notification), Hilt `BroadcastModule`, and `BroadcastRepositoryImplTest` — **Done & Approved**
 - [ ] **Slice 4.2** — `:feature:broadcast` Bengali Compose UI (`BroadcastViewModel`, `BroadcastInboxSheet`, `BroadcastBanner`), `:app` `MainViewModel` + `MmpAppShell` live bell badge & inbox wiring, and `BroadcastViewModelTest`
+
+### Wave 1 — `surveyors-directory` (`docs/specs/SPEC-surveyors-directory.md`)
+- [ ] **Slice 5.1** — `:feature:surveyor` Gradle setup, Domain Models, Pure-Kotlin `SurveyorValidator`, DTOs, `SurveyorRemoteDataSource`, `SurveyorRepositoryImpl` (Room `CachedSurveyorDao` / `CachedDistrictDao` / `CachedServiceDao`), Hilt `SurveyorModule`, and JVM Unit Tests (`SurveyorValidatorTest`, `SurveyorRepositoryImplTest`)
+- [ ] **Slice 5.2** — `:feature:surveyor` Public Directory (`SurveyorDirectoryScreen` + `SurveyorFilterSheet` replacing placeholder `সার্ভেয়ার` tab), Detail (`SurveyorDetailScreen` + Call/WhatsApp + `WriteReviewSheet`), `:app` Nav3 wiring (`SurveyorRoute.Detail`), and ViewModel Tests
+- [ ] **Slice 5.3** — `:feature:surveyor` Join as Surveyor (`JoinAsSurveyorScreen` + certificate upload) & Surveyor Profile Management (`ManageSurveyorProfileScreen`), `ProfileTabContent` entry points, and `SurveyorOnboardingViewModelTest`
 
 ### Upcoming Waves (per `docs/CAPABILITY_MAP.md`)
 - **Wave 1 (Core Product remaining):** `broadcasts-inbox` → `surveyors-directory` → `calculations-cloud`
@@ -101,5 +107,5 @@
 
 ## 6. Immediate Next Actions (For Fresh Right-Hand Chat)
 
-1. Wait for Left Hand completion of **Wave 1 — `broadcasts-inbox` Slice 4.1**, review + verify Gradle tests/lint/assemble, and commit + push to `origin/main`.
-2. Issue **Wave 1 — `broadcasts-inbox` Slice 4.2** prompt to Left Hand.
+1. Wait for Left Hand completion of **Wave 1 — `broadcasts-inbox` Slice 4.2**, verify Gradle tests/lint/assemble, install on emulator, and commit + push to `origin/main`.
+2. Issue **Wave 1 — `surveyors-directory` Slice 5.1** prompt to Left Hand.
