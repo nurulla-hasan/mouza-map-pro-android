@@ -18,6 +18,9 @@ import com.mouzamappro.core.offline.SignedOfflineLease
 import com.mouzamappro.feature.auth.data.GoogleAuthCallbackCoordinator
 import com.mouzamappro.feature.auth.domain.AuthRepository
 import com.mouzamappro.feature.auth.domain.LogoutResult
+import com.mouzamappro.feature.broadcast.domain.BroadcastAnnouncement
+import com.mouzamappro.feature.broadcast.domain.BroadcastPollScheduler
+import com.mouzamappro.feature.broadcast.domain.BroadcastRepository
 import com.mouzamappro.feature.profile.domain.ProfileRepository
 import com.mouzamappro.feature.subscription.domain.MySubscriptionState
 import com.mouzamappro.feature.subscription.domain.ProAccessState
@@ -97,6 +100,11 @@ class MainViewModelLogoutTest {
             val profileRepository = mockk<ProfileRepository>()
             every { profileRepository.observeSessionProfile() } returns MutableStateFlow(null)
             coEvery { profileRepository.getProfile() } returns AppResult.Error(AppError.NetworkError())
+            val broadcastRepository = mockk<BroadcastRepository>(relaxed = true)
+            every { broadcastRepository.observeUnseenCount() } returns MutableStateFlow(0)
+            every { broadcastRepository.observeActiveBroadcasts() } returns MutableStateFlow(emptyList<BroadcastAnnouncement>())
+            coEvery { broadcastRepository.refreshBroadcasts() } returns AppResult.Success(emptyList())
+            val broadcastPollScheduler = mockk<BroadcastPollScheduler>(relaxed = true)
 
             val viewModel = MainViewModel(
                 sessionStore = sessionStore,
@@ -109,12 +117,15 @@ class MainViewModelLogoutTest {
                 googleAuthCallbackCoordinator = GoogleAuthCallbackCoordinator(),
                 subscriptionRepository = subscriptionRepository,
                 profileRepository = profileRepository,
+                broadcastRepository = broadcastRepository,
+                broadcastPollScheduler = broadcastPollScheduler,
             )
 
             val collectJob = backgroundScope.launch {
                 viewModel.uiState.collect()
             }
             advanceUntilIdle()
+            verify(exactly = 1) { broadcastPollScheduler.schedulePeriodicPolling() }
 
             // Step 1: Request logout when pendingCount > 0 -> opens SafeLogoutDialog
             viewModel.onLogoutRequested()
@@ -205,6 +216,11 @@ class MainViewModelLogoutTest {
             val profileRepository = mockk<ProfileRepository>()
             every { profileRepository.observeSessionProfile() } returns MutableStateFlow(null)
             coEvery { profileRepository.getProfile() } returns AppResult.Error(AppError.NetworkError())
+            val broadcastRepository = mockk<BroadcastRepository>(relaxed = true)
+            every { broadcastRepository.observeUnseenCount() } returns MutableStateFlow(0)
+            every { broadcastRepository.observeActiveBroadcasts() } returns MutableStateFlow(emptyList<BroadcastAnnouncement>())
+            coEvery { broadcastRepository.refreshBroadcasts() } returns AppResult.Success(emptyList())
+            val broadcastPollScheduler = mockk<BroadcastPollScheduler>(relaxed = true)
 
             val viewModel = MainViewModel(
                 sessionStore = sessionStore,
@@ -217,12 +233,15 @@ class MainViewModelLogoutTest {
                 googleAuthCallbackCoordinator = GoogleAuthCallbackCoordinator(),
                 subscriptionRepository = subscriptionRepository,
                 profileRepository = profileRepository,
+                broadcastRepository = broadcastRepository,
+                broadcastPollScheduler = broadcastPollScheduler,
             )
 
             val collectJob = backgroundScope.launch {
                 viewModel.uiState.collect()
             }
             advanceUntilIdle()
+            verify(exactly = 1) { broadcastPollScheduler.schedulePeriodicPolling() }
 
             // Offline + Valid lease => isPro = true; no online refresh yet
             assertThat(viewModel.uiState.value.isPro).isTrue()

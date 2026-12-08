@@ -1,7 +1,12 @@
 package com.mouzamappro.app.navigation
 
+import android.Manifest
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -38,6 +43,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -49,6 +55,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -82,6 +89,11 @@ import com.mouzamappro.feature.auth.presentation.LoginScreen
 import com.mouzamappro.feature.auth.presentation.RegisterScreen
 import com.mouzamappro.feature.auth.presentation.SafeLogoutDialog
 import com.mouzamappro.feature.auth.presentation.VerifyOtpScreen
+import com.mouzamappro.feature.broadcast.domain.BroadcastAnnouncement
+import com.mouzamappro.feature.broadcast.presentation.BroadcastEffect
+import com.mouzamappro.feature.broadcast.presentation.BroadcastInboxSheet
+import com.mouzamappro.feature.broadcast.presentation.BroadcastViewModel
+import com.mouzamappro.feature.broadcast.presentation.toSafeBroadcastUrlOrNull
 import com.mouzamappro.feature.profile.presentation.ChangePasswordSheet
 import com.mouzamappro.feature.profile.presentation.ProfileAvatar
 import com.mouzamappro.feature.profile.presentation.ProfileEditScreen
@@ -106,6 +118,9 @@ fun MmpAppShell(
     onSyncAndLogout: () -> Unit,
     onForceLogout: () -> Unit,
     onDismissLogoutDialog: () -> Unit,
+    onMarkBroadcastSeen: (String) -> Unit = {},
+    onDismissBroadcast: (String) -> Unit = {},
+    onRefreshBroadcasts: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val backStack = rememberNavBackStack(AppTabRoute.HomeTab)
@@ -117,6 +132,27 @@ fun MmpAppShell(
     val context = LocalContext.current
     var pendingLoginBanner by remember { mutableStateOf<String?>(null) }
     var proGateFeatureTitle by remember { mutableStateOf<String?>(null) }
+    var isBroadcastInboxOpen by rememberSaveable { mutableStateOf(false) }
+    var hasRequestedNotificationPermission by rememberSaveable { mutableStateOf(false) }
+
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission(),
+    ) { _ ->
+        // Permission denial never blocks in-app broadcast inbox or banner UX.
+    }
+
+    val requestNotificationPermissionIfNeeded: () -> Unit = {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !hasRequestedNotificationPermission) {
+            val isGranted = ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.POST_NOTIFICATIONS,
+            ) == PackageManager.PERMISSION_GRANTED
+            hasRequestedNotificationPermission = true
+            if (!isGranted) {
+                notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+        }
+    }
 
     val selectTab: (MmpBottomTab) -> Unit = { tab ->
         if (currentRoute != tab.route) {
@@ -153,13 +189,10 @@ fun MmpAppShell(
         }
     }
 
-    val showNoAnnouncements: () -> Unit = {
-        coroutineScope.launch {
-            snackbarHostState.showMmpSnackbar(
-                message = "কোনো নতুন ঘোষণা নেই",
-                tone = MmpSnackbarTone.Default,
-            )
-        }
+    val openBroadcastInbox: () -> Unit = {
+        requestNotificationPermissionIfNeeded()
+        isBroadcastInboxOpen = true
+        onRefreshBroadcasts()
     }
 
     LaunchedEffect(effects) {
@@ -223,8 +256,8 @@ fun MmpAppShell(
                             onClick = navigateToPricing,
                         )
                         TopBarNotificationButton(
-                            unreadCount = 0,
-                            onClick = showNoAnnouncements,
+                            unreadCount = uiState.unreadBroadcastCount,
+                            onClick = openBroadcastInbox,
                         )
                     },
                 )
@@ -272,6 +305,19 @@ fun MmpAppShell(
                         onOpenPricing = navigateToPricing,
                         onProToolBlocked = { toolTitle -> proGateFeatureTitle = toolTitle },
                         onRefreshSubscription = onRefreshSubscription,
+                        onBroadcastBannerClick = { announcement ->
+                            requestNotificationPermissionIfNeeded()
+                            onMarkBroadcastSeen(announcement.id)
+                            val safeUrl = announcement.actionUrl.toSafeBroadcastUrlOrNull()
+                            if (safeUrl != null) {
+                                openExternalHttpUrl(context, safeUrl)
+                            } else {
+                                openBroadcastInbox()
+                            }
+                        },
+                        onDismissBroadcastBanner = { announcement ->
+                            onDismissBroadcast(announcement.id)
+                        },
                     )
                 }
                 entry<AppTabRoute.ToolsTab> {
@@ -482,6 +528,38 @@ fun MmpAppShell(
             onNavigateToPricing = navigateToPricing,
             onNavigateToLogin = navigateToLogin,
             onRefreshAccess = onRefreshSubscription,
+        )
+    }
+
+    if (isBroadcastInboxOpen) {
+        val broadcastViewModel: BroadcastViewModel = hiltViewModel()
+        val broadcastUiState by broadcastViewModel.uiState.collectAsStateWithLifecycle()
+
+        LaunchedEffect(broadcastViewModel) {
+            broadcastViewModel.effects.collect { effect ->
+                when (effect) {
+                    is BroadcastEffect.ShowSnackbar -> {
+                        snackbarHostState.showMmpSnackbar(
+                            message = effect.messageBn,
+                            tone = if (effect.isError) MmpSnackbarTone.Error else MmpSnackbarTone.Success,
+                        )
+                    }
+
+                    is BroadcastEffect.OpenExternalUrl -> {
+                        openExternalHttpUrl(context, effect.url)
+                    }
+                }
+            }
+        }
+
+        BroadcastInboxSheet(
+            uiState = broadcastUiState,
+            onDismiss = { isBroadcastInboxOpen = false },
+            onRefresh = broadcastViewModel::refresh,
+            onMarkSeen = broadcastViewModel::markSeen,
+            onMarkAllSeen = broadcastViewModel::markAllSeen,
+            onDismissBroadcast = broadcastViewModel::dismiss,
+            onOpenActionUrl = broadcastViewModel::openActionUrl,
         )
     }
 }
@@ -867,6 +945,16 @@ private fun openDownloadUrl(context: Context, rawUrl: String) {
         addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     }
     if (intent.resolveActivity(context.packageManager) != null) {
+        context.startActivity(intent)
+    }
+}
+
+private fun openExternalHttpUrl(context: Context, rawUrl: String) {
+    val safeUrl = rawUrl.toSafeBroadcastUrlOrNull() ?: return
+    val intent = Intent(Intent.ACTION_VIEW, safeUrl.toUri()).apply {
+        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    }
+    runCatching {
         context.startActivity(intent)
     }
 }

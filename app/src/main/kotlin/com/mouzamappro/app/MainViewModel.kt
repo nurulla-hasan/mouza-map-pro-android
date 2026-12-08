@@ -19,6 +19,9 @@ import com.mouzamappro.core.offline.SessionStore
 import com.mouzamappro.feature.auth.data.GoogleAuthCallbackCoordinator
 import com.mouzamappro.feature.auth.domain.AuthRepository
 import com.mouzamappro.feature.auth.domain.LogoutResult
+import com.mouzamappro.feature.broadcast.domain.BroadcastAnnouncement
+import com.mouzamappro.feature.broadcast.domain.BroadcastPollScheduler
+import com.mouzamappro.feature.broadcast.domain.BroadcastRepository
 import com.mouzamappro.feature.profile.domain.ProfileRepository
 import com.mouzamappro.feature.profile.domain.UserProfile
 import com.mouzamappro.feature.subscription.domain.ProAccessState
@@ -54,6 +57,8 @@ data class MainUiState(
     val subscriptionEndDate: String? = null,
     val isLoggingOut: Boolean = false,
     val logoutPendingCount: Int? = null,
+    val unreadBroadcastCount: Int = 0,
+    val latestBannerBroadcast: BroadcastAnnouncement? = null,
 )
 
 /** One-shot shell effects observed by [com.mouzamappro.app.navigation.MmpAppShell]. */
@@ -75,6 +80,8 @@ class MainViewModel @Inject constructor(
     private val googleAuthCallbackCoordinator: GoogleAuthCallbackCoordinator,
     private val subscriptionRepository: SubscriptionRepository,
     private val profileRepository: ProfileRepository,
+    private val broadcastRepository: BroadcastRepository,
+    private val broadcastPollScheduler: BroadcastPollScheduler,
 ) : ViewModel() {
 
     private val _updateState = MutableStateFlow<AppUpdateState>(AppUpdateState.None)
@@ -95,6 +102,8 @@ class MainViewModel @Inject constructor(
         subscriptionRepository.observeProAccess(),
         _isRefreshingSubscription,
         profileRepository.observeSessionProfile(),
+        broadcastRepository.observeUnseenCount(),
+        broadcastRepository.observeActiveBroadcasts(),
     ) { values ->
         val session = values[0] as SessionData
         val isOnline = values[1] as Boolean
@@ -105,6 +114,10 @@ class MainViewModel @Inject constructor(
         val proAccess = values[6] as ProAccessState
         val isRefreshingSubscription = values[7] as Boolean
         val userProfile = values[8] as UserProfile?
+        val unreadBroadcastCount = values[9] as Int
+        @Suppress("UNCHECKED_CAST")
+        val activeBroadcasts = values[10] as List<BroadcastAnnouncement>
+        val latestBannerBroadcast = activeBroadcasts.firstOrNull { !it.isSeen && !it.isDismissed }
 
         MainUiState(
             themeMode = session.themeMode.toMmpThemeMode(),
@@ -122,6 +135,8 @@ class MainViewModel @Inject constructor(
             subscriptionEndDate = session.subscriptionEndDate,
             isLoggingOut = isLoggingOut,
             logoutPendingCount = logoutPendingCount,
+            unreadBroadcastCount = unreadBroadcastCount,
+            latestBannerBroadcast = latestBannerBroadcast,
         )
     }.stateIn(
         scope = viewModelScope,
@@ -131,9 +146,11 @@ class MainViewModel @Inject constructor(
 
     init {
         offlineSyncScheduler.schedulePeriodicBroadcastCheck()
+        broadcastPollScheduler.schedulePeriodicPolling()
         checkAppVersion()
         observeSessionEvents()
         observeAuthenticatedConnectivityAndRefreshSubscription()
+        observeConnectivityAndRefreshBroadcasts()
     }
 
     fun onDeepLinkIntent(intent: Intent?): Boolean {
@@ -299,6 +316,26 @@ class MainViewModel @Inject constructor(
         _logoutPendingCount.value = null
     }
 
+    fun onMarkBroadcastSeen(id: String) {
+        viewModelScope.launch {
+            broadcastRepository.markSeen(id)
+        }
+    }
+
+    fun onDismissBroadcast(id: String) {
+        viewModelScope.launch {
+            broadcastRepository.dismiss(id)
+        }
+    }
+
+    fun onRefreshBroadcasts() {
+        viewModelScope.launch {
+            if (networkMonitor.isOnline.value) {
+                broadcastRepository.refreshBroadcasts()
+            }
+        }
+    }
+
     private fun checkAppVersion() {
         viewModelScope.launch {
             when (val result = appConfigRemoteDataSource.getVersionConfig()) {
@@ -341,6 +378,23 @@ class MainViewModel @Inject constructor(
                     if (canRefresh) {
                         launch { subscriptionRepository.refreshMySubscription() }
                         launch { profileRepository.getProfile() }
+                    }
+                }
+        }
+    }
+
+    private fun observeConnectivityAndRefreshBroadcasts() {
+        viewModelScope.launch {
+            combine(
+                networkMonitor.isOnline,
+                sessionStore.sessionFlow.map { it.isAuthenticated }.distinctUntilChanged(),
+            ) { isOnline, isAuthenticated ->
+                isOnline to isAuthenticated
+            }
+                .distinctUntilChanged()
+                .collect { (isOnline, _) ->
+                    if (isOnline) {
+                        launch { broadcastRepository.refreshBroadcasts() }
                     }
                 }
         }

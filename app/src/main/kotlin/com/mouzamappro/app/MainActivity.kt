@@ -45,6 +45,9 @@ class MainActivity : ComponentActivity() {
                     onSyncAndLogout = mainViewModel::onSyncAndLogout,
                     onForceLogout = mainViewModel::onForceLogout,
                     onDismissLogoutDialog = mainViewModel::onDismissLogoutDialog,
+                    onMarkBroadcastSeen = mainViewModel::onMarkBroadcastSeen,
+                    onDismissBroadcast = mainViewModel::onDismissBroadcast,
+                    onRefreshBroadcasts = mainViewModel::onRefreshBroadcasts,
                 )
             }
         }

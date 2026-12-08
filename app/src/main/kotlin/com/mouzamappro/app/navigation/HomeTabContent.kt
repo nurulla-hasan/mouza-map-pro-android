@@ -21,15 +21,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -47,6 +42,8 @@ import com.mouzamappro.core.designsystem.theme.MmpRadius
 import com.mouzamappro.core.designsystem.theme.MmpSpacing
 import com.mouzamappro.core.designsystem.theme.MmpTheme
 import com.mouzamappro.core.offline.ProAccessStatus
+import com.mouzamappro.feature.broadcast.domain.BroadcastAnnouncement
+import com.mouzamappro.feature.broadcast.presentation.BroadcastBanner
 import com.mouzamappro.feature.subscription.presentation.OfflineLeaseStatusCard
 
 private data class HomeToolShortcut(
@@ -86,11 +83,12 @@ fun HomeTabContent(
     onOpenPricing: () -> Unit,
     onProToolBlocked: (String) -> Unit,
     onRefreshSubscription: () -> Unit,
+    onBroadcastBannerClick: (BroadcastAnnouncement) -> Unit = {},
+    onDismissBroadcastBanner: (BroadcastAnnouncement) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val colors = MmpTheme.colors
     val typography = MmpTheme.typography
-    var showAnnouncement by rememberSaveable { mutableStateOf(true) }
 
     val popularTools = listOf(
         HomeToolShortcut(
@@ -242,6 +240,15 @@ fun HomeTabContent(
             .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(MmpSpacing.md),
     ) {
+        val bannerBroadcast = uiState.latestBannerBroadcast
+        if (bannerBroadcast != null) {
+            BroadcastBanner(
+                announcement = bannerBroadcast,
+                onClick = { onBroadcastBannerClick(bannerBroadcast) },
+                onDismiss = { onDismissBroadcastBanner(bannerBroadcast) },
+            )
+        }
+
         HomeHeroSlider(
             slides = heroSlides,
             onSlideClick = { slide ->
@@ -383,60 +390,6 @@ fun HomeTabContent(
                 onRefreshClick = onRefreshSubscription,
                 isRefreshing = uiState.isRefreshingSubscription,
             )
-        }
-
-        if (showAnnouncement) {
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                shape = MmpRadius.shapeMd,
-                color = colors.card,
-                contentColor = colors.cardForeground,
-                border = BorderStroke(1.dp, colors.clay.copy(alpha = 0.25f)),
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(start = MmpSpacing.md, end = MmpSpacing.xs),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(MmpSpacing.sm),
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(30.dp)
-                            .clip(CircleShape)
-                            .background(colors.clay.copy(alpha = 0.14f)),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(
-                            imageVector = MmpIcons.Megaphone,
-                            contentDescription = null,
-                            tint = colors.clay,
-                            modifier = Modifier.size(16.dp),
-                        )
-                    }
-                    Text(
-                        text = "অফলাইন মৌজা ম্যাপ ও ৭২ ঘণ্টা প্রো সাপোর্ট প্রস্তুত হচ্ছে।",
-                        style = typography.labelMedium,
-                        color = colors.cardForeground,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier
-                            .weight(1f)
-                            .padding(vertical = MmpSpacing.sm),
-                    )
-                    IconButton(
-                        onClick = { showAnnouncement = false },
-                        modifier = Modifier.size(36.dp),
-                    ) {
-                        Icon(
-                            imageVector = MmpIcons.X,
-                            contentDescription = "বন্ধ করুন",
-                            tint = colors.mutedForeground,
-                            modifier = Modifier.size(16.dp),
-                        )
-                    }
-                }
-            }
         }
 
         Column(verticalArrangement = Arrangement.spacedBy(MmpSpacing.sm)) {
