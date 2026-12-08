@@ -11,7 +11,7 @@
 
 - **In Scope:**
   - Gradle multi-module setup (`:app`, `:core:common`, `:core:designsystem`, `:core:network`, `:core:database`, `:core:offline`).
-  - Complete `core:designsystem` theme, typography (`Anek Bangla` + `Geist Mono`), and UI primitives.
+  - Complete `core:designsystem` theme, typography (`Noto Sans Bengali` + `Geist Mono`), and UI primitives.
   - Core error/result handling, Tink+DataStore secure store, Ktor 3 client with single-flight 401 refresh, Room v1 schema + DAOs, WorkManager `HiltWorker` base, Navigation 3 shell, App Version check (`GET /api/v1/app-config/version`).
 - **Out of Scope (Later Waves):**
   - Auth login/register screens (`auth-session`), subscription checkout/Ed25519 UI (`subscriptions-offline`), surveyor/calculation screens, and any of the 11 tools.
@@ -39,7 +39,7 @@ Execute **strictly one slice at a time**, verifying build + tests + lint after e
 
 ### Slice 0.2 — Design System (`:core:designsystem`)
 - **Scope:**
-  - Bundle `Anek Bangla` (`400`, `500`, `600`, `700`) and `Geist Mono` (`400`, `500`, `600`) in `core/designsystem/src/main/res/font/`.
+  - Bundle `Noto Sans Bengali` (`400`, `500`, `600`, `700`) and `Geist Mono` (`400`, `500`, `600`) in `core/designsystem/src/main/res/font/`.
   - `MmpColors.kt`: All Light, Dark, and fixed `sheet*` tokens matching `docs/DESIGN_SYSTEM.md` byte-for-byte.
   - `MmpTypography.kt`, `MmpSpacing.kt`, `MmpRadius.kt`, `MmpTheme.kt` (`CompositionLocalProvider` + Material 3 mapping).
   - Core primitives in `core/designsystem/component/`:

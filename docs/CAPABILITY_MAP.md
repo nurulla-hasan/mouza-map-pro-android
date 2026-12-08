@@ -12,7 +12,7 @@ This initiative bundles 18 independently testable capabilities across a 4-wave i
 
 | Module id | Responsibility | Web Parity Reference | Depends on |
 |---|---|---|---|
-| `app-foundation` | AGP 9 multi-module setup, Hilt + KSP, Navigation 3 shell, `core:designsystem` (`MmpTheme`, `Anek Bangla`/`Geist Mono`, UI primitives), `core:network` (Ktor 3 + single-flight refresh + `AppResult`), `core:database` (Room), `core:offline` (Tink+DataStore, network monitor, WorkManager sync base), App Version & Force Update check (`GET /app-config/version`) | `src/app/layout.tsx`, `globals.css`, `components/ui/*`, `components/common/*`, `services/api/app-config.api.ts` | `—` |
+| `app-foundation` | AGP 9 multi-module setup, Hilt + KSP, Navigation 3 shell, `core:designsystem` (`MmpTheme`, `Noto Sans Bengali`/`Geist Mono`, UI primitives), `core:network` (Ktor 3 + single-flight refresh + `AppResult`), `core:database` (Room), `core:offline` (Tink+DataStore, network monitor, WorkManager sync base), App Version & Force Update check (`GET /app-config/version`) | `src/app/layout.tsx`, `globals.css`, `components/ui/*`, `components/common/*`, `services/api/app-config.api.ts` | `—` |
 
 ### Wave 1 — Core Platform & Offline-First Backbone
 

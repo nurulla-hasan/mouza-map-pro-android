@@ -2,18 +2,19 @@ package com.mouzamappro.app.navigation
 
 import android.content.Context
 import android.content.Intent
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -22,12 +23,15 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.SystemUpdate
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -63,8 +67,6 @@ import com.mouzamappro.core.designsystem.component.MmpCardVariant
 import com.mouzamappro.core.designsystem.component.MmpConfirmationDialog
 import com.mouzamappro.core.designsystem.component.MmpDialog
 import com.mouzamappro.core.designsystem.component.MmpEmptyState
-import com.mouzamappro.core.designsystem.component.MmpLogo
-import com.mouzamappro.core.designsystem.component.MmpLogoSize
 import com.mouzamappro.core.designsystem.component.MmpOfflineBanner
 import com.mouzamappro.core.designsystem.component.MmpScreenScaffold
 import com.mouzamappro.core.designsystem.component.MmpSnackbarHost
@@ -72,7 +74,6 @@ import com.mouzamappro.core.designsystem.component.MmpSnackbarTone
 import com.mouzamappro.core.designsystem.component.MmpTopBar
 import com.mouzamappro.core.designsystem.component.showMmpSnackbar
 import com.mouzamappro.core.designsystem.icon.MmpIcons
-import com.mouzamappro.core.designsystem.theme.MmpRadius
 import com.mouzamappro.core.designsystem.theme.MmpSpacing
 import com.mouzamappro.core.designsystem.theme.MmpTheme
 import com.mouzamappro.core.designsystem.theme.MmpThemeMode
@@ -177,7 +178,16 @@ fun MmpAppShell(
     MmpScreenScaffold(
         modifier = modifier,
         applyBottomBarNavigationPadding = false,
-        contentPadding = if (isSubRoute) PaddingValues(0.dp) else PaddingValues(MmpSpacing.lg),
+        contentPadding = if (isSubRoute) {
+            PaddingValues(0.dp)
+        } else {
+            PaddingValues(
+                start = MmpSpacing.lg,
+                top = MmpSpacing.xs,
+                end = MmpSpacing.lg,
+                bottom = 0.dp,
+            )
+        },
         contentWindowInsets = if (isSubRoute) WindowInsets(0, 0, 0, 0) else WindowInsets.safeDrawing,
         topBar = if (isSubRoute) {
             null
@@ -187,17 +197,20 @@ fun MmpAppShell(
                     MmpTopBar(
                         title = "",
                         leadingContent = {
-                            MmpLogo(size = MmpLogoSize.Small)
-                        },
-                        actions = {
-                            TopBarNotificationButton(
-                                unreadCount = 0,
-                                onClick = showNoAnnouncements,
-                            )
-                            TopBarAvatarButton(
+                            HomeTopBarGreeting(
                                 userName = uiState.userName,
                                 isPro = uiState.isPro,
                                 onClick = { selectTab(MmpBottomTab.Profile) },
+                            )
+                        },
+                        actions = {
+                            TopBarProPillButton(
+                                isPro = uiState.isPro,
+                                onClick = navigateToPricing,
+                            )
+                            TopBarNotificationButton(
+                                unreadCount = 0,
+                                onClick = showNoAnnouncements,
                             )
                         },
                     )
@@ -414,6 +427,137 @@ fun MmpAppShell(
 }
 
 @Composable
+private fun HomeTopBarGreeting(
+    userName: String?,
+    isPro: Boolean,
+    onClick: () -> Unit,
+) {
+    val colors = MmpTheme.colors
+    val typography = MmpTheme.typography
+    val displayName = userName?.trim()?.takeIf { it.isNotEmpty() } ?: "মৌজা ম্যাপ প্রো"
+    val initial = displayName.first().uppercase()
+    val rainbowRing = Brush.sweepGradient(
+        listOf(
+            colors.primary,
+            colors.blueprint,
+            colors.plum,
+            colors.clay,
+            colors.gold,
+            colors.primary,
+        ),
+    )
+
+    Row(
+        modifier = Modifier
+            .clip(CircleShape)
+            .clickable(onClick = onClick)
+            .padding(end = MmpSpacing.xs),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(MmpSpacing.sm),
+    ) {
+        if (isPro) {
+            Box(
+                modifier = Modifier
+                    .size(38.dp)
+                    .clip(CircleShape)
+                    .background(rainbowRing)
+                    .padding(1.5.dp)
+                    .clip(CircleShape)
+                    .background(colors.card)
+                    .padding(1.5.dp)
+                    .clip(CircleShape)
+                    .background(colors.primary.copy(alpha = 0.12f)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = initial,
+                    style = typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = colors.primary,
+                    maxLines = 1,
+                )
+            }
+        } else {
+            Box(
+                modifier = Modifier
+                    .size(36.dp)
+                    .clip(CircleShape)
+                    .background(colors.secondary)
+                    .border(1.dp, colors.border, CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = initial,
+                    style = typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = colors.foreground,
+                    maxLines = 1,
+                )
+            }
+        }
+
+        Column(
+            modifier = Modifier.widthIn(max = 190.dp),
+            verticalArrangement = Arrangement.Center,
+        ) {
+            Text(
+                text = "আসসালামু আলাইকুম",
+                style = typography.labelMedium,
+                color = colors.mutedForeground,
+                maxLines = 1,
+            )
+            Text(
+                text = displayName,
+                style = typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
+                color = colors.foreground,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+@Composable
+private fun TopBarProPillButton(
+    isPro: Boolean,
+    onClick: () -> Unit,
+) {
+    val colors = MmpTheme.colors
+    val typography = MmpTheme.typography
+    val accent = if (isPro) colors.primary else colors.clay
+    val bgAlpha = if (isPro) 0.12f else 0.10f
+    val borderAlpha = if (isPro) 0.30f else 0.25f
+
+    Surface(
+        onClick = onClick,
+        shape = CircleShape,
+        color = accent.copy(alpha = bgAlpha),
+        border = BorderStroke(1.dp, accent.copy(alpha = borderAlpha)),
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(MmpSpacing.xs),
+        ) {
+            Icon(
+                imageVector = MmpIcons.Crown,
+                contentDescription = null,
+                tint = accent,
+                modifier = Modifier.size(14.dp),
+            )
+            Text(
+                text = if (isPro) "PRO" else "প্রো",
+                style = typography.labelMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = accent,
+                maxLines = 1,
+            )
+        }
+    }
+}
+
+@Composable
 private fun TopBarNotificationButton(
     unreadCount: Int,
     onClick: () -> Unit,
@@ -424,12 +568,18 @@ private fun TopBarNotificationButton(
         onClick = onClick,
         modifier = Modifier.size(42.dp),
     ) {
-        Box {
+        Box(
+            modifier = Modifier
+                .size(38.dp)
+                .clip(CircleShape)
+                .background(colors.muted),
+            contentAlignment = Alignment.Center,
+        ) {
             Icon(
                 imageVector = MmpIcons.Bell,
                 contentDescription = "ঘোষণা ও বিজ্ঞপ্তি",
-                tint = colors.mutedForeground,
-                modifier = Modifier.size(22.dp),
+                tint = colors.foreground,
+                modifier = Modifier.size(20.dp),
             )
             if (unreadCount > 0) {
                 Box(
@@ -465,12 +615,12 @@ private fun TopBarAvatarButton(
 
     IconButton(
         onClick = onClick,
-        modifier = Modifier.size(42.dp),
+        modifier = Modifier.size(48.dp),
     ) {
         if (isPro) {
             Box(
                 modifier = Modifier
-                    .size(38.dp)
+                    .size(44.dp)
                     .clip(CircleShape)
                     .background(rainbowRing)
                     .padding(2.dp)
@@ -483,7 +633,7 @@ private fun TopBarAvatarButton(
             ) {
                 Text(
                     text = initial,
-                    style = MmpTheme.typography.titleMedium,
+                    style = MmpTheme.typography.titleLarge,
                     color = colors.accentForeground,
                     maxLines = 1,
                 )
@@ -491,7 +641,7 @@ private fun TopBarAvatarButton(
         } else {
             Box(
                 modifier = Modifier
-                    .size(34.dp)
+                    .size(40.dp)
                     .clip(CircleShape)
                     .background(colors.accent)
                     .border(1.dp, colors.border, CircleShape),
@@ -499,7 +649,7 @@ private fun TopBarAvatarButton(
             ) {
                 Text(
                     text = initial,
-                    style = MmpTheme.typography.titleMedium,
+                    style = MmpTheme.typography.titleLarge,
                     color = colors.accentForeground,
                     maxLines = 1,
                 )
@@ -514,103 +664,146 @@ private fun MmpBottomNavigationBar(
     onTabSelected: (MmpBottomTab) -> Unit,
 ) {
     val colors = MmpTheme.colors
-    val typography = MmpTheme.typography
 
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(colors.card),
+            .background(colors.card)
+            .navigationBarsPadding(),
     ) {
+        HorizontalDivider(thickness = 1.dp, color = colors.border)
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .navigationBarsPadding()
-                .padding(horizontal = MmpSpacing.xs),
-            verticalAlignment = Alignment.CenterVertically,
+                .height(64.dp),
+            verticalAlignment = Alignment.Bottom,
         ) {
             MmpBottomTab.entries.forEach { tab ->
-                val isSelected = tab == selectedTab
                 if (tab == MmpBottomTab.Tools) {
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(52.dp)
-                            .clickable(
-                                interactionSource = remember { MutableInteractionSource() },
-                                indication = null,
-                                role = Role.Tab,
-                                onClick = { onTabSelected(tab) },
-                            ),
-                        contentAlignment = Alignment.BottomCenter,
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .align(Alignment.TopCenter)
-                                .offset(y = (-14).dp)
-                                .size(44.dp)
-                                .shadow(
-                                    elevation = MmpSpacing.xs,
-                                    shape = MmpRadius.shapeLg,
-                                    clip = false,
-                                )
-                                .background(colors.background, MmpRadius.shapeLg)
-                                .padding(3.dp)
-                                .clip(MmpRadius.shapeMd)
-                                .background(
-                                    Brush.linearGradient(listOf(colors.primary, colors.ring)),
-                                ),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Icon(
-                                imageVector = if (isSelected) tab.selectedIcon else tab.icon,
-                                contentDescription = tab.labelBn,
-                                tint = colors.primaryForeground,
-                                modifier = Modifier.size(20.dp),
-                            )
-                        }
-                        Text(
-                            text = tab.labelBn,
-                            style = typography.labelMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = if (isSelected) colors.primary else colors.foreground,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.padding(bottom = 2.dp),
-                        )
-                    }
+                    ToolsTabItem(
+                        tab = tab,
+                        isSelected = tab == selectedTab,
+                        onClick = { onTabSelected(tab) },
+                    )
                 } else {
-                    Column(
-                        modifier = Modifier
-                            .weight(1f)
-                            .defaultMinSize(minHeight = 52.dp)
-                            .clip(MmpRadius.shapeMd)
-                            .clickable(
-                                role = Role.Tab,
-                                onClick = { onTabSelected(tab) },
-                            )
-                            .padding(vertical = 2.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center,
-                    ) {
-                        Icon(
-                            imageVector = if (isSelected) tab.selectedIcon else tab.icon,
-                            contentDescription = tab.labelBn,
-                            tint = if (isSelected) colors.primary else colors.mutedForeground,
-                            modifier = Modifier.size(20.dp),
-                        )
-                        Spacer(modifier = Modifier.height(2.dp))
-                        Text(
-                            text = tab.labelBn,
-                            style = typography.labelMedium,
-                            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
-                            color = if (isSelected) colors.primary else colors.mutedForeground,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
+                    BottomTabItem(
+                        tab = tab,
+                        isSelected = tab == selectedTab,
+                        onClick = { onTabSelected(tab) },
+                    )
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun RowScope.BottomTabItem(
+    tab: MmpBottomTab,
+    isSelected: Boolean,
+    onClick: () -> Unit,
+) {
+    val colors = MmpTheme.colors
+    val typography = MmpTheme.typography
+    val iconColor by animateColorAsState(
+        targetValue = if (isSelected) colors.primary else colors.mutedForeground,
+        label = "bottomTabIconColor",
+    )
+    val labelColor by animateColorAsState(
+        targetValue = if (isSelected) colors.primary else colors.foreground,
+        label = "bottomTabLabelColor",
+    )
+
+    Column(
+        modifier = Modifier
+            .weight(1f)
+            .fillMaxSize()
+            .clickable(
+                role = Role.Tab,
+                onClick = onClick,
+            )
+            .padding(vertical = MmpSpacing.sm),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Icon(
+            imageVector = if (isSelected) tab.selectedIcon else tab.icon,
+            contentDescription = tab.labelBn,
+            tint = iconColor,
+            modifier = Modifier.size(24.dp),
+        )
+        Spacer(modifier = Modifier.height(MmpSpacing.xs))
+        Text(
+            text = tab.labelBn,
+            style = typography.labelMedium,
+            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
+            color = labelColor,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+@Composable
+private fun RowScope.ToolsTabItem(
+    tab: MmpBottomTab,
+    isSelected: Boolean,
+    onClick: () -> Unit,
+) {
+    val colors = MmpTheme.colors
+    val typography = MmpTheme.typography
+    val labelColor by animateColorAsState(
+        targetValue = if (isSelected) colors.primary else colors.foreground,
+        label = "toolsTabLabelColor",
+    )
+
+    Box(
+        modifier = Modifier
+            .weight(1f)
+            .fillMaxSize()
+            .clickable(
+                role = Role.Tab,
+                onClick = onClick,
+            ),
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .offset(y = (-22).dp)
+                .size(58.dp)
+                .shadow(
+                    elevation = 8.dp,
+                    shape = CircleShape,
+                    clip = false,
+                    ambientColor = colors.primary,
+                    spotColor = colors.primary,
+                )
+                .clip(CircleShape)
+                .background(colors.card)
+                .padding(3.dp)
+                .clip(CircleShape)
+                .background(colors.primary),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = MmpIcons.Ruler,
+                contentDescription = tab.labelBn,
+                tint = colors.primaryForeground,
+                modifier = Modifier.size(26.dp),
+            )
+        }
+        Text(
+            text = tab.labelBn,
+            style = typography.labelMedium,
+            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
+            color = labelColor,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(bottom = MmpSpacing.sm),
+        )
     }
 }
 

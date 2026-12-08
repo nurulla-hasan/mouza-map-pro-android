@@ -73,20 +73,20 @@ Used by A4 `PdfDocument` renderers and interactive print-sheet previews (`bontok
 
 ## 2. Typography (`MmpTypography.kt`)
 
-- **UI Font Family (`AnekBanglaFontFamily`):** `Anek Bangla` Regular (400), Medium (500), SemiBold (600), Bold (700) loaded via `R.font.anek_bangla_*`.
+- **UI Font Family (`NotoSansBengaliFontFamily`):** `Noto Sans Bengali` Regular (400), Medium (500), SemiBold (600), Bold (700) loaded via `R.font.noto_sans_bengali_*`.
 - **Monospace Font Family (`GeistMonoFontFamily`):** `Geist Mono` Regular (400), Medium (500), SemiBold (600) with tabular numerals (`tnum`) for plot areas, links, feet, coordinates, and scale ratios.
 - **Bengali Matra Safety:** All Bengali text styles set `lineHeight` at `1.35x–1.45x` of `fontSize` and `PlatformTextStyle(includeFontPadding = true)` where needed so Bengali vowel signs (আ-কার, ই-কার, উ-কার, রেফ) never clip inside compact chips or inputs.
 
 | Style Token | Font | Size / LineHeight | Weight | Usage |
 |---|---|---|---|---|
-| `displayLarge` | `AnekBangla` | `28.sp / 38.sp` | `Bold` | Auth / hero headers |
-| `headlineMedium` | `AnekBangla` | `22.sp / 31.sp` | `SemiBold` | Screen titles |
-| `titleLarge` | `AnekBangla` | `18.sp / 26.sp` | `SemiBold` | Card & sheet section headers |
-| `titleMedium` | `AnekBangla` | `16.sp / 23.sp` | `Medium` | List item titles & button labels |
-| `bodyLarge` | `AnekBangla` | `15.sp / 23.sp` | `Normal` | Primary body copy |
-| `bodyMedium` | `AnekBangla` | `14.sp / 21.sp` | `Normal` | Descriptions, hints, form helper text |
-| `labelLarge` | `AnekBangla` | `14.sp / 20.sp` | `SemiBold` | Buttons & tabs |
-| `labelMedium` | `AnekBangla` | `12.sp / 17.sp` | `Medium` | Badges, chips, captions |
+| `displayLarge` | `NotoSansBengali` | `28.sp / 38.sp` | `Bold` | Auth / hero headers |
+| `headlineMedium` | `NotoSansBengali` | `22.sp / 31.sp` | `SemiBold` | Screen titles |
+| `titleLarge` | `NotoSansBengali` | `18.sp / 26.sp` | `SemiBold` | Card & sheet section headers |
+| `titleMedium` | `NotoSansBengali` | `16.sp / 23.sp` | `Medium` | List item titles & button labels |
+| `bodyLarge` | `NotoSansBengali` | `15.sp / 23.sp` | `Normal` | Primary body copy |
+| `bodyMedium` | `NotoSansBengali` | `14.sp / 21.sp` | `Normal` | Descriptions, hints, form helper text |
+| `labelLarge` | `NotoSansBengali` | `14.sp / 20.sp` | `SemiBold` | Buttons & tabs |
+| `labelMedium` | `NotoSansBengali` | `12.sp / 17.sp` | `Medium` | Badges, chips, captions |
 | `monoValue` | `GeistMono` | `15.sp / 20.sp` | `SemiBold` | Numeric measurements & coordinates |
 | `monoSmall` | `GeistMono` | `12.sp / 16.sp` | `Medium` | Scale badges, TrxID, IDs |
 

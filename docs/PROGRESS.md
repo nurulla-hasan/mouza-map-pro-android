@@ -67,7 +67,7 @@
 
 ### Wave 0 — `app-foundation`
 - [x] **Slice 0.1** — Gradle Multi-Module Skeleton (`:app`, `:core:common`, `:core:designsystem`, `:core:network`, `:core:database`, `:core:offline`) — **Done & Approved**
-- [x] **Slice 0.2** — Design System (`:core:designsystem`, bundled `Anek Bangla` + `Geist Mono`, Light/Dark/`sheet*` tokens, 25+ primitives, WindowInsets/IME-safe scaffolds/dialogs/sheets, previews, JVM tests) — **Done & Approved**
+- [x] **Slice 0.2** — Design System (`:core:designsystem`, bundled `Noto Sans Bengali` + `Geist Mono`, Light/Dark/`sheet*` tokens, 25+ primitives, WindowInsets/IME-safe scaffolds/dialogs/sheets, previews, JVM tests) — **Done & Approved**
 - [x] **Slice 0.3** — Core Common, Tink Encrypted Store & Ktor Network (`:core:common`, `:core:offline`, `:core:network`) — **Done & Approved**
 - [x] **Slice 0.4** — Room Database (`MmpDatabase` v1 + 9 entities/DAOs + exported schema), WorkManager `HiltWorker` sync base, Navigation 3 5-tab Bengali shell (`হোম`, `টুলস`, `সার্ভেয়ার`, `হিসাব`, `প্রোফাইল`), startup `/app-config/version` check, persisted theme wiring, `StrictMode` — **Done & Approved**
 - [x] **Slice 0.5** — UI Shell Polish (Approved Option B Bottom Navigation Bar with elevated center `টুলস` action + seamless system nav bar surface, polished Top Navbar, and Bengali Home Dashboard shell) — **Done & Approved**

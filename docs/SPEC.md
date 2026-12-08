@@ -17,7 +17,7 @@ Build a production-grade **Native Android (Kotlin + Jetpack Compose)** applicati
 - Smooth **60/120fps** native map canvas & `PdfRenderer` workflows for large mouza maps and multi-page PDFs (designed natively for smooth hardware-accelerated rendering without JS-bridge or WebView bottlenecks).
 - **Offline Pro Verification:** Ed25519 cryptographically signed 72-hour rolling Pro leases with reboot-resilient monotonic clock-tamper protection.
 - **Offline Calculation Persistence & Cloud Sync:** Instant local Room saves on the field, queued idempotent mutations, and automatic background sync via `WorkManager` (`POST /api/v1/calculations/offline-recovery`) once connectivity returns.
-- **Design & Engineering Parity:** Exact visual token parity (Light & Dark mode, `Anek Bangla` + `Geist Mono`) and strict engineering discipline matching [new/web/AGENTS.md](../../new/web/AGENTS.md).
+- **Design & Engineering Parity:** Exact visual token parity (Light & Dark mode, `Noto Sans Bengali` + `Geist Mono`) and strict engineering discipline matching [new/web/AGENTS.md](../../new/web/AGENTS.md).
 
 ---
 
@@ -94,7 +94,7 @@ app/
 ├── app/                                # :app — Application shell, Nav3 graph, Hilt DI root, WorkManager init
 ├── core/
 │   ├── common/                         # :core:common — AppResult, AppError, dispatchers, Bengali formatters
-│   ├── designsystem/                   # :core:designsystem — MmpTheme, colors, Anek Bangla/Geist Mono, primitives
+│   ├── designsystem/                   # :core:designsystem — MmpTheme, colors, Noto Sans Bengali/Geist Mono, primitives
 │   ├── network/                        # :core:network — Ktor 3 client, single-flight token refresh, DTOs
 │   ├── database/                       # :core:database — Room DB, Entities, DAOs, migrations
 │   └── offline/                        # :core:offline — Tink+DataStore, Ed25519 lease & clock guard, sync workers

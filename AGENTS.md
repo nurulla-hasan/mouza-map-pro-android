@@ -94,7 +94,7 @@ Button(
    - `MmpSpacing`: `xs = 4.dp`, `sm = 8.dp`, `md = 12.dp`, `lg = 16.dp`, `xl = 24.dp`, `xxl = 32.dp`.
    - `MmpRadius`: `sm = 10.dp`, `md = 12.dp`, `lg = 16.dp`, `xl = 22.dp`, `xxl = 28.dp`, `full = 999.dp`.
 3. **Typography Standard:**
-   - Primary UI font: **`Anek Bangla`** (`400`, `500`, `600`, `700`) bundled in `core/designsystem/src/main/res/font/`.
+   - Primary UI font: **`Noto Sans Bengali`** (`400`, `500`, `600`, `700`) bundled in `core/designsystem/src/main/res/font/`.
    - Numeric / coordinate / scale / area readout font: **`Geist Mono`** (`400`, `500`, `600`) with `fontFeatureSettings = "tnum"`.
    - Use `MmpTheme.typography.*` styles; never construct raw `TextStyle(fontSize = ...)` inline in screens.
 4. **Layout Scaffolds:**

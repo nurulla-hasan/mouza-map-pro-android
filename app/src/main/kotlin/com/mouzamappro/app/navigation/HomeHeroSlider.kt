@@ -1,0 +1,315 @@
+package com.mouzamappro.app.navigation
+
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.mouzamappro.core.designsystem.component.MmpBadge
+import com.mouzamappro.core.designsystem.component.MmpBadgeVariant
+import com.mouzamappro.core.designsystem.icon.MmpIcons
+import com.mouzamappro.core.designsystem.theme.MmpRadius
+import com.mouzamappro.core.designsystem.theme.MmpSpacing
+import com.mouzamappro.core.designsystem.theme.MmpTheme
+import kotlinx.coroutines.delay
+
+/** One promotional slide shown in the Home hero carousel. */
+internal data class HomeHeroSlide(
+    val eyebrow: String,
+    val title: String,
+    val subtitle: String,
+    val ctaLabel: String,
+    val icon: ImageVector,
+    val accent: Color,
+    val badgeText: String?,
+    val badgeVariant: MmpBadgeVariant,
+)
+
+private val HeroSlideHeight = 186.dp
+private const val HeroAutoAdvanceMillis = 5_000L
+
+/**
+ * Auto-advancing hero image carousel for the Home dashboard.
+ *
+ * Each slide currently renders token-driven placeholder artwork; swapping in real
+ * backend images later only requires replacing [HeroSlideArtwork] with an async image.
+ */
+@Composable
+internal fun HomeHeroSlider(
+    slides: List<HomeHeroSlide>,
+    onSlideClick: (HomeHeroSlide) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    if (slides.isEmpty()) return
+    val pagerState = rememberPagerState(pageCount = { slides.size })
+
+    LaunchedEffect(pagerState) {
+        while (true) {
+            delay(HeroAutoAdvanceMillis)
+            if (!pagerState.isScrollInProgress && pagerState.pageCount > 1) {
+                val nextPage = (pagerState.currentPage + 1) % pagerState.pageCount
+                pagerState.animateScrollToPage(nextPage)
+            }
+        }
+    }
+
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(MmpSpacing.sm),
+    ) {
+        HorizontalPager(
+            state = pagerState,
+            pageSpacing = MmpSpacing.sm,
+            modifier = Modifier.fillMaxWidth(),
+        ) { page ->
+            HeroSlideCard(
+                slide = slides[page],
+                onClick = { onSlideClick(slides[page]) },
+            )
+        }
+
+        HeroPageIndicator(
+            pageCount = slides.size,
+            selectedPage = pagerState.currentPage,
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
+}
+
+@Composable
+private fun HeroPageIndicator(
+    pageCount: Int,
+    selectedPage: Int,
+    modifier: Modifier = Modifier,
+) {
+    val colors = MmpTheme.colors
+
+    Row(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        repeat(pageCount) { index ->
+            val isSelected = index == selectedPage
+            val indicatorWidth by animateDpAsState(
+                targetValue = if (isSelected) MmpSpacing.xl else MmpSpacing.sm,
+                label = "heroPageIndicatorWidth",
+            )
+            Box(
+                modifier = Modifier
+                    .padding(horizontal = 2.dp)
+                    .height(6.dp)
+                    .width(indicatorWidth)
+                    .clip(CircleShape)
+                    .background(
+                        if (isSelected) colors.primary else colors.border,
+                    ),
+            )
+        }
+    }
+}
+
+@Composable
+private fun HeroSlideCard(
+    slide: HomeHeroSlide,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = MmpTheme.colors
+    val typography = MmpTheme.typography
+
+    Surface(
+        onClick = onClick,
+        modifier = modifier
+            .fillMaxWidth()
+            .height(HeroSlideHeight),
+        shape = MmpRadius.shapeXl,
+        color = colors.card,
+        contentColor = colors.cardForeground,
+        border = BorderStroke(1.dp, slide.accent.copy(alpha = 0.24f)),
+        shadowElevation = if (colors.isDark) 0.dp else 3.dp,
+    ) {
+        Box(modifier = Modifier.fillMaxSize()) {
+            HeroSlideArtwork(accent = slide.accent)
+
+            Icon(
+                imageVector = slide.icon,
+                contentDescription = null,
+                tint = slide.accent.copy(alpha = 0.16f),
+                modifier = Modifier
+                    .align(Alignment.CenterEnd)
+                    .offset(x = MmpSpacing.lg)
+                    .size(108.dp),
+            )
+
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(MmpSpacing.lg),
+                verticalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Surface(
+                        shape = MmpRadius.shapeFull,
+                        color = slide.accent.copy(alpha = 0.14f),
+                        contentColor = slide.accent,
+                        border = BorderStroke(1.dp, slide.accent.copy(alpha = 0.30f)),
+                    ) {
+                        Text(
+                            text = slide.eyebrow,
+                            style = typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = slide.accent,
+                            maxLines = 1,
+                            modifier = Modifier.padding(
+                                horizontal = MmpSpacing.sm,
+                                vertical = MmpSpacing.xs,
+                            ),
+                        )
+                    }
+
+                    val badgeText = slide.badgeText
+                    if (badgeText != null) {
+                        MmpBadge(
+                            text = badgeText,
+                            variant = slide.badgeVariant,
+                        )
+                    }
+                }
+
+                Column(verticalArrangement = Arrangement.spacedBy(MmpSpacing.xs)) {
+                    Text(
+                        text = slide.title,
+                        style = typography.headlineMedium,
+                        color = colors.cardForeground,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        text = slide.subtitle,
+                        style = typography.bodyMedium,
+                        color = colors.mutedForeground,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Spacer(modifier = Modifier.height(MmpSpacing.xs))
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(MmpSpacing.xs),
+                    ) {
+                        Text(
+                            text = slide.ctaLabel,
+                            style = typography.labelLarge,
+                            color = slide.accent,
+                            maxLines = 1,
+                        )
+                        Icon(
+                            imageVector = MmpIcons.ArrowUpRight,
+                            contentDescription = null,
+                            tint = slide.accent,
+                            modifier = Modifier.size(16.dp),
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun HeroSlideArtwork(accent: Color) {
+    val colors = MmpTheme.colors
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(
+                Brush.linearGradient(
+                    colors = listOf(
+                        accent.copy(alpha = 0.22f),
+                        accent.copy(alpha = 0.04f),
+                        colors.card.copy(alpha = 0f),
+                    ),
+                ),
+            ),
+    ) {
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val width = size.width
+            val height = size.height
+            val rightCenter = Offset(width * 0.94f, height * 0.20f)
+
+            drawCircle(
+                color = accent.copy(alpha = 0.10f),
+                radius = height * 0.72f,
+                center = rightCenter,
+                style = Stroke(width = 1.4.dp.toPx()),
+            )
+            drawCircle(
+                color = accent.copy(alpha = 0.16f),
+                radius = height * 0.46f,
+                center = rightCenter,
+                style = Stroke(
+                    width = 1.1.dp.toPx(),
+                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(9f, 9f)),
+                ),
+            )
+
+            val plotPath = Path().apply {
+                moveTo(width * 0.58f, height * 0.10f)
+                lineTo(width * 0.90f, height * 0.20f)
+                lineTo(width * 0.96f, height * 0.62f)
+                lineTo(width * 0.74f, height * 0.82f)
+                lineTo(width * 0.54f, height * 0.46f)
+                close()
+            }
+            drawPath(
+                path = plotPath,
+                color = accent.copy(alpha = 0.12f),
+                style = Stroke(width = 1.3.dp.toPx()),
+            )
+
+            drawCircle(
+                color = accent.copy(alpha = 0.10f),
+                radius = 5.dp.toPx(),
+                center = Offset(width * 0.74f, height * 0.42f),
+            )
+        }
+    }
+}
