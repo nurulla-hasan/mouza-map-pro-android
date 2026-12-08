@@ -1,5 +1,6 @@
 package com.mouzamappro.feature.profile.presentation
 
+import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -16,34 +17,34 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.mouzamappro.core.designsystem.component.MmpBadge
-import com.mouzamappro.core.designsystem.component.MmpBadgeVariant
-import com.mouzamappro.core.designsystem.component.MmpButton
-import com.mouzamappro.core.designsystem.component.MmpButtonSize
-import com.mouzamappro.core.designsystem.component.MmpButtonVariant
-import com.mouzamappro.core.designsystem.component.MmpCard
-import com.mouzamappro.core.designsystem.component.MmpCardVariant
-import com.mouzamappro.core.designsystem.component.MmpScreenScaffold
-import com.mouzamappro.core.designsystem.component.MmpSnackbarHost
-import com.mouzamappro.core.designsystem.component.MmpSnackbarTone
-import com.mouzamappro.core.designsystem.component.MmpTextField
-import com.mouzamappro.core.designsystem.component.MmpTopBar
-import com.mouzamappro.core.designsystem.component.showMmpSnackbar
+import com.mouzamappro.core.designsystem.common.FormInput
+import com.mouzamappro.core.designsystem.common.ProfileAvatarUpload
+import com.mouzamappro.core.designsystem.common.ScreenScaffold
+import com.mouzamappro.core.designsystem.common.TopBar
 import com.mouzamappro.core.designsystem.icon.MmpIcons
 import com.mouzamappro.core.designsystem.theme.MmpSpacing
 import com.mouzamappro.core.designsystem.theme.MmpTheme
-import kotlinx.coroutines.launch
+import com.mouzamappro.core.designsystem.ui.AppSnackbarHost
+import com.mouzamappro.core.designsystem.ui.AvatarSize
+import com.mouzamappro.core.designsystem.ui.Badge
+import com.mouzamappro.core.designsystem.ui.BadgeVariant
+import com.mouzamappro.core.designsystem.ui.Button
+import com.mouzamappro.core.designsystem.ui.ButtonSize
+import com.mouzamappro.core.designsystem.ui.ButtonVariant
+import com.mouzamappro.core.designsystem.ui.Card
+import com.mouzamappro.core.designsystem.ui.CardVariant
+import com.mouzamappro.core.designsystem.ui.SnackbarTone
+import com.mouzamappro.core.designsystem.ui.showAppSnackbar
 
 /**
  * Full Bengali profile editing screen supporting Photo Picker avatar upload, profile details
@@ -59,28 +60,14 @@ fun ProfileEditScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val colors = MmpTheme.colors
     val typography = MmpTheme.typography
-    val context = LocalContext.current
-    val coroutineScope = rememberCoroutineScope()
     val localSnackbarHostState = remember { SnackbarHostState() }
+    var pendingCropUri by remember { mutableStateOf<Uri?>(null) }
 
     val photoPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia(),
     ) { uri ->
-        if (uri == null) return@rememberLauncherForActivityResult
-        coroutineScope.launch {
-            when (val prepResult = prepareProfileImage(context, uri)) {
-                is ProfileImagePrepResult.Success -> {
-                    viewModel.uploadProfileImage(
-                        bytes = prepResult.image.bytes,
-                        mimeType = prepResult.image.mimeType,
-                        fileName = prepResult.image.fileName,
-                    )
-                }
-
-                is ProfileImagePrepResult.Error -> {
-                    viewModel.onImagePreparationError(prepResult.messageBn)
-                }
-            }
+        if (uri != null) {
+            pendingCropUri = uri
         }
     }
 
@@ -91,9 +78,9 @@ fun ProfileEditScreen(
                     if (onShowSnackbar != null) {
                         onShowSnackbar(effect.messageBn, effect.isError)
                     } else {
-                        localSnackbarHostState.showMmpSnackbar(
+                        localSnackbarHostState.showAppSnackbar(
                             message = effect.messageBn,
-                            tone = if (effect.isError) MmpSnackbarTone.Error else MmpSnackbarTone.Success,
+                            tone = if (effect.isError) SnackbarTone.Error else SnackbarTone.Success,
                         )
                     }
                 }
@@ -103,11 +90,11 @@ fun ProfileEditScreen(
         }
     }
 
-    MmpScreenScaffold(
+    ScreenScaffold(
         modifier = modifier,
         scrollable = true,
         topBar = {
-            MmpTopBar(
+            TopBar(
                 title = "প্রোফাইল এডিট",
                 onNavigateBack = onNavigateBack,
                 showBottomDivider = false,
@@ -115,15 +102,15 @@ fun ProfileEditScreen(
         },
         snackbarHost = {
             if (onShowSnackbar == null) {
-                MmpSnackbarHost(hostState = localSnackbarHostState)
+                AppSnackbarHost(hostState = localSnackbarHostState)
             }
         },
     ) {
         val profile = uiState.profile
         val displayName = uiState.name.takeIf { it.isNotBlank() } ?: profile?.name
 
-        MmpCard(
-            variant = MmpCardVariant.Elevated,
+        Card(
+            variant = CardVariant.Default,
             modifier = Modifier.fillMaxWidth(),
         ) {
             Column(
@@ -131,12 +118,38 @@ fun ProfileEditScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(MmpSpacing.md),
             ) {
-                ProfileAvatar(
-                    name = displayName,
-                    imageUrl = uiState.imageUrl.ifBlank { profile?.imageUrl.orEmpty() },
+                ProfileAvatarUpload(
+                    name = displayName ?: "প্রোফাইল ছবি",
+                    size = AvatarSize.Xl,
                     isPro = profile?.isSubscribed == true,
-                    size = 88.dp,
+                    editable = !uiState.isBusy,
                     isUploading = uiState.isUploadingImage,
+                    onPickImageClick = {
+                        photoPickerLauncher.launch(
+                            PickVisualMediaRequest(
+                                ActivityResultContracts.PickVisualMedia.ImageOnly,
+                            ),
+                        )
+                    },
+                    cropSourceUri = pendingCropUri,
+                    onCropDismiss = { pendingCropUri = null },
+                    onImageCropped = { bytes ->
+                        pendingCropUri = null
+                        viewModel.uploadProfileImage(
+                            bytes = bytes,
+                            mimeType = "image/jpeg",
+                            fileName = "avatar.jpg",
+                        )
+                    },
+                    avatarContent = {
+                        ProfileAvatar(
+                            name = displayName,
+                            imageUrl = uiState.imageUrl.ifBlank { profile?.imageUrl.orEmpty() },
+                            isPro = false,
+                            size = AvatarSize.Xl.dp,
+                            isUploading = false,
+                        )
+                    },
                 )
 
                 Column(
@@ -151,25 +164,25 @@ fun ProfileEditScreen(
                         )
                     }
                     if (profile != null) {
-                        MmpBadge(
+                        Badge(
                             text = if (profile.emailVerified) "ইমেইল যাচাইকৃত" else "ইমেইল অযাচাইকৃত",
                             variant = if (profile.emailVerified) {
-                                MmpBadgeVariant.Pro
+                                BadgeVariant.Pro
                             } else {
-                                MmpBadgeVariant.Pending
+                                BadgeVariant.Pending
                             },
                             leadingIcon = if (profile.emailVerified) MmpIcons.BadgeCheck else null,
                         )
                     }
                 }
 
-                MmpButton(
+                Button(
                     text = "ছবি পরিবর্তন করুন",
                     loadingText = "ছবি আপলোড হচ্ছে...",
-                    variant = MmpButtonVariant.Outline,
-                    size = MmpButtonSize.Default,
+                    variant = ButtonVariant.Outline,
+                    size = ButtonSize.Default,
                     leadingIcon = Icons.Outlined.PhotoCamera,
-                    isLoading = uiState.isUploadingImage,
+                    loading = uiState.isUploadingImage,
                     enabled = !uiState.isBusy,
                     onClick = {
                         photoPickerLauncher.launch(
@@ -188,8 +201,8 @@ fun ProfileEditScreen(
             }
         }
 
-        MmpCard(
-            variant = MmpCardVariant.Outlined,
+        Card(
+            variant = CardVariant.Outlined,
             modifier = Modifier.fillMaxWidth(),
         ) {
             Column(
@@ -203,7 +216,7 @@ fun ProfileEditScreen(
                     color = colors.cardForeground,
                 )
 
-                MmpTextField(
+                FormInput(
                     value = uiState.name,
                     onValueChange = viewModel::onNameChanged,
                     label = "নাম",
@@ -214,7 +227,7 @@ fun ProfileEditScreen(
                     modifier = Modifier.fillMaxWidth(),
                 )
 
-                MmpTextField(
+                FormInput(
                     value = uiState.phone,
                     onValueChange = viewModel::onPhoneChanged,
                     label = "মোবাইল নম্বর",
@@ -228,7 +241,7 @@ fun ProfileEditScreen(
                     modifier = Modifier.fillMaxWidth(),
                 )
 
-                MmpTextField(
+                FormInput(
                     value = uiState.whatsappNumber,
                     onValueChange = viewModel::onWhatsappNumberChanged,
                     label = "হোয়াটসঅ্যাপ নম্বর",
@@ -246,7 +259,7 @@ fun ProfileEditScreen(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(MmpSpacing.sm),
                 ) {
-                    MmpTextField(
+                    FormInput(
                         value = uiState.district,
                         onValueChange = viewModel::onDistrictChanged,
                         label = "জেলা",
@@ -256,7 +269,7 @@ fun ProfileEditScreen(
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
                         modifier = Modifier.weight(1f),
                     )
-                    MmpTextField(
+                    FormInput(
                         value = uiState.upazila,
                         onValueChange = viewModel::onUpazilaChanged,
                         label = "উপজেলা",
@@ -268,29 +281,28 @@ fun ProfileEditScreen(
                     )
                 }
 
-                MmpTextField(
+                FormInput(
                     value = uiState.imageUrl,
                     onValueChange = viewModel::onImageUrlChanged,
                     label = "ছবির লিংক (ঐচ্ছিক)",
                     placeholder = "https://...",
-                    helperText = "উপরের বোতাম থেকে সরাসরি গ্যালারি ছবি আপলোড করতে পারবেন",
+                    description = "উপরের বোতাম থেকে সরাসরি গ্যালারি ছবি আপলোড করতে পারবেন",
                     errorText = uiState.fieldErrors[ProfileViewModel.FIELD_IMAGE_URL],
                     enabled = !uiState.isBusy,
                     keyboardOptions = KeyboardOptions(
                         keyboardType = KeyboardType.Uri,
                         imeAction = ImeAction.Done,
                     ),
-                    onKeyboardAction = { viewModel.saveProfile() },
                     modifier = Modifier.fillMaxWidth(),
                 )
 
-                MmpButton(
+                Button(
                     text = "পরিবর্তন সংরক্ষণ করুন",
                     loadingText = "সংরক্ষণ করা হচ্ছে...",
-                    variant = MmpButtonVariant.Primary,
-                    size = MmpButtonSize.ExtraLarge,
+                    variant = ButtonVariant.Default,
+                    size = ButtonSize.Xl,
                     leadingIcon = Icons.Outlined.Save,
-                    isLoading = uiState.isSavingProfile,
+                    loading = uiState.isSavingProfile,
                     enabled = !uiState.isBusy,
                     modifier = Modifier.fillMaxWidth(),
                     onClick = viewModel::saveProfile,
@@ -298,8 +310,8 @@ fun ProfileEditScreen(
             }
         }
 
-        MmpCard(
-            variant = MmpCardVariant.Outlined,
+        Card(
+            variant = CardVariant.Outlined,
             modifier = Modifier.fillMaxWidth(),
         ) {
             Column(
@@ -317,10 +329,10 @@ fun ProfileEditScreen(
                     style = typography.bodyMedium,
                     color = colors.mutedForeground,
                 )
-                MmpButton(
+                Button(
                     text = "পাসওয়ার্ড পরিবর্তন করুন",
-                    variant = MmpButtonVariant.Outline,
-                    size = MmpButtonSize.Large,
+                    variant = ButtonVariant.Outline,
+                    size = ButtonSize.Lg,
                     leadingIcon = MmpIcons.KeyRound,
                     enabled = !uiState.isBusy,
                     modifier = Modifier.fillMaxWidth(),

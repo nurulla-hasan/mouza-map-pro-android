@@ -22,22 +22,22 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.mouzamappro.core.designsystem.component.MmpBadge
-import com.mouzamappro.core.designsystem.component.MmpBadgeVariant
-import com.mouzamappro.core.designsystem.component.MmpButton
-import com.mouzamappro.core.designsystem.component.MmpButtonSize
-import com.mouzamappro.core.designsystem.component.MmpButtonVariant
-import com.mouzamappro.core.designsystem.component.MmpCard
-import com.mouzamappro.core.designsystem.component.MmpCardVariant
-import com.mouzamappro.core.designsystem.component.MmpScreenScaffold
-import com.mouzamappro.core.designsystem.component.MmpSnackbarHost
-import com.mouzamappro.core.designsystem.component.MmpSnackbarTone
-import com.mouzamappro.core.designsystem.component.MmpTopBar
-import com.mouzamappro.core.designsystem.component.showMmpSnackbar
+import com.mouzamappro.core.designsystem.common.ScreenScaffold
+import com.mouzamappro.core.designsystem.common.TopBar
 import com.mouzamappro.core.designsystem.icon.MmpIcons
 import com.mouzamappro.core.designsystem.theme.MmpRadius
 import com.mouzamappro.core.designsystem.theme.MmpSpacing
 import com.mouzamappro.core.designsystem.theme.MmpTheme
+import com.mouzamappro.core.designsystem.ui.AppSnackbarHost
+import com.mouzamappro.core.designsystem.ui.Badge
+import com.mouzamappro.core.designsystem.ui.BadgeVariant
+import com.mouzamappro.core.designsystem.ui.Button
+import com.mouzamappro.core.designsystem.ui.ButtonSize
+import com.mouzamappro.core.designsystem.ui.ButtonVariant
+import com.mouzamappro.core.designsystem.ui.Card
+import com.mouzamappro.core.designsystem.ui.CardVariant
+import com.mouzamappro.core.designsystem.ui.SnackbarTone
+import com.mouzamappro.core.designsystem.ui.showAppSnackbar
 
 /**
  * Surveyor onboarding screen allowing an authenticated standard `USER` to apply
@@ -63,9 +63,9 @@ fun JoinAsSurveyorScreen(
         viewModel.effects.collect { effect ->
             when (effect) {
                 is SurveyorOnboardingEffect.ShowSnackbar -> {
-                    snackbarHostState.showMmpSnackbar(
+                    snackbarHostState.showAppSnackbar(
                         message = effect.messageBn,
-                        tone = if (effect.isError) MmpSnackbarTone.Error else MmpSnackbarTone.Success,
+                        tone = if (effect.isError) SnackbarTone.Error else SnackbarTone.Success,
                     )
                 }
 
@@ -75,24 +75,24 @@ fun JoinAsSurveyorScreen(
         }
     }
 
-    MmpScreenScaffold(
+    ScreenScaffold(
         modifier = modifier,
         scrollable = true,
         verticalArrangement = Arrangement.spacedBy(MmpSpacing.md),
         topBar = {
-            MmpTopBar(
+            TopBar(
                 title = "সার্ভেয়ার হিসেবে যোগ দিন",
                 showBottomDivider = false,
                 onNavigateBack = onNavigateBack,
             )
         },
         snackbarHost = {
-            MmpSnackbarHost(hostState = snackbarHostState)
+            AppSnackbarHost(hostState = snackbarHostState)
         },
     ) {
         if (uiState.hasSubmittedSuccessfully) {
-            MmpCard(
-                variant = MmpCardVariant.Accent,
+            Card(
+                variant = CardVariant.Accent,
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Column(
@@ -111,9 +111,9 @@ fun JoinAsSurveyorScreen(
                             color = colors.accentForeground,
                             modifier = Modifier.weight(1f),
                         )
-                        MmpBadge(
+                        Badge(
                             text = "যাচাই অপেক্ষমাণ",
-                            variant = MmpBadgeVariant.Pending,
+                            variant = BadgeVariant.Pending,
                         )
                     }
 
@@ -123,21 +123,21 @@ fun JoinAsSurveyorScreen(
                         color = colors.accentForeground.copy(alpha = 0.88f),
                     )
 
-                    MmpButton(
+                    Button(
                         text = "ডিরেক্টরিতে ফিরে যান",
-                        variant = MmpButtonVariant.Primary,
-                        size = MmpButtonSize.Large,
+                        variant = ButtonVariant.Default,
+                        size = ButtonSize.Lg,
                         modifier = Modifier.fillMaxWidth(),
                         onClick = onNavigateBack,
                     )
                 }
             }
-            return@MmpScreenScaffold
+            return@ScreenScaffold
         }
 
         // Intro hero card
-        MmpCard(
-            variant = MmpCardVariant.Accent,
+        Card(
+            variant = CardVariant.Accent,
             modifier = Modifier.fillMaxWidth(),
         ) {
             Column(
@@ -238,13 +238,13 @@ fun JoinAsSurveyorScreen(
             onDeleteCertificate = viewModel::deleteCertificate,
         )
 
-        MmpButton(
+        Button(
             text = "আবেদন জমা দিন",
             loadingText = "আবেদন জমা হচ্ছে...",
-            variant = MmpButtonVariant.Primary,
-            size = MmpButtonSize.ExtraLarge,
+            variant = ButtonVariant.Default,
+            size = ButtonSize.Xl,
             leadingIcon = Icons.AutoMirrored.Outlined.Send,
-            isLoading = uiState.isSubmitting,
+            loading = uiState.isSubmitting,
             enabled = !uiState.isUploadingCertificate && !uiState.isDeletingCertificate,
             modifier = Modifier.fillMaxWidth(),
             onClick = viewModel::submitApplication,

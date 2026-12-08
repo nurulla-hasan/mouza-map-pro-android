@@ -1,7 +1,7 @@
 package com.mouzamappro.feature.auth.presentation
 
 import com.mouzamappro.core.common.AppError
-import com.mouzamappro.core.designsystem.component.BengaliNumberFormatter
+import com.mouzamappro.core.designsystem.common.BengaliNumberFormatter
 
 internal object AuthValidation {
 

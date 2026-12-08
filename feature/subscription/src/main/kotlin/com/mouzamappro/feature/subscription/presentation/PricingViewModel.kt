@@ -4,7 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mouzamappro.core.common.AppResult
 import com.mouzamappro.core.common.toBengaliMessage
-import com.mouzamappro.core.designsystem.component.BengaliNumberFormatter
+import com.mouzamappro.core.designsystem.common.BengaliNumberFormatter
 import com.mouzamappro.core.offline.NetworkMonitor
 import com.mouzamappro.core.offline.SessionData
 import com.mouzamappro.core.offline.SessionStore

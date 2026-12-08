@@ -55,26 +55,26 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.mouzamappro.core.designsystem.component.BengaliNumberFormatter
-import com.mouzamappro.core.designsystem.component.MmpBadge
-import com.mouzamappro.core.designsystem.component.MmpBadgeVariant
-import com.mouzamappro.core.designsystem.component.MmpButton
-import com.mouzamappro.core.designsystem.component.MmpButtonSize
-import com.mouzamappro.core.designsystem.component.MmpButtonVariant
-import com.mouzamappro.core.designsystem.component.MmpCard
-import com.mouzamappro.core.designsystem.component.MmpCardVariant
-import com.mouzamappro.core.designsystem.component.MmpEmptyState
-import com.mouzamappro.core.designsystem.component.MmpScreenScaffold
-import com.mouzamappro.core.designsystem.component.MmpSkeleton
-import com.mouzamappro.core.designsystem.component.MmpSnackbarHost
-import com.mouzamappro.core.designsystem.component.MmpSnackbarTone
-import com.mouzamappro.core.designsystem.component.MmpTopBar
-import com.mouzamappro.core.designsystem.component.showMmpSnackbar
+import com.mouzamappro.core.designsystem.common.BengaliNumberFormatter
+import com.mouzamappro.core.designsystem.common.EmptyState
+import com.mouzamappro.core.designsystem.common.ScreenScaffold
+import com.mouzamappro.core.designsystem.common.TopBar
 import com.mouzamappro.core.designsystem.icon.MmpIcons
 import com.mouzamappro.core.designsystem.theme.MmpColors
 import com.mouzamappro.core.designsystem.theme.MmpRadius
 import com.mouzamappro.core.designsystem.theme.MmpSpacing
 import com.mouzamappro.core.designsystem.theme.MmpTheme
+import com.mouzamappro.core.designsystem.ui.AppSnackbarHost
+import com.mouzamappro.core.designsystem.ui.Badge
+import com.mouzamappro.core.designsystem.ui.BadgeVariant
+import com.mouzamappro.core.designsystem.ui.Button
+import com.mouzamappro.core.designsystem.ui.ButtonSize
+import com.mouzamappro.core.designsystem.ui.ButtonVariant
+import com.mouzamappro.core.designsystem.ui.Card
+import com.mouzamappro.core.designsystem.ui.CardVariant
+import com.mouzamappro.core.designsystem.ui.Skeleton
+import com.mouzamappro.core.designsystem.ui.SnackbarTone
+import com.mouzamappro.core.designsystem.ui.showAppSnackbar
 import com.mouzamappro.core.offline.ProAccessStatus
 import com.mouzamappro.feature.subscription.domain.SubscriptionPlan
 import com.mouzamappro.feature.subscription.domain.UserSubscription
@@ -97,9 +97,9 @@ fun PricingScreen(
         viewModel.effects.collect { effect ->
             when (effect) {
                 is PricingEffect.ShowSnackbar -> {
-                    snackbarHostState.showMmpSnackbar(
+                    snackbarHostState.showAppSnackbar(
                         message = effect.messageBn,
-                        tone = if (effect.isError) MmpSnackbarTone.Error else MmpSnackbarTone.Success,
+                        tone = if (effect.isError) SnackbarTone.Error else SnackbarTone.Success,
                     )
                 }
 
@@ -111,7 +111,7 @@ fun PricingScreen(
         }
     }
 
-    MmpScreenScaffold(
+    ScreenScaffold(
         modifier = modifier,
         scrollable = true,
         contentPadding = PaddingValues(
@@ -122,7 +122,7 @@ fun PricingScreen(
         ),
         verticalArrangement = Arrangement.spacedBy(MmpSpacing.md),
         topBar = {
-            MmpTopBar(
+            TopBar(
                 title = "প্রো মেম্বারশিপ",
                 onNavigateBack = onNavigateBack,
                 showBottomDivider = false,
@@ -151,7 +151,7 @@ fun PricingScreen(
             )
         },
         snackbarHost = {
-            MmpSnackbarHost(hostState = snackbarHostState)
+            AppSnackbarHost(hostState = snackbarHostState)
         },
     ) {
         PricingHeroHeader(isOnline = uiState.isOnline)
@@ -220,8 +220,8 @@ private fun PricingHeroHeader(isOnline: Boolean) {
     val colors = MmpTheme.colors
     val typography = MmpTheme.typography
 
-    MmpCard(
-        variant = MmpCardVariant.Accent,
+    Card(
+        variant = CardVariant.Accent,
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(MmpSpacing.xs)) {
@@ -230,15 +230,15 @@ private fun PricingHeroHeader(isOnline: Boolean) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                MmpBadge(
+                Badge(
                     text = "প্রাইসিং ও প্রো প্ল্যান",
-                    variant = MmpBadgeVariant.Pro,
+                    variant = BadgeVariant.Pro,
                     leadingIcon = MmpIcons.Crown,
                 )
                 if (!isOnline) {
-                    MmpBadge(
+                    Badge(
                         text = "অফলাইন ক্যাশ",
-                        variant = MmpBadgeVariant.Pending,
+                        variant = BadgeVariant.Pending,
                         leadingIcon = Icons.Outlined.WifiOff,
                     )
                 }
@@ -318,9 +318,9 @@ private fun ActiveSubscriptionBanner(
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
-                        MmpBadge(
+                        Badge(
                             text = "সক্রিয়",
-                            variant = MmpBadgeVariant.Pro,
+                            variant = BadgeVariant.Pro,
                         )
                     }
                     Text(
@@ -398,9 +398,9 @@ private fun PendingApprovalBanner(pendingSubscription: UserSubscription) {
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
-                    MmpBadge(
+                    Badge(
                         text = "পর্যালোচনাধীন",
-                        variant = MmpBadgeVariant.BestOffer,
+                        variant = BadgeVariant.BestOffer,
                     )
                 }
 
@@ -436,7 +436,7 @@ private fun PlansSection(
     if (uiState.isLoadingPlans && uiState.plans.isEmpty()) {
         Column(verticalArrangement = Arrangement.spacedBy(MmpSpacing.md)) {
             repeat(2) {
-                MmpSkeleton(
+                Skeleton(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(190.dp),
@@ -448,13 +448,13 @@ private fun PlansSection(
     }
 
     if (uiState.plans.isEmpty()) {
-        MmpCard(
-            variant = MmpCardVariant.Outlined,
+        Card(
+            variant = CardVariant.Outlined,
             modifier = Modifier.fillMaxWidth(),
         ) {
-            MmpEmptyState(
+            EmptyState(
                 title = "কোনো সক্রিয় প্ল্যান পাওয়া যায়নি",
-                subtitle = uiState.plansError
+                description = uiState.plansError
                     ?: if (uiState.isOnline) {
                         "এই মুহূর্তে প্ল্যানের তালিকা লোড করা যায়নি। কিছুক্ষণ পর আবার চেষ্টা করুন।"
                     } else {
@@ -589,19 +589,19 @@ private fun PlanTierCard(
                 }
 
                 when {
-                    isActivePlan -> MmpBadge(
+                    isActivePlan -> Badge(
                         text = "বর্তমান প্ল্যান",
-                        variant = MmpBadgeVariant.Pro,
+                        variant = BadgeVariant.Pro,
                     )
-                    isPendingPlan -> MmpBadge(
+                    isPendingPlan -> Badge(
                         text = "পেন্ডিং",
-                        variant = MmpBadgeVariant.BestOffer,
+                        variant = BadgeVariant.BestOffer,
                     )
-                    isPopular -> MmpBadge(
+                    isPopular -> Badge(
                         text = plan.discountBadge?.takeIf { it.isNotBlank() } ?: "সেরা পছন্দ",
-                        variant = MmpBadgeVariant.Pending,
+                        variant = BadgeVariant.Pending,
                     )
-                    !plan.discountBadge.isNullOrBlank() -> MmpBadge(
+                    !plan.discountBadge.isNullOrBlank() -> Badge(
                         text = plan.discountBadge,
                         variant = tierStyle.badgeVariant,
                     )
@@ -671,7 +671,7 @@ private fun PlanTierCard(
                     verticalArrangement = Arrangement.spacedBy(MmpSpacing.xs),
                 ) {
                     plan.tools.forEach { toolName ->
-                        MmpBadge(
+                        Badge(
                             text = toolName,
                             variant = tierStyle.badgeVariant,
                         )
@@ -725,15 +725,15 @@ private fun PlanTierCard(
             }
 
             val buttonVariant = when {
-                isDowngrade || isPendingPlan -> MmpButtonVariant.Outline
-                isPopular || isUpgrade -> MmpButtonVariant.Primary
-                else -> MmpButtonVariant.Outline
+                isDowngrade || isPendingPlan -> ButtonVariant.Outline
+                isPopular || isUpgrade -> ButtonVariant.Default
+                else -> ButtonVariant.Outline
             }
 
-            MmpButton(
+            Button(
                 text = ctaText,
                 variant = buttonVariant,
-                size = MmpButtonSize.ExtraLarge,
+                size = ButtonSize.Xl,
                 enabled = !isDowngrade && !isPendingPlan,
                 modifier = Modifier.fillMaxWidth(),
                 onClick = onSelect,
@@ -760,8 +760,8 @@ private fun FreeVsProComparisonCard(plans: List<SubscriptionPlan>) {
         "Google Earth KMZ মেকার, ক্লাউড সিঙ্ক ও PDF রিপোর্ট",
     )
 
-    MmpCard(
-        variant = MmpCardVariant.Outlined,
+    Card(
+        variant = CardVariant.Outlined,
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(MmpSpacing.md)) {
@@ -782,9 +782,9 @@ private fun FreeVsProComparisonCard(plans: List<SubscriptionPlan>) {
                         color = colors.mutedForeground,
                     )
                 }
-                MmpBadge(
+                Badge(
                     text = "তুলনা",
-                    variant = MmpBadgeVariant.Free,
+                    variant = BadgeVariant.Free,
                 )
             }
 
@@ -821,7 +821,7 @@ private fun FreeVsProComparisonCard(plans: List<SubscriptionPlan>) {
                                 color = colors.foreground,
                             )
                         }
-                        MmpBadge(text = "ফ্রি", variant = MmpBadgeVariant.Free)
+                        Badge(text = "ফ্রি", variant = BadgeVariant.Free)
                     }
                     Spacer(modifier = Modifier.height(MmpSpacing.xs))
                     freeItems.forEach { item ->
@@ -863,7 +863,7 @@ private fun FreeVsProComparisonCard(plans: List<SubscriptionPlan>) {
                                 color = colors.foreground,
                             )
                         }
-                        MmpBadge(text = "PRO", variant = MmpBadgeVariant.Pro)
+                        Badge(text = "PRO", variant = BadgeVariant.Pro)
                     }
                     Spacer(modifier = Modifier.height(MmpSpacing.xs))
                     proItems.forEach { item ->
@@ -925,8 +925,8 @@ private fun ManualPaymentPolicyCard() {
         ),
     )
 
-    MmpCard(
-        variant = MmpCardVariant.Muted,
+    Card(
+        variant = CardVariant.Muted,
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(MmpSpacing.md)) {
@@ -940,9 +940,9 @@ private fun ManualPaymentPolicyCard() {
                     style = typography.titleLarge,
                     color = colors.foreground,
                 )
-                MmpBadge(
+                Badge(
                     text = "স্বচ্ছ নীতি",
-                    variant = MmpBadgeVariant.BestOffer,
+                    variant = BadgeVariant.BestOffer,
                 )
             }
 
@@ -999,7 +999,7 @@ private data class TierAccentStyle(
     val iconTint: Color,
     val checkBg: Color,
     val checkTint: Color,
-    val badgeVariant: MmpBadgeVariant,
+    val badgeVariant: BadgeVariant,
 )
 
 private fun resolveTierStyle(
@@ -1014,7 +1014,7 @@ private fun resolveTierStyle(
             iconTint = colors.primary,
             checkBg = colors.primary.copy(alpha = 0.16f),
             checkTint = colors.primary,
-            badgeVariant = MmpBadgeVariant.Pro,
+            badgeVariant = BadgeVariant.Pro,
         )
     }
 
@@ -1025,7 +1025,7 @@ private fun resolveTierStyle(
             iconTint = colors.blueprint,
             checkBg = colors.blueprint.copy(alpha = 0.15f),
             checkTint = colors.blueprint,
-            badgeVariant = MmpBadgeVariant.Free,
+            badgeVariant = BadgeVariant.Free,
         )
 
         1 -> TierAccentStyle(
@@ -1034,7 +1034,7 @@ private fun resolveTierStyle(
             iconTint = if (colors.isDark) colors.highlight else colors.highlightForeground,
             checkBg = colors.primary.copy(alpha = 0.15f),
             checkTint = colors.primary,
-            badgeVariant = MmpBadgeVariant.Pending,
+            badgeVariant = BadgeVariant.Pending,
         )
 
         else -> TierAccentStyle(
@@ -1043,7 +1043,7 @@ private fun resolveTierStyle(
             iconTint = colors.plum,
             checkBg = colors.plum.copy(alpha = 0.15f),
             checkTint = colors.plum,
-            badgeVariant = MmpBadgeVariant.BestOffer,
+            badgeVariant = BadgeVariant.BestOffer,
         )
     }
 }

@@ -42,27 +42,29 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.mouzamappro.core.designsystem.component.BengaliNumberFormatter
-import com.mouzamappro.core.designsystem.component.MmpBadge
-import com.mouzamappro.core.designsystem.component.MmpBadgeVariant
-import com.mouzamappro.core.designsystem.component.MmpBottomSheet
-import com.mouzamappro.core.designsystem.component.MmpButton
-import com.mouzamappro.core.designsystem.component.MmpButtonSize
-import com.mouzamappro.core.designsystem.component.MmpButtonVariant
-import com.mouzamappro.core.designsystem.component.MmpCard
-import com.mouzamappro.core.designsystem.component.MmpCardVariant
-import com.mouzamappro.core.designsystem.component.MmpEmptyState
-import com.mouzamappro.core.designsystem.component.MmpScreenScaffold
-import com.mouzamappro.core.designsystem.component.MmpSnackbarHost
-import com.mouzamappro.core.designsystem.component.MmpSnackbarTone
-import com.mouzamappro.core.designsystem.component.MmpStarRating
-import com.mouzamappro.core.designsystem.component.MmpTextField
-import com.mouzamappro.core.designsystem.component.MmpTopBar
-import com.mouzamappro.core.designsystem.component.showMmpSnackbar
+import com.mouzamappro.core.designsystem.common.BengaliNumberFormatter
+import com.mouzamappro.core.designsystem.common.EmptyState
+import com.mouzamappro.core.designsystem.common.FormInput
+import com.mouzamappro.core.designsystem.common.FormTextType
+import com.mouzamappro.core.designsystem.common.ScreenScaffold
+import com.mouzamappro.core.designsystem.common.StarRating
+import com.mouzamappro.core.designsystem.common.TopBar
 import com.mouzamappro.core.designsystem.icon.MmpIcons
 import com.mouzamappro.core.designsystem.theme.MmpRadius
 import com.mouzamappro.core.designsystem.theme.MmpSpacing
 import com.mouzamappro.core.designsystem.theme.MmpTheme
+import com.mouzamappro.core.designsystem.ui.AppSnackbarHost
+import com.mouzamappro.core.designsystem.ui.Badge
+import com.mouzamappro.core.designsystem.ui.BadgeVariant
+import com.mouzamappro.core.designsystem.ui.Button
+import com.mouzamappro.core.designsystem.ui.ButtonSize
+import com.mouzamappro.core.designsystem.ui.ButtonVariant
+import com.mouzamappro.core.designsystem.ui.Card
+import com.mouzamappro.core.designsystem.ui.CardVariant
+import com.mouzamappro.core.designsystem.ui.Sheet
+import com.mouzamappro.core.designsystem.ui.SheetFooter
+import com.mouzamappro.core.designsystem.ui.SnackbarTone
+import com.mouzamappro.core.designsystem.ui.showAppSnackbar
 import com.mouzamappro.feature.surveyor.domain.PublicSurveyor
 import com.mouzamappro.feature.surveyor.domain.SurveyorReview
 import com.mouzamappro.feature.surveyor.domain.SurveyorServiceArea
@@ -97,9 +99,9 @@ fun SurveyorDetailScreen(
         viewModel.effects.collect { effect ->
             when (effect) {
                 is SurveyorDetailEffect.ShowSnackbar -> {
-                    snackbarHostState.showMmpSnackbar(
+                    snackbarHostState.showAppSnackbar(
                         message = effect.messageBn,
-                        tone = if (effect.isError) MmpSnackbarTone.Error else MmpSnackbarTone.Success,
+                        tone = if (effect.isError) SnackbarTone.Error else SnackbarTone.Success,
                     )
                 }
 
@@ -113,21 +115,21 @@ fun SurveyorDetailScreen(
             viewModel.openWriteReviewSheet()
         } else {
             coroutineScope.launch {
-                snackbarHostState.showMmpSnackbar(
+                snackbarHostState.showAppSnackbar(
                     message = "রিভিউ লিখতে অনুগ্রহ করে লগইন করুন",
-                    tone = MmpSnackbarTone.Warning,
+                    tone = SnackbarTone.Warning,
                 )
             }
             onRequireLogin()
         }
     }
 
-    MmpScreenScaffold(
+    ScreenScaffold(
         modifier = modifier,
         scrollable = true,
         verticalArrangement = Arrangement.spacedBy(MmpSpacing.md),
         topBar = {
-            MmpTopBar(
+            TopBar(
                 title = "সার্ভেয়ার প্রোফাইল",
                 showBottomDivider = false,
                 onNavigateBack = onNavigateBack,
@@ -148,7 +150,7 @@ fun SurveyorDetailScreen(
             )
         },
         snackbarHost = {
-            MmpSnackbarHost(hostState = snackbarHostState)
+            AppSnackbarHost(hostState = snackbarHostState)
         },
     ) {
         val surveyor = uiState.surveyor
@@ -175,9 +177,9 @@ fun SurveyorDetailScreen(
             }
 
             surveyor == null -> {
-                MmpEmptyState(
+                EmptyState(
                     title = "সার্ভেয়ারের তথ্য পাওয়া যায়নি",
-                    subtitle = uiState.errorMessageBn ?: "অনুগ্রহ করে কিছুক্ষণ পর আবার চেষ্টা করুন।",
+                    description = uiState.errorMessageBn ?: "অনুগ্রহ করে কিছুক্ষণ পর আবার চেষ্টা করুন।",
                     icon = MmpIcons.AlertCircle,
                     actionText = "আবার চেষ্টা করুন",
                     onActionClick = viewModel::refresh,
@@ -247,8 +249,8 @@ private fun SurveyorHeroSummaryCard(surveyor: PublicSurveyor) {
     val locationLabel = surveyor.primaryLocationLabel()
     val ratingColor = if (colors.isDark) colors.gold else colors.goldForeground
 
-    MmpCard(
-        variant = MmpCardVariant.Elevated,
+    Card(
+        variant = CardVariant.Default,
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(
@@ -284,9 +286,9 @@ private fun SurveyorHeroSummaryCard(surveyor: PublicSurveyor) {
                         verticalArrangement = Arrangement.spacedBy(MmpSpacing.xs),
                     ) {
                         if (surveyor.isVerified) {
-                            MmpBadge(
+                            Badge(
                                 text = "যাচাইকৃত সার্ভেয়ার",
-                                variant = MmpBadgeVariant.Pro,
+                                variant = BadgeVariant.Pro,
                                 leadingIcon = MmpIcons.BadgeCheck,
                             )
                         }
@@ -469,10 +471,10 @@ private fun SurveyorActionRow(
                 }
 
                 if (whatsAppUrl != null) {
-                    MmpButton(
+                    Button(
                         text = "হোয়াটসঅ্যাপ",
-                        variant = MmpButtonVariant.Primary,
-                        size = MmpButtonSize.Large,
+                        variant = ButtonVariant.Default,
+                        size = ButtonSize.Lg,
                         leadingIcon = Icons.Outlined.ChatBubbleOutline,
                         onClick = onWhatsApp,
                         modifier = Modifier.weight(1f),
@@ -481,10 +483,10 @@ private fun SurveyorActionRow(
             }
         }
 
-        MmpButton(
+        Button(
             text = "রিভিউ লিখুন",
-            variant = MmpButtonVariant.Outline,
-            size = MmpButtonSize.Large,
+            variant = ButtonVariant.Outline,
+            size = ButtonSize.Lg,
             leadingIcon = Icons.Outlined.RateReview,
             onClick = onWriteReview,
             modifier = Modifier.fillMaxWidth(),
@@ -497,8 +499,8 @@ private fun AboutSectionCard(bio: String) {
     val colors = MmpTheme.colors
     val typography = MmpTheme.typography
 
-    MmpCard(
-        variant = MmpCardVariant.Outlined,
+    Card(
+        variant = CardVariant.Outlined,
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(MmpSpacing.sm)) {
@@ -523,8 +525,8 @@ private fun ServiceAreasSectionCard(areas: List<SurveyorServiceArea>) {
     val colors = MmpTheme.colors
     val typography = MmpTheme.typography
 
-    MmpCard(
-        variant = MmpCardVariant.Outlined,
+    Card(
+        variant = CardVariant.Outlined,
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(MmpSpacing.sm)) {
@@ -590,8 +592,8 @@ private fun ServicesPricingSectionCard(services: List<SurveyorServiceItem>) {
     val colors = MmpTheme.colors
     val typography = MmpTheme.typography
 
-    MmpCard(
-        variant = MmpCardVariant.Outlined,
+    Card(
+        variant = CardVariant.Outlined,
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(MmpSpacing.sm)) {
@@ -676,16 +678,16 @@ private fun ReviewsSection(
                 fontWeight = FontWeight.Bold,
                 color = colors.foreground,
             )
-            MmpButton(
+            Button(
                 text = "রিভিউ লিখুন",
-                variant = MmpButtonVariant.Ghost,
+                variant = ButtonVariant.Ghost,
                 onClick = onWriteReview,
             )
         }
 
         if (reviews.isEmpty()) {
-            MmpCard(
-                variant = MmpCardVariant.Muted,
+            Card(
+                variant = CardVariant.Muted,
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Text(
@@ -696,8 +698,8 @@ private fun ReviewsSection(
             }
         } else {
             reviews.forEach { review ->
-                MmpCard(
-                    variant = MmpCardVariant.Outlined,
+                Card(
+                    variant = CardVariant.Outlined,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(MmpSpacing.sm)) {
@@ -733,16 +735,16 @@ private fun ReviewsSection(
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
                                 )
-                                MmpStarRating(
+                                StarRating(
                                     rating = review.rating.toFloat(),
                                     starSize = 15.dp,
                                 )
                             }
 
                             review.serviceName?.takeIf { it.isNotBlank() }?.let { service ->
-                                MmpBadge(
+                                Badge(
                                     text = service,
-                                    variant = MmpBadgeVariant.Neutral,
+                                    variant = BadgeVariant.Secondary,
                                 )
                             }
                         }
@@ -779,32 +781,10 @@ private fun WriteReviewSheet(
     val colors = MmpTheme.colors
     val typography = MmpTheme.typography
 
-    MmpBottomSheet(
+    Sheet(
         onDismissRequest = onDismiss,
         title = "রিভিউ লিখুন",
-        subtitle = surveyorName.takeIf { it.isNotBlank() }?.let { "$it সম্পর্কে আপনার অভিজ্ঞতা জানান" },
-        footer = {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(MmpSpacing.sm),
-            ) {
-                MmpButton(
-                    text = "বাতিল",
-                    variant = MmpButtonVariant.Outline,
-                    enabled = !isSubmitting,
-                    onClick = onDismiss,
-                    modifier = Modifier.weight(1f),
-                )
-                MmpButton(
-                    text = "রিভিউ জমা দিন",
-                    variant = MmpButtonVariant.Primary,
-                    isLoading = isSubmitting,
-                    loadingText = "জমা হচ্ছে...",
-                    onClick = onSubmit,
-                    modifier = Modifier.weight(1f),
-                )
-            }
-        },
+        description = surveyorName.takeIf { it.isNotBlank() }?.let { "$it সম্পর্কে আপনার অভিজ্ঞতা জানান" },
     ) {
         if (!bannerError.isNullOrBlank()) {
             Surface(
@@ -828,9 +808,9 @@ private fun WriteReviewSheet(
                 style = typography.labelMedium,
                 color = colors.foreground,
             )
-            MmpStarRating(
+            StarRating(
                 rating = rating.toFloat(),
-                onRatingChange = onRatingChange,
+                onRate = onRatingChange,
                 showNumericValue = true,
             )
             fieldErrors["rating"]?.let { err ->
@@ -879,7 +859,7 @@ private fun WriteReviewSheet(
             }
         }
 
-        MmpTextField(
+        FormInput(
             value = serviceName,
             onValueChange = onServiceNameChange,
             label = "সেবার নাম (ঐচ্ছিক)",
@@ -888,16 +868,34 @@ private fun WriteReviewSheet(
             enabled = !isSubmitting,
         )
 
-        MmpTextField(
+        FormInput(
             value = comment,
             onValueChange = onCommentChange,
             label = "আপনার মতামত",
             placeholder = "কাজের মান, সময়ানুবর্তিতা ও ব্যবহার সম্পর্কে লিখুন...",
+            type = FormTextType.Textarea,
             errorText = fieldErrors["comment"],
             enabled = !isSubmitting,
-            singleLine = false,
             minLines = 3,
             maxLines = 6,
         )
+
+        SheetFooter {
+            Button(
+                text = "বাতিল",
+                variant = ButtonVariant.Outline,
+                enabled = !isSubmitting,
+                onClick = onDismiss,
+                modifier = Modifier.weight(1f),
+            )
+            Button(
+                text = "রিভিউ জমা দিন",
+                variant = ButtonVariant.Default,
+                loading = isSubmitting,
+                loadingText = "জমা হচ্ছে...",
+                onClick = onSubmit,
+                modifier = Modifier.weight(1f),
+            )
+        }
     }
 }

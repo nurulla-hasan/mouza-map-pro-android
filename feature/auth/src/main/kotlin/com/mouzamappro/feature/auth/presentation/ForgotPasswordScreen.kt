@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Icon
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -16,27 +15,31 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.mouzamappro.core.designsystem.component.BengaliNumberFormatter
-import com.mouzamappro.core.designsystem.component.MmpBadgeVariant
-import com.mouzamappro.core.designsystem.component.MmpButton
-import com.mouzamappro.core.designsystem.component.MmpButtonSize
-import com.mouzamappro.core.designsystem.component.MmpButtonVariant
-import com.mouzamappro.core.designsystem.component.MmpCard
-import com.mouzamappro.core.designsystem.component.MmpCardVariant
-import com.mouzamappro.core.designsystem.component.MmpOtpInput
-import com.mouzamappro.core.designsystem.component.MmpPasswordField
-import com.mouzamappro.core.designsystem.component.MmpScreenScaffold
-import com.mouzamappro.core.designsystem.component.MmpSnackbarHost
-import com.mouzamappro.core.designsystem.component.MmpSnackbarTone
-import com.mouzamappro.core.designsystem.component.MmpTextField
-import com.mouzamappro.core.designsystem.component.MmpTopBar
-import com.mouzamappro.core.designsystem.component.showMmpSnackbar
+import com.mouzamappro.core.designsystem.common.BengaliNumberFormatter
+import com.mouzamappro.core.designsystem.common.FormInput
+import com.mouzamappro.core.designsystem.common.OtpInput
+import com.mouzamappro.core.designsystem.common.PasswordInput
+import com.mouzamappro.core.designsystem.common.ScreenScaffold
+import com.mouzamappro.core.designsystem.common.TopBar
 import com.mouzamappro.core.designsystem.icon.MmpIcons
 import com.mouzamappro.core.designsystem.theme.MmpSpacing
 import com.mouzamappro.core.designsystem.theme.MmpTheme
+import com.mouzamappro.core.designsystem.ui.AppSnackbarHost
+import com.mouzamappro.core.designsystem.ui.BadgeVariant
+import com.mouzamappro.core.designsystem.ui.Button
+import com.mouzamappro.core.designsystem.ui.ButtonSize
+import com.mouzamappro.core.designsystem.ui.ButtonVariant
+import com.mouzamappro.core.designsystem.ui.Card
+import com.mouzamappro.core.designsystem.ui.CardVariant
+import com.mouzamappro.core.designsystem.ui.Field
+import com.mouzamappro.core.designsystem.ui.FieldContent
+import com.mouzamappro.core.designsystem.ui.FieldDescription
+import com.mouzamappro.core.designsystem.ui.FieldError
+import com.mouzamappro.core.designsystem.ui.FieldLabel
+import com.mouzamappro.core.designsystem.ui.SnackbarTone
+import com.mouzamappro.core.designsystem.ui.showAppSnackbar
 
 @Composable
 fun ForgotPasswordScreen(
@@ -56,9 +59,9 @@ fun ForgotPasswordScreen(
                 }
 
                 is ForgotPasswordEffect.ShowMessage -> {
-                    snackbarHostState.showMmpSnackbar(
+                    snackbarHostState.showAppSnackbar(
                         message = effect.messageBn,
-                        tone = if (effect.isError) MmpSnackbarTone.Error else MmpSnackbarTone.Success,
+                        tone = if (effect.isError) SnackbarTone.Error else SnackbarTone.Success,
                     )
                 }
             }
@@ -96,9 +99,9 @@ internal fun ForgotPasswordContent(
         ForgotPasswordStep.ResetPassword -> "ধাপ ৩/৩"
     }
     val stepBadgeVariant = when (uiState.step) {
-        ForgotPasswordStep.RequestEmail -> MmpBadgeVariant.Free
-        ForgotPasswordStep.VerifyOtp -> MmpBadgeVariant.Pending
-        ForgotPasswordStep.ResetPassword -> MmpBadgeVariant.Pro
+        ForgotPasswordStep.RequestEmail -> BadgeVariant.Free
+        ForgotPasswordStep.VerifyOtp -> BadgeVariant.Pending
+        ForgotPasswordStep.ResetPassword -> BadgeVariant.Pro
     }
     val stepTitle = when (uiState.step) {
         ForgotPasswordStep.RequestEmail -> "পাসওয়ার্ড পুনরুদ্ধার"
@@ -114,19 +117,19 @@ internal fun ForgotPasswordContent(
             "আপনার অ্যাকাউন্টের জন্য কমপক্ষে ৮ অক্ষরের নতুন পাসওয়ার্ড দিন।"
     }
 
-    MmpScreenScaffold(
+    ScreenScaffold(
         modifier = modifier,
         scrollable = true,
         verticalArrangement = Arrangement.spacedBy(MmpSpacing.md, Alignment.CenterVertically),
         topBar = {
-            MmpTopBar(
+            TopBar(
                 title = "",
                 onNavigateBack = onTopBarBack,
                 showBottomDivider = false,
             )
         },
         snackbarHost = {
-            MmpSnackbarHost(hostState = snackbarHostState)
+            AppSnackbarHost(hostState = snackbarHostState)
         },
     ) {
         AuthHeader(
@@ -138,8 +141,8 @@ internal fun ForgotPasswordContent(
             subtitle = stepSubtitle,
         )
 
-        MmpCard(
-            variant = MmpCardVariant.Outlined,
+        Card(
+            variant = CardVariant.Outlined,
             modifier = Modifier.fillMaxWidth(),
         ) {
             Column(
@@ -150,54 +153,47 @@ internal fun ForgotPasswordContent(
 
                 when (uiState.step) {
                     ForgotPasswordStep.RequestEmail -> {
-                        MmpTextField(
+                        FormInput(
                             value = uiState.email,
                             onValueChange = { onAction(ForgotPasswordAction.EmailChanged(it)) },
                             label = "ইমেইল",
                             placeholder = "example@mail.com",
                             errorText = uiState.emailError,
                             enabled = !uiState.isSubmitting,
-                            leadingIcon = {
-                                Icon(
-                                    imageVector = MmpIcons.Mail,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(18.dp),
-                                )
-                            },
+                            startIcon = MmpIcons.Mail,
                             keyboardOptions = KeyboardOptions(
                                 keyboardType = KeyboardType.Email,
                                 imeAction = ImeAction.Done,
                             ),
-                            onKeyboardAction = { onAction(ForgotPasswordAction.SubmitEmail) },
                         )
 
-                        MmpButton(
+                        Button(
                             text = "রিসেট কোড পাঠান",
                             loadingText = "কোড পাঠানো হচ্ছে...",
-                            variant = MmpButtonVariant.Primary,
-                            size = MmpButtonSize.Default,
-                            isLoading = uiState.isSubmitting,
+                            variant = ButtonVariant.Default,
+                            size = ButtonSize.Default,
+                            loading = uiState.isSubmitting,
                             modifier = Modifier.fillMaxWidth(),
                             onClick = { onAction(ForgotPasswordAction.SubmitEmail) },
                         )
                     }
 
                     ForgotPasswordStep.VerifyOtp -> {
-                        MmpOtpInput(
-                            otp = uiState.otp,
-                            onOtpChange = { onAction(ForgotPasswordAction.OtpChanged(it)) },
+                        OtpInput(
+                            value = uiState.otp,
+                            onValueChange = { onAction(ForgotPasswordAction.OtpChanged(it)) },
                             label = "রিসেট ওটিপি কোড",
                             errorText = uiState.otpError,
                             enabled = !uiState.isSubmitting && !uiState.isResending,
-                            onOtpComplete = { onAction(ForgotPasswordAction.VerifyOtp) },
+                            onComplete = { onAction(ForgotPasswordAction.VerifyOtp) },
                         )
 
-                        MmpButton(
+                        Button(
                             text = "কোড যাচাই করুন",
                             loadingText = "যাচাই হচ্ছে...",
-                            variant = MmpButtonVariant.Primary,
-                            size = MmpButtonSize.Default,
-                            isLoading = uiState.isSubmitting,
+                            variant = ButtonVariant.Default,
+                            size = ButtonSize.Default,
+                            loading = uiState.isSubmitting,
                             enabled = !uiState.isSubmitting && !uiState.isResending,
                             modifier = Modifier.fillMaxWidth(),
                             onClick = { onAction(ForgotPasswordAction.VerifyOtp) },
@@ -211,13 +207,13 @@ internal fun ForgotPasswordContent(
                             "পুনরায় কোড পাঠান"
                         }
 
-                        MmpButton(
+                        Button(
                             text = resendLabel,
                             loadingText = "কোড পাঠানো হচ্ছে...",
-                            variant = MmpButtonVariant.Outline,
-                            size = MmpButtonSize.Default,
+                            variant = ButtonVariant.Outline,
+                            size = ButtonSize.Default,
                             leadingIcon = MmpIcons.RotateCcw,
-                            isLoading = uiState.isResending,
+                            loading = uiState.isResending,
                             enabled = uiState.canResend,
                             modifier = Modifier.fillMaxWidth(),
                             onClick = { onAction(ForgotPasswordAction.ResendOtp) },
@@ -225,36 +221,48 @@ internal fun ForgotPasswordContent(
                     }
 
                     ForgotPasswordStep.ResetPassword -> {
-                        MmpPasswordField(
-                            value = uiState.newPassword,
-                            onValueChange = { onAction(ForgotPasswordAction.NewPasswordChanged(it)) },
-                            label = "নতুন পাসওয়ার্ড",
-                            placeholder = "কমপক্ষে ৮ অক্ষরের পাসওয়ার্ড",
-                            helperText = "কমপক্ষে ৮ অক্ষর ব্যবহার করুন",
-                            errorText = uiState.passwordError,
-                            enabled = !uiState.isSubmitting,
-                            imeAction = ImeAction.Next,
-                        )
+                        val newPasswordError = !uiState.passwordError.isNullOrBlank()
+                        Field(isError = newPasswordError) {
+                            FieldLabel(text = "নতুন পাসওয়ার্ড", enabled = !uiState.isSubmitting)
+                            FieldContent {
+                                PasswordInput(
+                                    value = uiState.newPassword,
+                                    onValueChange = { onAction(ForgotPasswordAction.NewPasswordChanged(it)) },
+                                    placeholder = "কমপক্ষে ৮ অক্ষরের পাসওয়ার্ড",
+                                    enabled = !uiState.isSubmitting,
+                                    isError = newPasswordError,
+                                    imeAction = ImeAction.Next,
+                                )
+                                FieldDescription(text = "কমপক্ষে ৮ অক্ষর ব্যবহার করুন")
+                                FieldError(message = uiState.passwordError)
+                            }
+                        }
 
-                        MmpPasswordField(
-                            value = uiState.confirmPassword,
-                            onValueChange = {
-                                onAction(ForgotPasswordAction.ConfirmPasswordChanged(it))
-                            },
-                            label = "পাসওয়ার্ড নিশ্চিত করুন",
-                            placeholder = "পাসওয়ার্ডটি পুনরায় লিখুন",
-                            errorText = uiState.confirmPasswordError,
-                            enabled = !uiState.isSubmitting,
-                            imeAction = ImeAction.Done,
-                            onKeyboardAction = { onAction(ForgotPasswordAction.ResetPassword) },
-                        )
+                        val confirmPasswordIsError = !uiState.confirmPasswordError.isNullOrBlank()
+                        Field(isError = confirmPasswordIsError) {
+                            FieldLabel(text = "পাসওয়ার্ড নিশ্চিত করুন", enabled = !uiState.isSubmitting)
+                            FieldContent {
+                                PasswordInput(
+                                    value = uiState.confirmPassword,
+                                    onValueChange = {
+                                        onAction(ForgotPasswordAction.ConfirmPasswordChanged(it))
+                                    },
+                                    placeholder = "পাসওয়ার্ডটি পুনরায় লিখুন",
+                                    enabled = !uiState.isSubmitting,
+                                    isError = confirmPasswordIsError,
+                                    imeAction = ImeAction.Done,
+                                    onKeyboardAction = { onAction(ForgotPasswordAction.ResetPassword) },
+                                )
+                                FieldError(message = uiState.confirmPasswordError)
+                            }
+                        }
 
-                        MmpButton(
+                        Button(
                             text = "পাসওয়ার্ড পরিবর্তন করুন",
                             loadingText = "পরিবর্তন হচ্ছে...",
-                            variant = MmpButtonVariant.Primary,
-                            size = MmpButtonSize.Default,
-                            isLoading = uiState.isSubmitting,
+                            variant = ButtonVariant.Default,
+                            size = ButtonSize.Default,
+                            loading = uiState.isSubmitting,
                             modifier = Modifier.fillMaxWidth(),
                             onClick = { onAction(ForgotPasswordAction.ResetPassword) },
                         )

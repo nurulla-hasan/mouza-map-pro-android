@@ -22,6 +22,10 @@ import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material.icons.outlined.PictureAsPdf
 import androidx.compose.material.icons.outlined.UploadFile
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.OutputTransformation
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -33,36 +37,47 @@ import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.mouzamappro.core.designsystem.component.BengaliNumberFormatter
-import com.mouzamappro.core.designsystem.component.MmpBadge
-import com.mouzamappro.core.designsystem.component.MmpBadgeVariant
-import com.mouzamappro.core.designsystem.component.MmpBengaliNumericField
-import com.mouzamappro.core.designsystem.component.MmpBottomSheet
-import com.mouzamappro.core.designsystem.component.MmpButton
-import com.mouzamappro.core.designsystem.component.MmpButtonSize
-import com.mouzamappro.core.designsystem.component.MmpButtonVariant
-import com.mouzamappro.core.designsystem.component.MmpCard
-import com.mouzamappro.core.designsystem.component.MmpCardVariant
-import com.mouzamappro.core.designsystem.component.MmpSelectField
-import com.mouzamappro.core.designsystem.component.MmpSelectOption
-import com.mouzamappro.core.designsystem.component.MmpTextField
+import com.mouzamappro.core.designsystem.common.BengaliNumberFormatter
+import com.mouzamappro.core.designsystem.common.FormInput
+import com.mouzamappro.core.designsystem.common.FormTextType
 import com.mouzamappro.core.designsystem.icon.MmpIcons
 import com.mouzamappro.core.designsystem.theme.MmpRadius
 import com.mouzamappro.core.designsystem.theme.MmpSpacing
 import com.mouzamappro.core.designsystem.theme.MmpTheme
+import com.mouzamappro.core.designsystem.ui.Badge
+import com.mouzamappro.core.designsystem.ui.BadgeVariant
+import com.mouzamappro.core.designsystem.ui.Button
+import com.mouzamappro.core.designsystem.ui.ButtonSize
+import com.mouzamappro.core.designsystem.ui.ButtonVariant
+import com.mouzamappro.core.designsystem.ui.Card
+import com.mouzamappro.core.designsystem.ui.CardVariant
+import com.mouzamappro.core.designsystem.ui.Field
+import com.mouzamappro.core.designsystem.ui.FieldContent
+import com.mouzamappro.core.designsystem.ui.FieldDescription
+import com.mouzamappro.core.designsystem.ui.FieldError
+import com.mouzamappro.core.designsystem.ui.FieldLabel
+import com.mouzamappro.core.designsystem.ui.Input
+import com.mouzamappro.core.designsystem.ui.InputSize
+import com.mouzamappro.core.designsystem.ui.Select
+import com.mouzamappro.core.designsystem.ui.SelectOption
+import com.mouzamappro.core.designsystem.ui.Sheet
+import com.mouzamappro.core.designsystem.ui.SheetFooter
 import com.mouzamappro.feature.surveyor.domain.DistrictOption
 import com.mouzamappro.feature.surveyor.domain.ServiceCategory
 import com.mouzamappro.feature.surveyor.domain.SurveyorApplication
@@ -82,30 +97,30 @@ internal fun SurveyorVerificationStatusBanner(
     val (badgeText, badgeVariant, statusHeadline, statusBody) = when (application.status) {
         SurveyorVerificationStatus.APPROVED -> StatusBannerCopy(
             badgeText = "যাচাইকৃত",
-            badgeVariant = MmpBadgeVariant.Pro,
+            badgeVariant = BadgeVariant.Pro,
             headline = "আপনার সার্ভেয়ার প্রোফাইল অনুমোদিত",
             body = "আপনার প্রোফাইল পাবলিক সার্ভেয়ার ডিরেক্টরিতে প্রদর্শিত হচ্ছে।",
         )
         SurveyorVerificationStatus.REJECTED -> StatusBannerCopy(
             badgeText = "প্রত্যাখ্যাত",
-            badgeVariant = MmpBadgeVariant.Destructive,
+            badgeVariant = BadgeVariant.Destructive,
             headline = "আবেদনটি পুনঃনিরীক্ষণ প্রয়োজন",
             body = "প্রয়োজনীয় তথ্য ও সনদপত্র আপডেট করে পুনরায় সংরক্ষণ করুন।",
         )
         SurveyorVerificationStatus.PENDING -> StatusBannerCopy(
             badgeText = "যাচাই অপেক্ষমাণ",
-            badgeVariant = MmpBadgeVariant.Pending,
+            badgeVariant = BadgeVariant.Pending,
             headline = "আবেদনটি পর্যালোচনাধীন রয়েছে",
             body = "যাচাই সম্পন্ন হওয়ার আগেই আপনি আপনার তথ্য হালনাগাদ করতে পারবেন।",
         )
     }
 
     val cardVariant = when (application.status) {
-        SurveyorVerificationStatus.APPROVED -> MmpCardVariant.Accent
-        SurveyorVerificationStatus.REJECTED, SurveyorVerificationStatus.PENDING -> MmpCardVariant.Outlined
+        SurveyorVerificationStatus.APPROVED -> CardVariant.Accent
+        SurveyorVerificationStatus.REJECTED, SurveyorVerificationStatus.PENDING -> CardVariant.Outlined
     }
 
-    MmpCard(
+    Card(
         variant = cardVariant,
         modifier = modifier.fillMaxWidth(),
     ) {
@@ -125,7 +140,7 @@ internal fun SurveyorVerificationStatusBanner(
                     color = colors.cardForeground,
                     modifier = Modifier.weight(1f),
                 )
-                MmpBadge(
+                Badge(
                     text = badgeText,
                     variant = badgeVariant,
                     leadingIcon = when (application.status) {
@@ -197,10 +212,10 @@ internal fun SurveyorVerificationStatusBanner(
                 application.slug.isNotBlank() &&
                 onViewPublicProfile != null
             ) {
-                MmpButton(
+                Button(
                     text = "পাবলিক প্রোফাইল দেখুন",
-                    variant = MmpButtonVariant.Outline,
-                    size = MmpButtonSize.Default,
+                    variant = ButtonVariant.Outline,
+                    size = ButtonSize.Default,
                     trailingIcon = MmpIcons.ArrowUpRight,
                     modifier = Modifier.fillMaxWidth(),
                     onClick = { onViewPublicProfile(application.slug) },
@@ -212,7 +227,7 @@ internal fun SurveyorVerificationStatusBanner(
 
 private data class StatusBannerCopy(
     val badgeText: String,
-    val badgeVariant: MmpBadgeVariant,
+    val badgeVariant: BadgeVariant,
     val headline: String,
     val body: String,
 )
@@ -269,8 +284,8 @@ internal fun SurveyorBasicDetailsSection(
     val colors = MmpTheme.colors
     val typography = MmpTheme.typography
 
-    MmpCard(
-        variant = MmpCardVariant.Outlined,
+    Card(
+        variant = CardVariant.Outlined,
         modifier = modifier.fillMaxWidth(),
     ) {
         Column(
@@ -284,17 +299,16 @@ internal fun SurveyorBasicDetailsSection(
                 color = colors.cardForeground,
             )
 
-            MmpTextField(
+            FormInput(
                 value = headline,
                 onValueChange = onHeadlineChanged,
                 label = "পেশাগত শিরোনাম *",
                 placeholder = "যেমন: ডিজিটাল মৌজা ম্যাপ ও জমি পরিমাপ বিশেষজ্ঞ",
                 errorText = fieldErrors["headline"],
                 enabled = enabled,
-                singleLine = true,
             )
 
-            MmpBengaliNumericField(
+            BengaliIntegerTextField(
                 value = experienceYearsText,
                 onValueChange = onExperienceYearsChanged,
                 label = "অভিজ্ঞতা (বছর) *",
@@ -302,19 +316,18 @@ internal fun SurveyorBasicDetailsSection(
                 unitLabel = "বছর",
                 helperText = "০ থেকে ৮০ বছরের মধ্যে সংখ্যা লিখুন",
                 errorText = fieldErrors["experienceYears"],
-                allowDecimal = false,
                 enabled = enabled,
                 imeAction = ImeAction.Next,
             )
 
-            MmpTextField(
+            FormInput(
                 value = bio,
                 onValueChange = onBioChanged,
                 label = "সংক্ষিপ্ত পরিচিতি (ঐচ্ছিক)",
                 placeholder = "আপনার সার্ভে অভিজ্ঞতা, ব্যবহৃত যন্ত্রপাতি ও কর্মক্ষেত্র সম্পর্কে লিখুন...",
+                type = FormTextType.Textarea,
                 errorText = fieldErrors["bio"],
                 enabled = enabled,
-                singleLine = false,
                 minLines = 3,
                 maxLines = 6,
             )
@@ -340,8 +353,8 @@ internal fun ServiceAreaPickerSection(
     var isPickerOpen by rememberSaveable { mutableStateOf(false) }
     var editingDistrict by rememberSaveable { mutableStateOf<String?>(null) }
 
-    MmpCard(
-        variant = MmpCardVariant.Outlined,
+    Card(
+        variant = CardVariant.Outlined,
         modifier = modifier.fillMaxWidth(),
     ) {
         Column(
@@ -371,9 +384,9 @@ internal fun ServiceAreaPickerSection(
                         color = colors.cardForeground,
                     )
                 }
-                MmpBadge(
+                Badge(
                     text = "${BengaliNumberFormatter.formatInteger(serviceAreas.size)}টি জেলা",
-                    variant = if (serviceAreas.isEmpty()) MmpBadgeVariant.Neutral else MmpBadgeVariant.Free,
+                    variant = if (serviceAreas.isEmpty()) BadgeVariant.Secondary else BadgeVariant.Free,
                 )
             }
 
@@ -456,9 +469,9 @@ internal fun ServiceAreaPickerSection(
                                         verticalArrangement = Arrangement.spacedBy(MmpSpacing.xs),
                                     ) {
                                         area.upazilas.forEach { upazila ->
-                                            MmpBadge(
+                                            Badge(
                                                 text = upazila,
-                                                variant = MmpBadgeVariant.Neutral,
+                                                variant = BadgeVariant.Secondary,
                                             )
                                         }
                                     }
@@ -491,10 +504,10 @@ internal fun ServiceAreaPickerSection(
                 }
             }
 
-            MmpButton(
+            Button(
                 text = "জেলা ও উপজেলা যোগ করুন",
-                variant = MmpButtonVariant.Outline,
-                size = MmpButtonSize.Default,
+                variant = ButtonVariant.Outline,
+                size = ButtonSize.Default,
                 leadingIcon = Icons.Outlined.Add,
                 enabled = enabled && districts.isNotEmpty(),
                 modifier = Modifier.fillMaxWidth(),
@@ -556,7 +569,7 @@ private fun ServiceAreaPickerSheet(
 
     val districtOptions = remember(districts) {
         districts.map { district ->
-            MmpSelectOption(
+            SelectOption(
                 value = district.name,
                 label = district.name,
                 subtitle = if (district.upazilas.isNotEmpty()) {
@@ -572,48 +585,30 @@ private fun ServiceAreaPickerSheet(
         districts.firstOrNull { it.name.equals(selectedDistrictName, ignoreCase = true) }
     }
 
-    MmpBottomSheet(
+    Sheet(
         onDismissRequest = onDismiss,
         title = "সেবার জেলা ও উপজেলা",
-        subtitle = "জেলা নির্বাচন করে প্রযোজ্য উপজেলাগুলো বেছে নিন",
-        footer = {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(MmpSpacing.sm),
-            ) {
-                MmpButton(
-                    text = "বাতিল",
-                    variant = MmpButtonVariant.Outline,
-                    size = MmpButtonSize.Default,
-                    modifier = Modifier.weight(1f),
-                    onClick = onDismiss,
-                )
-                MmpButton(
-                    text = "সংরক্ষণ করুন",
-                    variant = MmpButtonVariant.Primary,
-                    size = MmpButtonSize.Default,
-                    enabled = selectedDistrictName.isNotBlank(),
-                    modifier = Modifier.weight(1f),
-                    onClick = {
-                        onSave(selectedDistrictName, selectedUpazilas.toList())
+        description = "জেলা নির্বাচন করে প্রযোজ্য উপজেলাগুলো বেছে নিন",
+    ) {
+        Field {
+            FieldLabel(text = "জেলা নির্বাচন করুন *")
+            FieldContent {
+                Select(
+                    options = districtOptions,
+                    selected = selectedDistrictName.takeIf { it.isNotBlank() },
+                    onSelect = { chosen ->
+                        if (!chosen.equals(selectedDistrictName, ignoreCase = true)) {
+                            selectedDistrictName = chosen
+                            selectedUpazilas = emptySet()
+                        }
                     },
+                    placeholder = "জেলা বাছাই করুন",
+                    sheetTitle = "জেলা নির্বাচন করুন",
+                    searchable = true,
+                    searchPlaceholder = "জেলার নাম খুঁজুন...",
                 )
             }
-        },
-    ) {
-        MmpSelectField(
-            options = districtOptions,
-            selectedValue = selectedDistrictName.takeIf { it.isNotBlank() },
-            onValueSelected = { chosen ->
-                if (!chosen.equals(selectedDistrictName, ignoreCase = true)) {
-                    selectedDistrictName = chosen
-                    selectedUpazilas = emptySet()
-                }
-            },
-            label = "জেলা নির্বাচন করুন *",
-            placeholder = "জেলা বাছাই করুন",
-            searchPlaceholder = "জেলার নাম খুঁজুন...",
-        )
+        }
 
         val availableUpazilas = activeDistrict?.upazilas.orEmpty()
         if (activeDistrict != null) {
@@ -715,6 +710,26 @@ private fun ServiceAreaPickerSheet(
                 }
             }
         }
+
+        SheetFooter {
+            Button(
+                text = "বাতিল",
+                variant = ButtonVariant.Outline,
+                size = ButtonSize.Default,
+                modifier = Modifier.weight(1f),
+                onClick = onDismiss,
+            )
+            Button(
+                text = "সংরক্ষণ করুন",
+                variant = ButtonVariant.Default,
+                size = ButtonSize.Default,
+                enabled = selectedDistrictName.isNotBlank(),
+                modifier = Modifier.weight(1f),
+                onClick = {
+                    onSave(selectedDistrictName, selectedUpazilas.toList())
+                },
+            )
+        }
     }
 }
 
@@ -732,8 +747,8 @@ internal fun ServicePricingBuilderSection(
     val colors = MmpTheme.colors
     val typography = MmpTheme.typography
 
-    MmpCard(
-        variant = MmpCardVariant.Outlined,
+    Card(
+        variant = CardVariant.Outlined,
         modifier = modifier.fillMaxWidth(),
     ) {
         Column(
@@ -763,9 +778,9 @@ internal fun ServicePricingBuilderSection(
                         color = colors.cardForeground,
                     )
                 }
-                MmpBadge(
+                Badge(
                     text = "${BengaliNumberFormatter.formatInteger(selectedServices.size)}টি নির্বাচিত",
-                    variant = if (selectedServices.isEmpty()) MmpBadgeVariant.Neutral else MmpBadgeVariant.BestOffer,
+                    variant = if (selectedServices.isEmpty()) BadgeVariant.Secondary else BadgeVariant.BestOffer,
                 )
             }
 
@@ -794,10 +809,10 @@ internal fun ServicePricingBuilderSection(
                             style = typography.bodyMedium,
                             color = colors.mutedForeground,
                         )
-                        MmpButton(
+                        Button(
                             text = "পুনরায় লোড করুন",
-                            variant = MmpButtonVariant.Outline,
-                            size = MmpButtonSize.Default,
+                            variant = ButtonVariant.Outline,
+                            size = ButtonSize.Default,
                             enabled = enabled,
                             onClick = onRetryMetadata,
                         )
@@ -869,13 +884,12 @@ internal fun ServicePricingBuilderSection(
 
                                 if (isSelected) {
                                     HorizontalDivider(thickness = 1.dp, color = colors.border)
-                                    MmpBengaliNumericField(
+                                    BengaliIntegerTextField(
                                         value = rawPrice.orEmpty(),
                                         onValueChange = { next -> onPriceChanged(category.id, next) },
                                         label = "প্রারম্ভিক ফি (টাকা)",
                                         placeholder = "১০০০",
                                         unitLabel = "৳",
-                                        allowDecimal = false,
                                         enabled = enabled,
                                         imeAction = ImeAction.Next,
                                     )
@@ -953,8 +967,8 @@ internal fun CertificateUploadSection(
     val isPdf = certificateFileName?.endsWith(".pdf", ignoreCase = true) == true ||
         certificateUrl?.contains(".pdf", ignoreCase = true) == true
 
-    MmpCard(
-        variant = MmpCardVariant.Outlined,
+    Card(
+        variant = CardVariant.Outlined,
         modifier = modifier.fillMaxWidth(),
     ) {
         Column(
@@ -974,9 +988,9 @@ internal fun CertificateUploadSection(
                     modifier = Modifier.weight(1f),
                 )
                 if (hasCertificate) {
-                    MmpBadge(
+                    Badge(
                         text = "সংযুক্ত",
-                        variant = MmpBadgeVariant.Pro,
+                        variant = BadgeVariant.Pro,
                         leadingIcon = MmpIcons.BadgeCheck,
                     )
                 }
@@ -1059,19 +1073,19 @@ internal fun CertificateUploadSection(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(MmpSpacing.sm),
                         ) {
-                            MmpButton(
+                            Button(
                                 text = "পরিবর্তন",
-                                variant = MmpButtonVariant.Outline,
-                                size = MmpButtonSize.Default,
+                                variant = ButtonVariant.Outline,
+                                size = ButtonSize.Default,
                                 leadingIcon = Icons.Outlined.UploadFile,
                                 enabled = enabled && !isBusy,
                                 modifier = Modifier.weight(1f),
                                 onClick = launchDocumentPicker,
                             )
-                            MmpButton(
+                            Button(
                                 text = "মুছুন",
-                                variant = MmpButtonVariant.Destructive,
-                                size = MmpButtonSize.Default,
+                                variant = ButtonVariant.Destructive,
+                                size = ButtonSize.Default,
                                 leadingIcon = Icons.Outlined.DeleteOutline,
                                 enabled = enabled && !isBusy,
                                 modifier = Modifier.weight(1f),
@@ -1085,19 +1099,19 @@ internal fun CertificateUploadSection(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(MmpSpacing.sm),
                 ) {
-                    MmpButton(
+                    Button(
                         text = "ছবি বাছাই",
-                        variant = MmpButtonVariant.Outline,
-                        size = MmpButtonSize.Default,
+                        variant = ButtonVariant.Outline,
+                        size = ButtonSize.Default,
                         leadingIcon = Icons.Outlined.PhotoLibrary,
                         enabled = enabled && !isBusy,
                         modifier = Modifier.weight(1f),
                         onClick = launchImagePicker,
                     )
-                    MmpButton(
+                    Button(
                         text = "PDF / ফাইল",
-                        variant = MmpButtonVariant.Secondary,
-                        size = MmpButtonSize.Default,
+                        variant = ButtonVariant.Secondary,
+                        size = ButtonSize.Default,
                         leadingIcon = Icons.Outlined.UploadFile,
                         enabled = enabled && !isBusy,
                         modifier = Modifier.weight(1f),
@@ -1113,6 +1127,90 @@ internal fun CertificateUploadSection(
                     color = colors.destructive,
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun BengaliIntegerTextField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    label: String,
+    placeholder: String,
+    unitLabel: String? = null,
+    helperText: String? = null,
+    errorText: String? = null,
+    enabled: Boolean = true,
+    imeAction: ImeAction = ImeAction.Next,
+) {
+    val normalizedValue = remember(value) {
+        BengaliNumberFormatter.bengaliToAsciiDigits(value)
+    }
+    val state = rememberTextFieldState(initialText = normalizedValue)
+
+    LaunchedEffect(normalizedValue) {
+        if (state.text.toString() != normalizedValue) {
+            state.edit { replace(0, length, normalizedValue) }
+        }
+    }
+
+    LaunchedEffect(state) {
+        snapshotFlow { state.text.toString() }.collect { current ->
+            if (current != normalizedValue) {
+                onValueChange(current)
+            }
+        }
+    }
+
+    val numericInputTransformation = remember {
+        InputTransformation {
+            val current = asCharSequence().toString()
+            val normalized = BengaliNumberFormatter.normalizeNumericInput(
+                raw = current,
+                allowDecimal = false,
+                allowNegative = false,
+            )
+            if (normalized == null) {
+                revertAllChanges()
+            } else if (normalized != current) {
+                replace(0, length, normalized)
+            }
+        }
+    }
+
+    val bengaliOutputTransformation = remember {
+        OutputTransformation {
+            val current = asCharSequence().toString()
+            val bengali = BengaliNumberFormatter.toBengaliDigits(current)
+            if (bengali != current) {
+                replace(0, length, bengali)
+            }
+        }
+    }
+
+    val isError = !errorText.isNullOrBlank()
+    Field(isError = isError) {
+        FieldLabel(text = label, enabled = enabled)
+        FieldContent {
+            Input(
+                state = state,
+                size = InputSize.Lg,
+                placeholder = placeholder,
+                enabled = enabled,
+                isError = isError,
+                suffix = unitLabel,
+                inputTransformation = numericInputTransformation,
+                outputTransformation = bengaliOutputTransformation,
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Number,
+                    imeAction = imeAction,
+                ),
+                textStyle = MmpTheme.typography.monoValue,
+            )
+            if (!helperText.isNullOrBlank()) {
+                FieldDescription(text = helperText)
+            }
+            FieldError(message = errorText)
         }
     }
 }

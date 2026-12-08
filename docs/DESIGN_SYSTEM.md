@@ -28,8 +28,8 @@ Every token MUST exist in both `MmpLightColors` and `MmpDarkColors`. Values belo
 | `accentForeground` | `Color(0xFF2F2016)` | `Color(0xFFE6EDE9)` | Text/icons on accent fill |
 | `destructive` | `Color(0xFFD6332E)` | `Color(0xFFEF6663)` | Errors, delete actions, tamper warnings |
 | `destructiveForeground` | `Color(0xFFFCFCFC)` | `Color(0xFF150A09)` | Text/icons on destructive fill |
-| `border` | `Color(0xFFE5E3DD)` | `Color(0x1AFFFFFF)` | Hairline borders & dividers |
-| `input` | `Color(0xFFE5E3DD)` | `Color(0x24FFFFFF)` | Input field borders |
+| `border` | `Color(0xFFE5E3DD)` | `Color(0xFF2B302D)` | Hairline borders & dividers |
+| `input` | `Color(0xFFE5E3DD)` | `Color(0xFF333936)` | Input field borders |
 | `ring` | `Color(0xFF006132)` | `Color(0xFF29B67C)` | Focus outlines & active selection rings |
 
 ### Domain Accent & Chart Tokens
@@ -73,20 +73,20 @@ Used by A4 `PdfDocument` renderers and interactive print-sheet previews (`bontok
 
 ## 2. Typography (`MmpTypography.kt`)
 
-- **UI Font Family (`NotoSansBengaliFontFamily`):** `Noto Sans Bengali` Regular (400), Medium (500), SemiBold (600), Bold (700) loaded via `R.font.noto_sans_bengali_*`.
+- **UI Font Family (`AnekBanglaFontFamily`, aliased as `NotoSansBengaliFontFamily`):** `Anek Bangla` Regular (400), Medium (500), SemiBold (600), Bold (700) loaded via `R.font.anek_bangla_*`.
 - **Monospace Font Family (`GeistMonoFontFamily`):** `Geist Mono` Regular (400), Medium (500), SemiBold (600) with tabular numerals (`tnum`) for plot areas, links, feet, coordinates, and scale ratios.
-- **Bengali Matra Safety:** All Bengali text styles set `lineHeight` at `1.35x–1.45x` of `fontSize` and `PlatformTextStyle(includeFontPadding = true)` where needed so Bengali vowel signs (আ-কার, ই-কার, উ-কার, রেফ) never clip inside compact chips or inputs.
+- **Bengali Matra Safety:** All Bengali text styles use `CompactLineHeightStyle` (`LineHeightStyle.Alignment.Center`, `LineHeightStyle.Trim.Both`) and `PlatformTextStyle(includeFontPadding = false)` with balanced `lineHeight` values so Bengali vowel signs (আ-কার, ই-কার, উ-কার, রেফ) render cleanly across chips, headers, and inputs.
 
 | Style Token | Font | Size / LineHeight | Weight | Usage |
 |---|---|---|---|---|
-| `displayLarge` | `NotoSansBengali` | `28.sp / 38.sp` | `Bold` | Auth / hero headers |
-| `headlineMedium` | `NotoSansBengali` | `22.sp / 31.sp` | `SemiBold` | Screen titles |
-| `titleLarge` | `NotoSansBengali` | `18.sp / 26.sp` | `SemiBold` | Card & sheet section headers |
-| `titleMedium` | `NotoSansBengali` | `16.sp / 23.sp` | `Medium` | List item titles & button labels |
-| `bodyLarge` | `NotoSansBengali` | `15.sp / 23.sp` | `Normal` | Primary body copy |
-| `bodyMedium` | `NotoSansBengali` | `14.sp / 21.sp` | `Normal` | Descriptions, hints, form helper text |
-| `labelLarge` | `NotoSansBengali` | `14.sp / 20.sp` | `SemiBold` | Buttons & tabs |
-| `labelMedium` | `NotoSansBengali` | `12.sp / 17.sp` | `Medium` | Badges, chips, captions |
+| `displayLarge` | `AnekBangla` | `28.sp / 32.sp` | `Bold` | Auth / hero headers |
+| `headlineMedium` | `AnekBangla` | `22.sp / 26.sp` | `SemiBold` | Screen titles |
+| `titleLarge` | `AnekBangla` | `18.sp / 21.sp` | `SemiBold` | Card & sheet section headers |
+| `titleMedium` | `AnekBangla` | `16.sp / 19.sp` | `Medium` | List item titles & button labels |
+| `bodyLarge` | `AnekBangla` | `15.sp / 20.sp` | `Normal` | Primary body copy |
+| `bodyMedium` | `AnekBangla` | `14.sp / 18.sp` | `Normal` | Descriptions, hints, form helper text |
+| `labelLarge` | `AnekBangla` | `14.sp / 17.sp` | `SemiBold` | Buttons & tabs |
+| `labelMedium` | `AnekBangla` | `12.sp / 14.sp` | `Medium` | Badges, chips, captions |
 | `monoValue` | `GeistMono` | `15.sp / 20.sp` | `SemiBold` | Numeric measurements & coordinates |
 | `monoSmall` | `GeistMono` | `12.sp / 16.sp` | `Medium` | Scale badges, TrxID, IDs |
 
@@ -114,42 +114,45 @@ object MmpRadius {
 }
 ```
 
-- **Minimum Touch Target:** All interactive controls (`MmpButton`, icon buttons, dock tools, chips) enforce `defaultMinSize(minHeight = 48.dp, minWidth = 48.dp)`.
+- **Minimum Touch Target:** All interactive controls (`Button`, icon buttons, dock tools, chips) enforce `defaultMinSize(minHeight = 48.dp, minWidth = 48.dp)`.
 
 ---
 
-## 4. Component Primitive Catalog (`core/designsystem/component/`)
+## 4. Two-Layer Component Catalog (`core/designsystem/ui/` & `core/designsystem/common/`)
 
-| Web (`new/web`) Primitive | Android (`core:designsystem`) Primitive | Variants & Notes |
+### Layer 1: Base UI Primitives (`com.mouzamappro.core.designsystem.ui`)
+
+| Web (`new/web/src/components/ui/`) | Android (`core.designsystem.ui`) | Variants & Notes |
 |---|---|---|
-| `Button` (`cva`) | `MmpButton` | Variants: `Primary`, `Secondary`, `Outline`, `Ghost`, `Destructive`, `Clay`, `Blueprint`. Sizes: `Default (48.dp)`, `Large (52.dp)`, `ExtraLarge (56.dp)`, `Icon (48.dp)`. Supports `isLoading`, leading/trailing icon. |
-| `Card` | `MmpCard` | Variants: `Elevated`, `Outlined`, `Muted`, `Accent`. Uses `MmpRadius.lg` (`16.dp`). |
-| `Badge` | `MmpBadge` | Variants: `Pro` (`primary`), `Free` (`blueprint`), `BestOffer` (`clay`), `Pending` (`gold`), `Neutral` (`muted`), `Destructive` (`destructive`). |
-| `Input` / `Textarea` | `MmpTextField` | Outlined rounded `MmpRadius.md`, Bengali label, helper & inline error message (`destructive`), leading/trailing icons. |
-| `InputOTP` | `MmpOtpInput` | 6-digit OTP box row with paste support & auto-focus advance. |
-| `Modal` / `Dialog` | `MmpDialog` | Self-contained or state-driven centered modal with `MmpRadius.xl`. |
-| `ConfirmationModal` | `MmpConfirmationDialog` | Destructive or standard two-action confirmation dialog with Bengali defaults. |
-| `Sheet` / `Drawer` | `MmpBottomSheet` | ModalBottomSheet styled with `MmpTheme.colors.popover` & drag handle for tool inspectors & filters. |
-| `PageWrapper` | `MmpScreenScaffold` | Standard scrollable/non-scrollable screen wrapper with `MmpTopBar`, edge-to-edge insets, offline status banner slot, and tablet max-width centering (`840.dp`). |
-| Fullscreen Tool Layout | `MmpToolScaffold` | Edge-to-edge full canvas container + `MmpTopBar` + `MmpResultsPill` + `MmpFloatingDock` + inspector sheet. |
-| `Skeleton` | `MmpSkeleton` | Shimmering placeholder respecting `MmpTheme.colors.muted`. |
-| Empty state | `MmpEmptyState` | Centered illustration/icon, Bengali title/subtitle, optional `MmpButton` CTA. |
-| `sonner` toast | `MmpSnackbarHost` | Semantic success (`primary`), error (`destructive`), warning (`gold`) snackbar host. |
-| Offline Pro Banner | `MmpOfflineBanner` | Persistent subtle top pill showing offline mode / remaining lease validity / pending sync count. |
-| `BengaliNumericInput` | `MmpBengaliNumericField` | Converts/normalizes Bengali digits (`০-৯`) and decimal inputs seamlessly into `Double`/formatted Bengali display (`GeistMono`). |
-| `PasswordInput` | `MmpPasswordField` | Password field with accessible visibility toggle (`48.dp` icon target) and strength/validation hint slot. |
-| `SearchInput` | `MmpSearchField` | Debounced search bar with clear button (`48.dp` target) for surveyors, calculations & districts. |
-| `BrandLoader` | `MmpBrandLoader` | Branded emerald mouza-plot pulse/orbit loading indicator mirroring `new/web`'s `.mouza-spinner-orbit` & `.mouza-plot-*`. |
-| `StarRating` | `MmpStarRating` | Interactive 1–5 star selector & read-only display (`gold` fill) for surveyor profiles and reviews. |
-| `OverlayBlendControls` | `MmpOverlayBlendControls` | Opacity slider & blend toggle dock for `mouza-geo`, `kmz-viewer`, `map-joint`, and `pantagraph`. |
-| `ImageCropDialog` | `MmpImageCropDialog` | Native Compose cropper modal for profile avatars (`1:1`), certificates, and pantagraph sheet cropping. |
-| `ThemeToggle` | `MmpThemeToggle` | Light / Dark / System mode segmented selector persisted via DataStore. |
-| `Logo` | `MmpLogo` | Brand mark + Bengali wordmark (`মৌজা ম্যাপ প্রো`) with compact/full/monochrome variants for top bar, splash, and drawer. |
-| `SectionHeading` | `MmpSectionHeading` | Consistent section header with optional leading icon, Bengali title/subtitle, and trailing action slot. |
-| `FilterSelect` / `MultiSelect` | `MmpSelectField` / `MmpMultiSelectField` | Searchable dropdown / bottom-sheet single- and multi-select fields for districts, divisions, services, and tags. |
-| `FaqAccordion` | `MmpAccordion` | Expandable/collapsible animated card row for FAQs, help sections, and subscription details. |
-| `RelativeTime` | `MmpRelativeTime` | Bengali relative time formatter (e.g., `৫ মিনিট আগে`, `গতকাল`) rendered safely from ISO timestamps. |
-| `ProAccessGate` | `MmpProGate` | Reusable Pro-feature/tool gate overlay & inline banner showing remaining offline lease or upgrade CTA (`MmpBadge` + `MmpButton`). |
+| `Button` (`cva`) | `Button` | `ButtonVariant`: `Default`, `Highlight`, `Blueprint`, `Clay`, `Outline`, `Secondary`, `Ghost`, `Destructive`, `Link`. `ButtonSize`: `Xs..TwoXl`, `Icon..IconXl` (`48.dp+` touch target). Supports `loading`, `loadingText`, `leadingIcon`, `trailingIcon`. |
+| `Card` | `Card`, `CardHeader`, `CardTitle`, `CardDescription`, `CardAction`, `CardContent`, `CardFooter` | `CardVariant`: `Default`, `Glass`, `Outlined`, `Muted`, `Accent`. `CardSize`: `Default`, `Sm`. Uses `MmpRadius.lg` (`16.dp`). |
+| `Badge` | `Badge` | `BadgeVariant`: `Default`, `Secondary`, `Destructive`, `Outline`, `Ghost`, `Success`, `Info`, `Warning`, `Pending`, `Primary`, `Clay`, `Blueprint`, `Plum`, `Highlight`, `Pro`, `Free`, `BestOffer`. `BadgeSize`: `Sm`, `Default`, `Lg`, `Xl`. |
+| `Input` / `Textarea` | `Input`, `Textarea` | `TextFieldState` & `String` overloads, `InputSize` (`Default`, `Lg`, `Xl`), `startIcon`, `endIcon`, `suffix`, `isError`, `MmpRadius.md`. |
+| `Label` / `Field` | `Label`, `Field`, `FieldLabel`, `FieldContent`, `FieldDescription`, `FieldError`, `FieldGroup`, `FieldSet`, `FieldLegend`, `FieldSeparator` | `FieldOrientation` (`Vertical`, `Horizontal`), live-region accessible error display. |
+| `Select` | `Select`, `SelectOption<T>` | Trigger + searchable bottom-sheet option picker. |
+| `Switch` / `Checkbox` / `Slider` / `Progress` / `Separator` | `Switch`, `Checkbox`, `Slider`, `Progress`, `Separator` | Token-styled basic controls and horizontal/vertical dividers. |
+| `Skeleton` / `Spinner` | `Skeleton`, `SkeletonCircle`, `SkeletonText`, `Spinner` | Shimmering placeholders (`muted`) and `SpinnerSize` (`Sm`, `Default`, `Lg`). |
+| `Avatar` | `Avatar`, `AvatarImage`, `AvatarFallback`, `DefaultAvatar`, `AvatarBadge`, `AvatarGroup` | `AvatarSize` (`Sm..TwoXl`), optional rainbow sweep-gradient ring when `isPro = true`. |
+| `Tabs` / `Accordion` / `Collapsible` | `Tabs`, `TabsList`, `TabsTrigger`, `TabsContent`, `Accordion`, `AccordionItem`, `Collapsible` | `TabsListVariant` (`Default`, `Line`) and `TabsTone` accents. |
+| `Dialog` / `AlertDialog` / `Sheet` / `Popover` / `DropdownMenu` / `Tooltip` | `Dialog`, `AlertDialog`, `Sheet`, `Popover`, `DropdownMenu`, `Tooltip` | Edge-to-edge & IME-safe overlays (`decorFitsSystemWindows = false`, `safeDrawingPadding().imePadding()`). |
+| `InputOTP` / `Calendar` / `Sonner` | `InputOtp`, `Calendar`, `AppSnackbarHost`, `SnackbarTone`, `showAppSnackbar` | 6-digit OTP input, Bengali month/year calendar grid, and tone-aware toast/snackbar host. |
+
+### Layer 2: Composite App Components (`com.mouzamappro.core.designsystem.common`)
+
+| Web (`new/web/src/components/common/`) | Android (`core.designsystem.common`) | Notes |
+|---|---|---|
+| `PageWrapper` | `PageWrapper`, `PagePadding` | Aligns horizontal gutters (`MmpSpacing.lg`), vertical section rhythm (`spacedBy(MmpSpacing.lg)`), `maxContentWidth = 840.dp`, optional `scrollable` & `bottomSlot`. |
+| `SectionWrapper` | `SectionWrapper`, `SectionBg`, `SectionPadding` | Full-width alternating surface with dark-mode top hairline divider and optional `840.dp` container. |
+| `SectionHeading` | `SectionHeading`, `HeadingAlignment` | Consistent section header with `eyebrow` (`clay` dot), `badge`, `leadingIcon`, `title`, `description`, and `action`. |
+| Screen & Tool Scaffolds | `ScreenScaffold`, `TopBar`, `TopBarVariant`, `ToolScaffold`, `FloatingDock`, `ResultsPill` | WindowInsets-safe page and fullscreen map/studio scaffolds (`840.dp` content width). |
+| `FormInput` / `PasswordInput` / `SearchInput` | `FormInput`, `FormTextType`, `PasswordInput`, `SearchInput` | `Field`-wrapped inputs, `48.dp` visibility toggle, `300ms` debounced search with clear (`X`) action. |
+| `BengaliNumericInput` | `BengaliNumericInput`, `BengaliNumberFormatter` | `০-৯` normalization, focus-draft vs blur-zero-hiding behavior, and `GeistMono` formatting. |
+| `MultiSelect` / `FilterSelect` | `MultiSelect`, `MultiSelectOption`, `FilterSelect`, `FilterOption` | Searchable `Sheet` picker with removable `Badge` chips & persistent `labelMap`, and `"all"` reset filter. |
+| `Modal` / `ConfirmationModal` | `Modal`, `ModalSize`, `ConfirmationModal` | Built on `ui.Dialog` / `ui.AlertDialog` with fixed header border and async loading CTA. |
+| `ImageCropDialog` / `ProfileAvatarUpload` | `ImageCropDialog`, `CropShape`, `ProfileAvatarUpload` | Circular/square pinch-drag-zoom cropper (`Dispatchers.Default` JPEG output) & avatar upload button. |
+| `Logo` / `BrandLoader` | `Logo`, `BrandMark`, `BrandMarkCanvas`, `BrandLoader` | Brand mark, Bengali wordmark, and animated mouza-plot pulse + gold radar ripple loader. |
+| `EmptyState` / `StarRating` / `RelativeTime` / `ThemeToggle` / `FaqAccordion` | `EmptyState`, `StarRating`, `RelativeTime`, `RelativeTimeFormatter`, `ThemeToggle`, `FaqAccordion` | Dashed empty state, `gold` tap-to-reset stars, Bengali relative time, theme switcher, FAQ block. |
+| `OfflineBanner` / `ProAccessGate` / `OtpInput` | `OfflineBanner`, `ProGate`, `ProGateMode`, `OtpInput` | Connectivity/lease banner, Pro feature gate (`Inline`/`Overlay`), and `Field`-wrapped OTP input. |
 
 ---
 
@@ -163,15 +166,16 @@ Every screen, modal, bottom sheet, and fullscreen tool MUST handle dynamic syste
 2. **Zero Hardcoded System Bar Heights:**
    - **NEVER** hardcode `24.dp`, `48.dp`, `56.dp`, or fixed bottom padding to clear status bars or navigation bars.
    - **ALWAYS** read reactive Compose `WindowInsets` (`statusBarsPadding()`, `navigationBarsPadding()`, `displayCutoutPadding()`, `imePadding()`, `safeDrawing`) so switching between 3-button navigation and gesture navigation dynamically adapts in real time with zero overlap, clipping, or dead gaps.
-3. **Proper Inset Consumption (`MmpScreenScaffold`):**
+3. **Proper Inset Consumption (`ScreenScaffold`):**
    - Pass Scaffold `innerPadding` cleanly to content and apply `Modifier.consumeWindowInsets(innerPadding)` before any nested `imePadding()` so scrollable forms and lists never double-pad.
    - Bottom navigation bars / sticky CTAs apply `navigationBarsPadding()` (not fixed `dp`).
-4. **Keyboard-Safe `MmpDialog` & `MmpConfirmationDialog`:**
+   - When hosting `PageWrapper` inside `ScreenScaffold` (such as `MmpAppShell`), pass `contentPadding = PaddingValues(0.dp)` to `ScreenScaffold` so `PageWrapper`'s `horizontalGutter = MmpSpacing.lg` does not double-pad.
+4. **Keyboard-Safe `Dialog`, `AlertDialog`, `Modal`, & `ConfirmationModal`:**
    - Must configure `DialogProperties(decorFitsSystemWindows = false, usePlatformDefaultWidth = false)`.
    - Must wrap dialog surface content with `Modifier.safeDrawingPadding().imePadding().widthIn(max = 520.dp)` and an internal `verticalScroll(rememberScrollState())` body so text fields and action buttons remain visible and reachable when the soft keyboard opens on small screens.
-5. **Keyboard-Safe `MmpBottomSheet`:**
-   - Must wrap Material 3 `ModalBottomSheet` with `contentWindowInsets = { WindowInsets(0, 0, 0, 0) }` (or explicit `WindowInsets.navigationBars`) paired with internal `Modifier.navigationBarsPadding().imePadding()` and a scrollable body, preventing inputs from hiding behind the keyboard or CTAs from colliding with 3-button / gesture navigation bars.
-6. **Fullscreen `MmpToolScaffold`:**
+5. **Keyboard-Safe `Sheet`:**
+   - Must wrap Material 3 `ModalBottomSheet` with `contentWindowInsets = { WindowInsets(0, 0, 0, 0) }` paired with internal `Modifier.navigationBarsPadding().imePadding()` and a scrollable body, preventing inputs from hiding behind the keyboard or CTAs from colliding with 3-button / gesture navigation bars.
+6. **Fullscreen `ToolScaffold`:**
    - Interactive canvas / MapLibre view draws edge-to-edge behind system bars.
-   - `MmpTopBar` applies `statusBarsPadding()` + `displayCutoutPadding()`.
-   - `MmpFloatingDock` and `MmpResultsPill` apply `navigationBarsPadding()` + `imePadding()` so overlays clear both gesture pills and 3-button bars.
+   - `TopBar` applies `statusBarsPadding()` + `displayCutoutPadding()`.
+   - `FloatingDock` and `ResultsPill` apply `navigationBarsPadding()` + `imePadding()` so overlays clear both gesture pills and 3-button bars.

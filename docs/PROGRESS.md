@@ -63,6 +63,7 @@
 - `d:\PROJECTS\mouza-map-pro\app\docs\specs\SPEC-profile-settings.md` — Wave 1 `profile-settings` Slices `3.1`–`3.2`
 - `d:\PROJECTS\mouza-map-pro\app\docs\specs\SPEC-broadcasts-inbox.md` — Wave 1 `broadcasts-inbox` Slices `4.1`–`4.2`
 - `d:\PROJECTS\mouza-map-pro\app\docs\specs\SPEC-surveyors-directory.md` — Wave 1 `surveyors-directory` Slices `5.1`–`5.3`
+- `d:\PROJECTS\mouza-map-pro\app\docs\specs\SPEC-design-system-v2.md` — Design System v2 (`ui/` + `common/` two-layer architecture & consumer migration) Slices `A`–`C`
 
 ---
 
@@ -95,6 +96,11 @@
 - [x] **Slice 5.1** — `:feature:surveyor` Gradle setup, Domain Models, Pure-Kotlin `SurveyorValidator`, DTOs, `SurveyorRemoteDataSource`, `SurveyorRepositoryImpl` (Room `CachedSurveyorDao` / `CachedDistrictDao` / `CachedServiceDao`), Hilt `SurveyorModule`, and JVM Unit Tests (`SurveyorValidatorTest`, `SurveyorRepositoryImplTest`) — **Done & Approved**
 - [x] **Slice 5.2** — `:feature:surveyor` Public Directory (`SurveyorDirectoryScreen` + `SurveyorFilterSheet` replacing placeholder `সার্ভেয়ার` tab), Detail (`SurveyorDetailScreen` + Call/WhatsApp + `WriteReviewSheet`), `:app` Nav3 wiring (`SurveyorRoute.Detail`), and ViewModel Tests — **Done & Approved**
 - [x] **Slice 5.3** — `:feature:surveyor` Join as Surveyor (`JoinAsSurveyorScreen` + certificate upload) & Surveyor Profile Management (`ManageSurveyorProfileScreen`), `ProfileTabContent` entry points, and `SurveyorOnboardingViewModelTest` — **Done & Approved**
+
+### Design System v2 & Home UI Redesign (`docs/specs/SPEC-design-system-v2.md`)
+- [x] **Slice A** — `:core:designsystem` `ui/` package (28 shadcn-equivalent base primitives with no `Mmp` prefix, WindowInsets/IME-safe dialogs & sheets) — **Done & Approved**
+- [x] **Slice B** — `:core:designsystem` `common/` package (28 app-specific composites built strictly on `ui/` + `MmpTheme` tokens, `PageWrapper`, `SectionWrapper`, `SectionHeading`, `ScreenScaffold`, `TopBar`, `ImageCropDialog`, `BengaliNumberFormatter`, JVM unit tests) — **Done & Approved**
+- [x] **Slice C + Home Redesign** — Migrated all 27 consumer files across `:app` & `:feature:*` to `ui.*` and `common.*`, deleted legacy `core/designsystem/component/Mmp*.kt`, updated `DESIGN_SYSTEM.md` & `AGENTS.md`, and polished Home dashboard (`HomeTabContent.kt`, `HomeHeroSlider.kt`, `PageWrapper.kt` `sectionSpacing = MmpSpacing.xl`) with compact horizontal tool tiles, dashed unauthenticated projects callout, multicolor surveyor cards, and tight section rhythm — **Done & Approved**
 
 ### Upcoming Waves (per `docs/CAPABILITY_MAP.md`)
 - **Wave 1 (Core Product remaining):** `calculations-cloud`

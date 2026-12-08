@@ -38,12 +38,13 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.mouzamappro.core.designsystem.component.MmpBadge
-import com.mouzamappro.core.designsystem.component.MmpBadgeVariant
 import com.mouzamappro.core.designsystem.icon.MmpIcons
 import com.mouzamappro.core.designsystem.theme.MmpRadius
 import com.mouzamappro.core.designsystem.theme.MmpSpacing
 import com.mouzamappro.core.designsystem.theme.MmpTheme
+import com.mouzamappro.core.designsystem.ui.Badge
+import com.mouzamappro.core.designsystem.ui.BadgeSize
+import com.mouzamappro.core.designsystem.ui.BadgeVariant
 import kotlinx.coroutines.delay
 
 /** One promotional slide shown in the Home hero carousel. */
@@ -55,10 +56,10 @@ internal data class HomeHeroSlide(
     val icon: ImageVector,
     val accent: Color,
     val badgeText: String?,
-    val badgeVariant: MmpBadgeVariant,
+    val badgeVariant: BadgeVariant,
 )
 
-private val HeroSlideHeight = 176.dp
+private val HeroSlideHeight = 144.dp
 private const val HeroAutoAdvanceMillis = 5_000L
 
 /**
@@ -178,7 +179,7 @@ private fun HeroSlideCard(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(MmpSpacing.md),
+                    .padding(12.dp),
                 verticalArrangement = Arrangement.SpaceBetween,
             ) {
                 Row(
@@ -192,32 +193,44 @@ private fun HeroSlideCard(
                         contentColor = colors.highlightForeground,
                         border = BorderStroke(1.dp, colors.highlightForeground.copy(alpha = 0.14f)),
                     ) {
-                        Text(
-                            text = slide.eyebrow,
-                            style = typography.labelMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = colors.highlightForeground,
-                            maxLines = 1,
+                        Row(
                             modifier = Modifier.padding(
                                 horizontal = MmpSpacing.sm,
-                                vertical = MmpSpacing.xs,
+                                vertical = 3.dp,
                             ),
-                        )
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        ) {
+                            Icon(
+                                imageVector = slide.icon,
+                                contentDescription = null,
+                                tint = colors.highlightForeground,
+                                modifier = Modifier.size(12.dp),
+                            )
+                            Text(
+                                text = slide.eyebrow,
+                                style = typography.labelMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = colors.highlightForeground,
+                                maxLines = 1,
+                            )
+                        }
                     }
 
                     val badgeText = slide.badgeText
                     if (badgeText != null) {
-                        MmpBadge(
+                        Badge(
                             text = badgeText,
                             variant = slide.badgeVariant,
+                            size = BadgeSize.Sm,
                         )
                     }
                 }
 
-                Column(verticalArrangement = Arrangement.spacedBy(MmpSpacing.xs)) {
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(
                         text = slide.title,
-                        style = typography.headlineMedium,
+                        style = typography.titleLarge,
                         fontWeight = FontWeight.Bold,
                         color = colors.cardForeground,
                         maxLines = 1,
@@ -225,25 +238,25 @@ private fun HeroSlideCard(
                     )
                     Text(
                         text = slide.subtitle,
-                        style = typography.bodyMedium,
+                        style = typography.labelMedium,
                         color = colors.foreground.copy(alpha = 0.78f),
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
-                    Spacer(modifier = Modifier.height(MmpSpacing.xs))
+                    Spacer(modifier = Modifier.height(4.dp))
                     Surface(
                         shape = MmpRadius.shapeMd,
                         color = slide.accent,
                         contentColor = colors.primaryForeground,
                     ) {
                         Row(
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(MmpSpacing.xs),
                         ) {
                             Text(
                                 text = slide.ctaLabel,
-                                style = typography.labelLarge,
+                                style = typography.labelMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = colors.primaryForeground,
                                 maxLines = 1,
@@ -252,7 +265,7 @@ private fun HeroSlideCard(
                                 imageVector = MmpIcons.ArrowUpRight,
                                 contentDescription = null,
                                 tint = colors.primaryForeground,
-                                modifier = Modifier.size(15.dp),
+                                modifier = Modifier.size(13.dp),
                             )
                         }
                     }

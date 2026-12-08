@@ -26,14 +26,14 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.mouzamappro.core.designsystem.component.MmpBadge
-import com.mouzamappro.core.designsystem.component.MmpBadgeVariant
-import com.mouzamappro.core.designsystem.component.MmpLogo
-import com.mouzamappro.core.designsystem.component.MmpLogoSize
+import com.mouzamappro.core.designsystem.common.Logo
+import com.mouzamappro.core.designsystem.common.LogoSize
 import com.mouzamappro.core.designsystem.icon.MmpIcons
 import com.mouzamappro.core.designsystem.theme.MmpRadius
 import com.mouzamappro.core.designsystem.theme.MmpSpacing
 import com.mouzamappro.core.designsystem.theme.MmpTheme
+import com.mouzamappro.core.designsystem.ui.Badge
+import com.mouzamappro.core.designsystem.ui.BadgeVariant
 
 @Composable
 internal fun AuthHeader(
@@ -41,7 +41,7 @@ internal fun AuthHeader(
     subtitle: String,
     modifier: Modifier = Modifier,
     badgeText: String? = null,
-    badgeVariant: MmpBadgeVariant = MmpBadgeVariant.Free,
+    badgeVariant: BadgeVariant = BadgeVariant.Free,
     icon: ImageVector? = null,
     accentColor: Color? = null,
     showLogo: Boolean = false,
@@ -69,7 +69,7 @@ internal fun AuthHeader(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (showLogo) {
-                    MmpLogo(size = MmpLogoSize.Small)
+                    Logo(size = LogoSize.Small)
                 } else if (icon != null) {
                     Box(
                         modifier = Modifier
@@ -87,7 +87,7 @@ internal fun AuthHeader(
                     }
                 }
                 if (badgeText != null) {
-                    MmpBadge(
+                    Badge(
                         text = badgeText,
                         variant = badgeVariant,
                     )

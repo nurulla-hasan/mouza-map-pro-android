@@ -31,22 +31,23 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.mouzamappro.core.designsystem.component.BengaliNumberFormatter
-import com.mouzamappro.core.designsystem.component.MmpBadge
-import com.mouzamappro.core.designsystem.component.MmpBadgeVariant
-import com.mouzamappro.core.designsystem.component.MmpBottomSheet
-import com.mouzamappro.core.designsystem.component.MmpButton
-import com.mouzamappro.core.designsystem.component.MmpButtonSize
-import com.mouzamappro.core.designsystem.component.MmpButtonVariant
-import com.mouzamappro.core.designsystem.component.MmpTextField
+import com.mouzamappro.core.designsystem.common.BengaliNumberFormatter
+import com.mouzamappro.core.designsystem.common.FormInput
 import com.mouzamappro.core.designsystem.theme.MmpRadius
 import com.mouzamappro.core.designsystem.theme.MmpSpacing
 import com.mouzamappro.core.designsystem.theme.MmpTheme
+import com.mouzamappro.core.designsystem.ui.Badge
+import com.mouzamappro.core.designsystem.ui.BadgeVariant
+import com.mouzamappro.core.designsystem.ui.Button
+import com.mouzamappro.core.designsystem.ui.ButtonSize
+import com.mouzamappro.core.designsystem.ui.ButtonVariant
+import com.mouzamappro.core.designsystem.ui.Sheet
+import com.mouzamappro.core.designsystem.ui.SheetFooter
 import com.mouzamappro.feature.subscription.domain.PaymentMethod
 import com.mouzamappro.feature.subscription.domain.SubscriptionPlan
 
 /**
- * Keyboard-safe manual bKash/Nagad/Rocket checkout bottom sheet built on [MmpBottomSheet].
+ * Keyboard-safe manual bKash/Nagad/Rocket checkout bottom sheet built on [Sheet].
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -72,22 +73,10 @@ fun ManualCheckoutSheet(
         }
     }
 
-    MmpBottomSheet(
+    Sheet(
         onDismissRequest = onDismiss,
         title = "ম্যানুয়াল পেমেন্ট চেকআউট",
-        subtitle = "বিকাশ, নগদ বা রকেটের মাধ্যমে পেমেন্ট করে প্রো অ্যাক্সেস চালু করুন।",
-        footer = {
-            MmpButton(
-                text = "পেমেন্ট যাচাইয়ের জন্য জমা দিন",
-                loadingText = "জমা হচ্ছে...",
-                variant = MmpButtonVariant.Primary,
-                size = MmpButtonSize.ExtraLarge,
-                leadingIcon = Icons.AutoMirrored.Outlined.ReceiptLong,
-                isLoading = uiState.isSubmitting,
-                modifier = Modifier.fillMaxWidth(),
-                onClick = onSubmit,
-            )
-        },
+        description = "বিকাশ, নগদ বা রকেটের মাধ্যমে পেমেন্ট করে প্রো অ্যাক্সেস চালু করুন।",
     ) {
         // Selected Plan Summary
         Surface(
@@ -122,9 +111,9 @@ fun ManualCheckoutSheet(
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f, fill = false),
                         )
-                        MmpBadge(
+                        Badge(
                             text = formatDurationChipBn(plan.durationDays),
-                            variant = MmpBadgeVariant.Pro,
+                            variant = BadgeVariant.Pro,
                         )
                     }
                     Text(
@@ -279,7 +268,7 @@ fun ManualCheckoutSheet(
         }
 
         // 3. Sender Phone
-        MmpTextField(
+        FormInput(
             value = uiState.senderPhone,
             onValueChange = onSenderPhoneChanged,
             label = "২. আপনার সেন্ডার নম্বর *",
@@ -293,7 +282,7 @@ fun ManualCheckoutSheet(
         )
 
         // 4. Transaction ID
-        MmpTextField(
+        FormInput(
             value = uiState.transactionId,
             onValueChange = onTransactionIdChanged,
             label = "৩. ট্রানজ্যাকশন আইডি (TrxID) *",
@@ -321,6 +310,19 @@ fun ManualCheckoutSheet(
                     modifier = Modifier.padding(MmpSpacing.md),
                 )
             }
+        }
+
+        SheetFooter {
+            Button(
+                text = "পেমেন্ট যাচাইয়ের জন্য জমা দিন",
+                loadingText = "জমা হচ্ছে...",
+                variant = ButtonVariant.Default,
+                size = ButtonSize.Xl,
+                leadingIcon = Icons.AutoMirrored.Outlined.ReceiptLong,
+                loading = uiState.isSubmitting,
+                modifier = Modifier.fillMaxWidth(),
+                onClick = onSubmit,
+            )
         }
     }
 }

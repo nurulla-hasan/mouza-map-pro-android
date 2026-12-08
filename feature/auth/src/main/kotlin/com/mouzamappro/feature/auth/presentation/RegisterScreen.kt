@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Icon
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,22 +27,27 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.mouzamappro.core.designsystem.component.MmpButton
-import com.mouzamappro.core.designsystem.component.MmpButtonSize
-import com.mouzamappro.core.designsystem.component.MmpButtonVariant
-import com.mouzamappro.core.designsystem.component.MmpCard
-import com.mouzamappro.core.designsystem.component.MmpCardVariant
-import com.mouzamappro.core.designsystem.component.MmpPasswordField
-import com.mouzamappro.core.designsystem.component.MmpScreenScaffold
-import com.mouzamappro.core.designsystem.component.MmpSnackbarHost
-import com.mouzamappro.core.designsystem.component.MmpSnackbarTone
-import com.mouzamappro.core.designsystem.component.MmpTextField
-import com.mouzamappro.core.designsystem.component.MmpTopBar
-import com.mouzamappro.core.designsystem.component.showMmpSnackbar
+import com.mouzamappro.core.designsystem.common.FormInput
+import com.mouzamappro.core.designsystem.common.PasswordInput
+import com.mouzamappro.core.designsystem.common.ScreenScaffold
+import com.mouzamappro.core.designsystem.common.TopBar
 import com.mouzamappro.core.designsystem.icon.MmpIcons
 import com.mouzamappro.core.designsystem.theme.MmpRadius
 import com.mouzamappro.core.designsystem.theme.MmpSpacing
 import com.mouzamappro.core.designsystem.theme.MmpTheme
+import com.mouzamappro.core.designsystem.ui.AppSnackbarHost
+import com.mouzamappro.core.designsystem.ui.Button
+import com.mouzamappro.core.designsystem.ui.ButtonSize
+import com.mouzamappro.core.designsystem.ui.ButtonVariant
+import com.mouzamappro.core.designsystem.ui.Card
+import com.mouzamappro.core.designsystem.ui.CardVariant
+import com.mouzamappro.core.designsystem.ui.Field
+import com.mouzamappro.core.designsystem.ui.FieldContent
+import com.mouzamappro.core.designsystem.ui.FieldDescription
+import com.mouzamappro.core.designsystem.ui.FieldError
+import com.mouzamappro.core.designsystem.ui.FieldLabel
+import com.mouzamappro.core.designsystem.ui.SnackbarTone
+import com.mouzamappro.core.designsystem.ui.showAppSnackbar
 
 @Composable
 fun RegisterScreen(
@@ -71,9 +75,9 @@ fun RegisterScreen(
                 is RegisterEffect.NavigateAuthenticated -> onAuthenticated()
                 is RegisterEffect.NavigateToVerifyOtp -> onNavigateToVerifyOtp(effect.email)
                 is RegisterEffect.ShowMessage -> {
-                    snackbarHostState.showMmpSnackbar(
+                    snackbarHostState.showAppSnackbar(
                         message = effect.messageBn,
-                        tone = if (effect.isError) MmpSnackbarTone.Error else MmpSnackbarTone.Success,
+                        tone = if (effect.isError) SnackbarTone.Error else SnackbarTone.Success,
                     )
                 }
             }
@@ -102,19 +106,19 @@ internal fun RegisterContent(
     val colors = MmpTheme.colors
     val typography = MmpTheme.typography
 
-    MmpScreenScaffold(
+    ScreenScaffold(
         modifier = modifier,
         scrollable = true,
         verticalArrangement = Arrangement.spacedBy(MmpSpacing.md, Alignment.CenterVertically),
         topBar = {
-            MmpTopBar(
+            TopBar(
                 title = "",
                 onNavigateBack = onNavigateBack,
                 showBottomDivider = false,
             )
         },
         snackbarHost = {
-            MmpSnackbarHost(hostState = snackbarHostState)
+            AppSnackbarHost(hostState = snackbarHostState)
         },
     ) {
         AuthHeader(
@@ -124,8 +128,8 @@ internal fun RegisterContent(
             centered = true,
         )
 
-        MmpCard(
-            variant = MmpCardVariant.Outlined,
+        Card(
+            variant = CardVariant.Outlined,
             modifier = Modifier.fillMaxWidth(),
         ) {
             Column(
@@ -134,65 +138,59 @@ internal fun RegisterContent(
             ) {
                 AuthErrorBanner(message = uiState.generalError)
 
-                MmpTextField(
+                FormInput(
                     value = uiState.name,
                     onValueChange = { onAction(RegisterAction.NameChanged(it)) },
                     label = "পূর্ণ নাম",
                     placeholder = "আপনার নাম লিখুন",
-                    helperText = "কমপক্ষে ২ অক্ষর",
+                    description = "কমপক্ষে ২ অক্ষর",
                     errorText = uiState.nameError,
                     enabled = !uiState.isBusy,
-                    leadingIcon = {
-                        Icon(
-                            imageVector = MmpIcons.User,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp),
-                        )
-                    },
+                    startIcon = MmpIcons.User,
                     keyboardOptions = KeyboardOptions(
                         capitalization = KeyboardCapitalization.Words,
                         imeAction = ImeAction.Next,
                     ),
                 )
 
-                MmpTextField(
+                FormInput(
                     value = uiState.email,
                     onValueChange = { onAction(RegisterAction.EmailChanged(it)) },
                     label = "ইমেইল",
                     placeholder = "example@mail.com",
                     errorText = uiState.emailError,
                     enabled = !uiState.isBusy,
-                    leadingIcon = {
-                        Icon(
-                            imageVector = MmpIcons.Mail,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp),
-                        )
-                    },
+                    startIcon = MmpIcons.Mail,
                     keyboardOptions = KeyboardOptions(
                         keyboardType = KeyboardType.Email,
                         imeAction = ImeAction.Next,
                     ),
                 )
 
-                MmpPasswordField(
-                    value = uiState.password,
-                    onValueChange = { onAction(RegisterAction.PasswordChanged(it)) },
-                    label = "পাসওয়ার্ড",
-                    placeholder = "কমপক্ষে ৮ অক্ষরের পাসওয়ার্ড",
-                    helperText = "কমপক্ষে ৮ অক্ষর ব্যবহার করুন",
-                    errorText = uiState.passwordError,
-                    enabled = !uiState.isBusy,
-                    imeAction = ImeAction.Done,
-                    onKeyboardAction = { onAction(RegisterAction.Submit) },
-                )
+                val passwordIsError = !uiState.passwordError.isNullOrBlank()
+                Field(isError = passwordIsError) {
+                    FieldLabel(text = "পাসওয়ার্ড", enabled = !uiState.isBusy)
+                    FieldContent {
+                        PasswordInput(
+                            value = uiState.password,
+                            onValueChange = { onAction(RegisterAction.PasswordChanged(it)) },
+                            placeholder = "কমপক্ষে ৮ অক্ষরের পাসওয়ার্ড",
+                            enabled = !uiState.isBusy,
+                            isError = passwordIsError,
+                            imeAction = ImeAction.Done,
+                            onKeyboardAction = { onAction(RegisterAction.Submit) },
+                        )
+                        FieldDescription(text = "কমপক্ষে ৮ অক্ষর ব্যবহার করুন")
+                        FieldError(message = uiState.passwordError)
+                    }
+                }
 
-                MmpButton(
+                Button(
                     text = "নিবন্ধন করুন",
                     loadingText = "অ্যাকাউন্ট তৈরি হচ্ছে...",
-                    variant = MmpButtonVariant.Primary,
-                    size = MmpButtonSize.Default,
-                    isLoading = uiState.isSubmitting,
+                    variant = ButtonVariant.Default,
+                    size = ButtonSize.Default,
+                    loading = uiState.isSubmitting,
                     enabled = !uiState.isBusy,
                     modifier = Modifier
                         .fillMaxWidth()

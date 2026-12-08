@@ -1,6 +1,6 @@
 package com.mouzamappro.feature.subscription.presentation
 
-import com.mouzamappro.core.designsystem.component.BengaliNumberFormatter
+import com.mouzamappro.core.designsystem.common.BengaliNumberFormatter
 import com.mouzamappro.feature.subscription.domain.BillingCycle
 import com.mouzamappro.feature.subscription.domain.PaymentMethod
 import com.mouzamappro.feature.subscription.domain.SubscriptionPlan

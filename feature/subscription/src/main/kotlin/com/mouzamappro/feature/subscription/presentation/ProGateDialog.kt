@@ -27,21 +27,21 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
-import com.mouzamappro.core.designsystem.component.MmpBadge
-import com.mouzamappro.core.designsystem.component.MmpBadgeVariant
-import com.mouzamappro.core.designsystem.component.MmpButton
-import com.mouzamappro.core.designsystem.component.MmpButtonSize
-import com.mouzamappro.core.designsystem.component.MmpButtonVariant
-import com.mouzamappro.core.designsystem.component.MmpDialog
+import com.mouzamappro.core.designsystem.common.Modal
 import com.mouzamappro.core.designsystem.icon.MmpIcons
 import com.mouzamappro.core.designsystem.theme.MmpRadius
 import com.mouzamappro.core.designsystem.theme.MmpSpacing
 import com.mouzamappro.core.designsystem.theme.MmpTheme
+import com.mouzamappro.core.designsystem.ui.Badge
+import com.mouzamappro.core.designsystem.ui.BadgeVariant
+import com.mouzamappro.core.designsystem.ui.Button
+import com.mouzamappro.core.designsystem.ui.ButtonSize
+import com.mouzamappro.core.designsystem.ui.ButtonVariant
 import com.mouzamappro.core.offline.ProAccessStatus
 import com.mouzamappro.feature.subscription.domain.ProAccessState
 
 /**
- * Reusable Pro gate dialog built on [MmpDialog] that cleanly distinguishes
+ * Reusable Pro gate dialog built on [Modal] that cleanly distinguishes
  * `NoLease`, `OfflineExpired`, `OnlineRevalidationRequired`, `InvalidSignature`, and `ClockTampered`.
  */
 @Composable
@@ -66,10 +66,11 @@ fun ProGateDialog(
         colors = colors,
     )
 
-    MmpDialog(
+    Modal(
+        open = true,
         onDismissRequest = onDismiss,
         title = gate.title,
-        subtitle = featureTitle?.takeIf { it.isNotBlank() }?.let { "প্রো টুল: $it" },
+        description = featureTitle?.takeIf { it.isNotBlank() }?.let { "প্রো টুল: $it" },
         footer = {
             Column(
                 modifier = Modifier.fillMaxWidth(),
@@ -78,10 +79,10 @@ fun ProGateDialog(
                 when (proAccessState.status) {
                     ProAccessStatus.NoLease -> {
                         if (!isAuthenticated) {
-                            MmpButton(
+                            Button(
                                 text = "সাইন ইন করুন",
-                                variant = MmpButtonVariant.Primary,
-                                size = MmpButtonSize.ExtraLarge,
+                                variant = ButtonVariant.Default,
+                                size = ButtonSize.Xl,
                                 leadingIcon = Icons.AutoMirrored.Outlined.Login,
                                 modifier = Modifier.fillMaxWidth(),
                                 onClick = {
@@ -89,10 +90,10 @@ fun ProGateDialog(
                                     onNavigateToLogin()
                                 },
                             )
-                            MmpButton(
+                            Button(
                                 text = "প্রো প্ল্যান দেখুন",
-                                variant = MmpButtonVariant.Outline,
-                                size = MmpButtonSize.ExtraLarge,
+                                variant = ButtonVariant.Outline,
+                                size = ButtonSize.Xl,
                                 leadingIcon = Icons.Outlined.WorkspacePremium,
                                 modifier = Modifier.fillMaxWidth(),
                                 onClick = {
@@ -101,10 +102,10 @@ fun ProGateDialog(
                                 },
                             )
                         } else {
-                            MmpButton(
+                            Button(
                                 text = "প্রো প্ল্যানে আপগ্রেড করুন",
-                                variant = MmpButtonVariant.Primary,
-                                size = MmpButtonSize.ExtraLarge,
+                                variant = ButtonVariant.Default,
+                                size = ButtonSize.Xl,
                                 leadingIcon = Icons.Outlined.WorkspacePremium,
                                 modifier = Modifier.fillMaxWidth(),
                                 onClick = {
@@ -113,13 +114,13 @@ fun ProGateDialog(
                                 },
                             )
                             if (isOnline) {
-                                MmpButton(
+                                Button(
                                     text = "ইতোমধ্যে সাবস্ক্রিপশন থাকলে রিফ্রেশ করুন",
                                     loadingText = "যাচাই হচ্ছে...",
-                                    variant = MmpButtonVariant.Outline,
-                                    size = MmpButtonSize.ExtraLarge,
+                                    variant = ButtonVariant.Outline,
+                                    size = ButtonSize.Xl,
                                     leadingIcon = Icons.Outlined.Refresh,
-                                    isLoading = isRefreshing,
+                                    loading = isRefreshing,
                                     modifier = Modifier.fillMaxWidth(),
                                     onClick = onRefreshAccess,
                                 )
@@ -131,21 +132,21 @@ fun ProGateDialog(
                     ProAccessStatus.OnlineRevalidationRequired,
                     ProAccessStatus.InvalidSignature,
                     -> {
-                        MmpButton(
+                        Button(
                             text = if (isOnline) "অনলাইনে রিফ্রেশ করুন" else "ইন্টারনেট সংযোগ দিয়ে রিফ্রেশ করুন",
                             loadingText = "যাচাই হচ্ছে...",
-                            variant = MmpButtonVariant.Primary,
-                            size = MmpButtonSize.ExtraLarge,
+                            variant = ButtonVariant.Default,
+                            size = ButtonSize.Xl,
                             leadingIcon = Icons.Outlined.Refresh,
                             enabled = isOnline && !isRefreshing,
-                            isLoading = isRefreshing,
+                            loading = isRefreshing,
                             modifier = Modifier.fillMaxWidth(),
                             onClick = onRefreshAccess,
                         )
-                        MmpButton(
+                        Button(
                             text = "প্রো প্ল্যান দেখুন",
-                            variant = MmpButtonVariant.Outline,
-                            size = MmpButtonSize.ExtraLarge,
+                            variant = ButtonVariant.Outline,
+                            size = ButtonSize.Xl,
                             leadingIcon = Icons.Outlined.WorkspacePremium,
                             modifier = Modifier.fillMaxWidth(),
                             onClick = {
@@ -156,31 +157,31 @@ fun ProGateDialog(
                     }
 
                     ProAccessStatus.ClockTampered -> {
-                        MmpButton(
+                        Button(
                             text = if (isOnline) "সময় ঠিক করে পুনরায় যাচাই করুন" else "ইন্টারনেট সংযোগ চালু করে যাচাই করুন",
                             loadingText = "যাচাই হচ্ছে...",
-                            variant = MmpButtonVariant.Destructive,
-                            size = MmpButtonSize.ExtraLarge,
+                            variant = ButtonVariant.Destructive,
+                            size = ButtonSize.Xl,
                             leadingIcon = Icons.Outlined.Refresh,
                             enabled = isOnline && !isRefreshing,
-                            isLoading = isRefreshing,
+                            loading = isRefreshing,
                             modifier = Modifier.fillMaxWidth(),
                             onClick = onRefreshAccess,
                         )
-                        MmpButton(
+                        Button(
                             text = "বন্ধ করুন",
-                            variant = MmpButtonVariant.Outline,
-                            size = MmpButtonSize.ExtraLarge,
+                            variant = ButtonVariant.Outline,
+                            size = ButtonSize.Xl,
                             modifier = Modifier.fillMaxWidth(),
                             onClick = onDismiss,
                         )
                     }
 
                     is ProAccessStatus.Valid -> {
-                        MmpButton(
+                        Button(
                             text = "ঠিক আছে",
-                            variant = MmpButtonVariant.Primary,
-                            size = MmpButtonSize.ExtraLarge,
+                            variant = ButtonVariant.Default,
+                            size = ButtonSize.Xl,
                             modifier = Modifier.fillMaxWidth(),
                             onClick = onDismiss,
                         )
@@ -221,7 +222,7 @@ fun ProGateDialog(
                     modifier = Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(MmpSpacing.xs),
                 ) {
-                    MmpBadge(
+                    Badge(
                         text = gate.badgeText,
                         variant = gate.badgeVariant,
                     )
@@ -261,7 +262,7 @@ fun ProGateDialog(
 private data class GateDialogContent(
     val title: String,
     val badgeText: String,
-    val badgeVariant: MmpBadgeVariant,
+    val badgeVariant: BadgeVariant,
     val headline: String,
     val message: String,
     val hint: String? = null,
@@ -281,7 +282,7 @@ private fun resolveGateContent(
         ProAccessStatus.NoLease -> GateDialogContent(
             title = "প্রো মেম্বারশিপ প্রয়োজন",
             badgeText = "PRO ফিচার",
-            badgeVariant = MmpBadgeVariant.Pro,
+            badgeVariant = BadgeVariant.Pro,
             headline = if (isAuthenticated) "সক্রিয় প্রো প্ল্যান নেই" else "অ্যাকাউন্টে সাইন ইন করুন",
             message = if (isAuthenticated) {
                 "${toolPrefix}টুলটি ব্যবহার করতে মৌজা ম্যাপ প্রো প্ল্যানে আপগ্রেড করুন। বিকাশ, নগদ বা রকেটের মাধ্যমে সহজেই সক্রিয় করা যাবে।"
@@ -296,7 +297,7 @@ private fun resolveGateContent(
         is ProAccessStatus.OfflineExpired -> GateDialogContent(
             title = "অফলাইন মেয়াদ শেষ হয়েছে",
             badgeText = "৭২ ঘণ্টা পূর্ণ",
-            badgeVariant = MmpBadgeVariant.Pending,
+            badgeVariant = BadgeVariant.Pending,
             headline = "অনলাইন যাচাই প্রয়োজন",
             message = "নিরাপত্তার জন্য অফলাইন প্রো লাইসেন্স প্রতি ৭২ ঘণ্টা পরপর একবার ইন্টারনেটে যাচাই করতে হয়।",
             hint = if (isOnline) {
@@ -311,7 +312,7 @@ private fun resolveGateContent(
         ProAccessStatus.OnlineRevalidationRequired -> GateDialogContent(
             title = "সাবস্ক্রিপশন পুনঃযাচাই প্রয়োজন",
             badgeText = "নবায়ন",
-            badgeVariant = MmpBadgeVariant.Free,
+            badgeVariant = BadgeVariant.Free,
             headline = "মেয়াদ শেষ বা হালনাগাদ বাকি",
             message = "আপনার প্রো সাবস্ক্রিপশনের সর্বশেষ অবস্থা যাচাই করতে ইন্টারনেটে যুক্ত হয়ে রিফ্রেশ করুন।",
             hint = "সাবস্ক্রিপশনের মেয়াদ শেষ হয়ে থাকলে প্রো প্ল্যান পেজ থেকে মেয়াদ বাড়িয়ে নিন।",
@@ -322,7 +323,7 @@ private fun resolveGateContent(
         ProAccessStatus.ClockTampered -> GateDialogContent(
             title = "ডিভাইসের সময় ত্রুটি",
             badgeText = "সময় অসামঞ্জস্য",
-            badgeVariant = MmpBadgeVariant.Destructive,
+            badgeVariant = BadgeVariant.Destructive,
             headline = "ফোনের তারিখ ও সময় সঠিক নয়",
             message = "ডিভাইসের তারিখ বা সময় পেছানো শনাক্ত হওয়ায় নিরাপত্তার স্বার্থে অফলাইন প্রো অ্যাক্সেস সাময়িকভাবে বন্ধ রাখা হয়েছে।",
             hint = "ফোনের Settings > Date & time থেকে ‘Automatic date & time’ চালু করুন এবং ইন্টারনেটে যুক্ত হয়ে পুনরায় যাচাই করুন।",
@@ -333,7 +334,7 @@ private fun resolveGateContent(
         ProAccessStatus.InvalidSignature -> GateDialogContent(
             title = "লাইসেন্স যাচাই ব্যর্থ",
             badgeText = "পুনঃযাচাই",
-            badgeVariant = MmpBadgeVariant.Destructive,
+            badgeVariant = BadgeVariant.Destructive,
             headline = "স্থানীয় প্রো লাইসেন্স মেলেনি",
             message = "সংরক্ষিত অফলাইন প্রো লাইসেন্সটি এই অ্যাকাউন্টের সাথে মেলেনি বা ক্ষতিগ্রস্ত হয়েছে।",
             hint = "অনলাইনে যুক্ত হয়ে রিফ্রেশ করুন অথবা প্রো প্ল্যান পেজ থেকে অবস্থা দেখুন।",
@@ -344,7 +345,7 @@ private fun resolveGateContent(
         is ProAccessStatus.Valid -> GateDialogContent(
             title = "প্রো অ্যাক্সেস সক্রিয়",
             badgeText = "PRO",
-            badgeVariant = MmpBadgeVariant.Pro,
+            badgeVariant = BadgeVariant.Pro,
             headline = "সকল প্রো টুল আনলকড",
             message = "আপনার প্রো মেম্বারশিপ সক্রিয় রয়েছে।",
             accentColor = colors.primary,

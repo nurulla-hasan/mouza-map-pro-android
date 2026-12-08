@@ -27,7 +27,7 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
-import com.mouzamappro.core.designsystem.component.BengaliNumberFormatter
+import com.mouzamappro.core.designsystem.common.BengaliNumberFormatter
 import com.mouzamappro.core.designsystem.theme.MmpTheme
 import com.mouzamappro.feature.surveyor.domain.PublicSurveyor
 import com.mouzamappro.feature.surveyor.domain.SurveyorSortBy

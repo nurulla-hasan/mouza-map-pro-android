@@ -29,22 +29,22 @@ This project targets **Android Gradle Plugin (AGP) 9.x**, **Kotlin 2.5.x**, **Je
 
 ## 🎨 Design System & Compose Primitive Rules
 
-1. **Reuse `core:designsystem` Primitives First:** Always check `core/designsystem/src/main/kotlin/.../component/` before building any UI element (`MmpButton`, `MmpCard`, `MmpBadge`, `MmpTextField`, `MmpOtpInput`, `MmpDialog`, `MmpConfirmationDialog`, `MmpBottomSheet`, `MmpTopBar`, `MmpFloatingDock`, `MmpResultsPill`, `MmpSkeleton`, `MmpEmptyState`, `MmpSnackbarHost`, `MmpOfflineBanner`).
-2. **Never Override Primitive Appearance at Call Sites:** NEVER chain visual modifiers (`background(...)`, `border(...)`, custom `padding(...)`, font size/weight overrides, or color overrides) onto `MmpButton`, `MmpCard`, `MmpBadge`, `MmpTextField`, etc. to mutate their internal look.
+1. **Reuse `core:designsystem` Primitives First:** Always check `core/designsystem/src/main/kotlin/.../ui/` and `.../common/` before building any UI element (`Button`, `Card`, `Badge`, `Input`, `Textarea`, `Select`, `InputOtp`, `Dialog`, `AlertDialog`, `Sheet`, `AppSnackbarHost`, `PageWrapper`, `SectionWrapper`, `ScreenScaffold`, `ToolScaffold`, `TopBar`, `FloatingDock`, `ResultsPill`, `EmptyState`, `OfflineBanner`, `SearchInput`, `FormInput`, `ConfirmationModal`, `Modal`).
+2. **Never Override Primitive Appearance at Call Sites:** NEVER chain visual modifiers (`background(...)`, `border(...)`, custom `padding(...)`, font size/weight overrides, or color overrides) onto `Button`, `Card`, `Badge`, `Input`, etc. to mutate their internal look.
 3. **Layout & Width Exception (`fillMaxWidth` / `weight` is allowed):**
    - Modifiers controlling container sizing and placement (`Modifier.fillMaxWidth()`, `Modifier.weight(1f)`, `Modifier.wrapContentWidth()`, `Modifier.align(...)`) are permitted on primitives.
    - For outer gaps between sibling components, prefer parent `Arrangement.spacedBy(MmpSpacing.*)` or `Spacer` over adding outer margins inside components.
-4. **Extend Variants in Primitive Source Files:** If a new visual variant or size is genuinely needed, extend the component's `enum` (`MmpButtonVariant`, `MmpButtonSize`, `MmpBadgeVariant`, `MmpCardVariant`) inside `core/designsystem/component/**` so every screen gets the same design contract.
-5. **Minimum Touch Target Rule (No Tiny Buttons):** NEVER create interactive buttons smaller than `48.dp` minimum touch height (`MmpButtonSize.Default = 48.dp`, `Large = 52.dp`, `ExtraLarge = 56.dp`, `Icon = 48.dp`). This mirrors `new/web`'s ban on `size="sm"` / `size="xs"` buttons.
+4. **Extend Variants in Primitive Source Files:** If a new visual variant or size is genuinely needed, extend the component's `enum` (`ButtonVariant`, `ButtonSize`, `BadgeVariant`, `CardVariant`) inside `core/designsystem/ui/**` so every screen gets the same design contract.
+5. **Minimum Touch Target Rule (No Tiny Buttons):** NEVER create interactive buttons smaller than `48.dp` minimum touch height (`ButtonSize.Default = 48.dp`, `Lg = 52.dp`, `Xl = 56.dp`, `Icon = 48.dp`). This mirrors `new/web`'s ban on `size="sm"` / `size="xs"` buttons.
 6. **Exemption for Design System Source Files:** Files inside `core/designsystem/**` and print-sheet / map-canvas renderers consuming `MmpTheme.colors.sheet*` are where concrete recipes live and are exempt from consumption-side rules.
 
 ✅ **Allowed** — layout width stretching to parent container:
 
 ```kotlin
-MmpButton(
+Button(
     text = "সাইন ইন করুন",
     onClick = { onAction(LoginAction.Submit) },
-    size = MmpButtonSize.Large,
+    size = ButtonSize.Lg,
     modifier = Modifier.fillMaxWidth(),
 )
 ```
@@ -52,13 +52,13 @@ MmpButton(
 ✅ **Correct** — extend appearance via primitive enum inside `core:designsystem`:
 
 ```kotlin
-// MmpButton.kt (inside core/designsystem/component)
-enum class MmpButtonVariant { Primary, Secondary, Outline, Ghost, Destructive, Clay, Blueprint }
+// Button.kt (inside core/designsystem/ui)
+enum class ButtonVariant { Default, Highlight, Blueprint, Clay, Outline, Secondary, Ghost, Destructive, Link }
 
 // Usage in feature screen
-MmpButton(
+Button(
     text = "রিপোর্ট প্রিন্ট করুন",
-    variant = MmpButtonVariant.Blueprint,
+    variant = ButtonVariant.Blueprint,
     onClick = onPrint,
 )
 ```
@@ -66,7 +66,7 @@ MmpButton(
 ❌ **Wrong** — ad-hoc visual overrides on a primitive at call site:
 
 ```kotlin
-Button(
+androidx.compose.material3.Button(
     onClick = onPrint,
     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0077C7)),
     modifier = Modifier.height(36.dp).padding(horizontal = 20.dp),
@@ -83,7 +83,7 @@ Button(
 2. **ALWAYS use `MmpTheme.colors.*` semantic tokens:** `background`, `foreground`, `card`, `cardForeground`, `popover`, `popoverForeground`, `primary`, `primaryForeground`, `secondary`, `secondaryForeground`, `muted`, `mutedForeground`, `accent`, `accentForeground`, `clay`, `clayForeground`, `gold`, `goldForeground`, `highlight`, `highlightForeground`, `blueprint`, `blueprintForeground`, `plum`, `plumForeground`, `destructive`, `destructiveForeground`, `border`, `input`, `ring`, `chart1..5`, and print-sheet tokens `sheetPaper`, `sheetSurface`, `sheetInk`, `sheetInkMuted`, `sheetBorder`, `sheetBorderStrong`, `sheetPlotStroke`, `sheetPlotFill`, `sheetDiagonal`, `sheetAccent`.
 3. **Both Light & Dark Modes Required:** Every color token in `MmpColors.kt` MUST exist in BOTH `MmpLightColors` and `MmpDarkColors` (derived from [new/web/src/app/globals.css](../new/web/src/app/globals.css) — see [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md)). Never add a token to one theme without adding its counterpart to the other.
 4. **Opacity via `.copy(alpha = ...)` only:** Use `MmpTheme.colors.primary.copy(alpha = 0.10f)` or `MmpTheme.colors.border.copy(alpha = 0.50f)` rather than defining separate opacity colors.
-5. **Exemption:** `core/designsystem/theme/MmpColors.kt`, `core/designsystem/component/**`, and `PdfDocument`/print renderers using `MmpTheme.colors.sheet*` (or `MmpSheetPalette` in non-Composable print renderers).
+5. **Exemption:** `core/designsystem/theme/MmpColors.kt`, `core/designsystem/ui/**`, `core/designsystem/common/**`, and `PdfDocument`/print renderers using `MmpTheme.colors.sheet*` (or `MmpSheetPalette` in non-Composable print renderers).
 
 ---
 
@@ -94,16 +94,16 @@ Button(
    - `MmpSpacing`: `xs = 4.dp`, `sm = 8.dp`, `md = 12.dp`, `lg = 16.dp`, `xl = 24.dp`, `xxl = 32.dp`.
    - `MmpRadius`: `sm = 10.dp`, `md = 12.dp`, `lg = 16.dp`, `xl = 22.dp`, `xxl = 28.dp`, `full = 999.dp`.
 3. **Typography Standard:**
-   - Primary UI font: **`Noto Sans Bengali`** (`400`, `500`, `600`, `700`) bundled in `core/designsystem/src/main/res/font/`.
+   - Primary UI font: **`Anek Bangla`** (`400`, `500`, `600`, `700`) bundled in `core/designsystem/src/main/res/font/`.
    - Numeric / coordinate / scale / area readout font: **`Geist Mono`** (`400`, `500`, `600`) with `fontFeatureSettings = "tnum"`.
    - Use `MmpTheme.typography.*` styles; never construct raw `TextStyle(fontSize = ...)` inline in screens.
 4. **Layout Scaffolds:**
-   - **Normal content screens** MUST use `MmpScreenScaffold` (`core:designsystem`) for uniform top bar, adaptive width (`maxWidth = 840.dp` on tablets/foldables), edge-to-edge system bar insets, and consistent `MmpSpacing.lg` padding.
-   - **Full-screen studio / map tools** MUST use `MmpToolScaffold` (edge-to-edge full canvas + `MmpTopBar` + `MmpResultsPill` + `MmpFloatingDock` + `MmpBottomSheet` inspector).
+   - **Normal content screens** MUST use `ScreenScaffold` + `PageWrapper` (`core.designsystem.common`) for uniform top bar, adaptive width (`maxWidth = 840.dp` on tablets/foldables), edge-to-edge system bar insets, and consistent `MmpSpacing.lg` horizontal gutters.
+   - **Full-screen studio / map tools** MUST use `ToolScaffold` (edge-to-edge full canvas + `TopBar` + `ResultsPill` + `FloatingDock` + `Sheet` inspector).
 5. **Edge-to-Edge, System Navigation Bar & Keyboard-Safe Modals:**
    - **Zero hardcoded system bar heights:** Never hardcode `24.dp`/`48.dp`/`56.dp` for status or navigation bars; always use reactive Compose `WindowInsets` (`statusBarsPadding()`, `navigationBarsPadding()`, `displayCutoutPadding()`, `imePadding()`, `safeDrawing`) so both 3-button and gesture navigation adapt dynamically.
-   - **Manifest & Insets:** `MainActivity` calls `enableEdgeToEdge()`, `AndroidManifest.xml` sets `android:windowSoftInputMode="adjustResize"`, and `MmpScreenScaffold` applies `consumeWindowInsets(innerPadding)` before nested `imePadding()`.
-   - **Keyboard-safe Modals & Sheets:** `MmpDialog`/`MmpConfirmationDialog` MUST use `DialogProperties(decorFitsSystemWindows = false, usePlatformDefaultWidth = false)` with `safeDrawingPadding().imePadding().widthIn(max = 520.dp)` and scrollable content; `MmpBottomSheet` MUST set `contentWindowInsets = { WindowInsets(0, 0, 0, 0) }` with internal `navigationBarsPadding().imePadding()` and scrollable body (see [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md)).
+   - **Manifest & Insets:** `MainActivity` calls `enableEdgeToEdge()`, `AndroidManifest.xml` sets `android:windowSoftInputMode="adjustResize"`, and `ScreenScaffold` applies `consumeWindowInsets(innerPadding)` before nested `imePadding()`.
+   - **Keyboard-safe Modals & Sheets:** `Dialog`/`AlertDialog`/`Modal`/`ConfirmationModal` MUST use `DialogProperties(decorFitsSystemWindows = false, usePlatformDefaultWidth = false)` with `safeDrawingPadding().imePadding().widthIn(max = 520.dp)` and scrollable content; `Sheet` MUST set `contentWindowInsets = { WindowInsets(0, 0, 0, 0) }` with internal `navigationBarsPadding().imePadding()` and scrollable body (see [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md)).
 
 ---
 

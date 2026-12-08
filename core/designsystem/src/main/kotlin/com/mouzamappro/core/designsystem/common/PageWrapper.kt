@@ -34,6 +34,7 @@ fun PageWrapper(
     scrollable: Boolean = false,
     maxContentWidth: Dp = 840.dp,
     horizontalGutter: Dp = MmpSpacing.lg,
+    sectionSpacing: Dp = MmpSpacing.lg,
     bottomSlot: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -70,7 +71,7 @@ fun PageWrapper(
 
             Column(
                 modifier = bodyModifier,
-                verticalArrangement = Arrangement.spacedBy(MmpSpacing.lg),
+                verticalArrangement = Arrangement.spacedBy(sectionSpacing),
                 content = content,
             )
 

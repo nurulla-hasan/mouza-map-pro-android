@@ -51,16 +51,18 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.mouzamappro.app.BuildConfig
 import com.mouzamappro.app.MainUiState
-import com.mouzamappro.core.designsystem.component.BengaliNumberFormatter
-import com.mouzamappro.core.designsystem.component.MmpButton
-import com.mouzamappro.core.designsystem.component.MmpButtonSize
-import com.mouzamappro.core.designsystem.component.MmpButtonVariant
-import com.mouzamappro.core.designsystem.component.MmpThemeToggle
+import com.mouzamappro.core.designsystem.common.BengaliNumberFormatter
+import com.mouzamappro.core.designsystem.common.PagePadding
+import com.mouzamappro.core.designsystem.common.PageWrapper
+import com.mouzamappro.core.designsystem.common.ThemeToggle
 import com.mouzamappro.core.designsystem.icon.MmpIcons
 import com.mouzamappro.core.designsystem.theme.MmpRadius
 import com.mouzamappro.core.designsystem.theme.MmpSpacing
 import com.mouzamappro.core.designsystem.theme.MmpTheme
 import com.mouzamappro.core.designsystem.theme.MmpThemeMode
+import com.mouzamappro.core.designsystem.ui.Button
+import com.mouzamappro.core.designsystem.ui.ButtonSize
+import com.mouzamappro.core.designsystem.ui.ButtonVariant
 import com.mouzamappro.core.offline.ProAccessStatus
 import com.mouzamappro.feature.profile.presentation.ProfileAvatar
 import com.mouzamappro.feature.subscription.presentation.OfflineLeaseStatusCard
@@ -90,11 +92,10 @@ internal fun ProfileTabContent(
 
     val colors = MmpTheme.colors
 
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+    PageWrapper(
+        modifier = modifier.fillMaxSize(),
+        padding = PagePadding.Compact,
+        scrollable = true,
     ) {
         if (uiState.isAuthenticated) {
             CompactProfileHeaderCard(
@@ -551,18 +552,18 @@ private fun CompactGuestAuthCard(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(MmpSpacing.sm),
             ) {
-                MmpButton(
+                Button(
                     text = "সাইন ইন",
-                    variant = MmpButtonVariant.Primary,
-                    size = MmpButtonSize.Default,
+                    variant = ButtonVariant.Default,
+                    size = ButtonSize.Default,
                     leadingIcon = Icons.AutoMirrored.Outlined.Login,
                     modifier = Modifier.weight(1f),
                     onClick = onOpenLogin,
                 )
-                MmpButton(
+                Button(
                     text = "নতুন অ্যাকাউন্ট",
-                    variant = MmpButtonVariant.Outline,
-                    size = MmpButtonSize.Default,
+                    variant = ButtonVariant.Outline,
+                    size = ButtonSize.Default,
                     leadingIcon = Icons.Outlined.PersonAdd,
                     modifier = Modifier.weight(1f),
                     onClick = onOpenRegister,
@@ -785,7 +786,7 @@ private fun AccountSettingsCard(
                         )
                     }
                 }
-                MmpThemeToggle(
+                ThemeToggle(
                     selectedMode = uiState.themeMode,
                     onModeSelected = onThemeModeSelected,
                 )

@@ -26,12 +26,10 @@ import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.Phone
-import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -49,19 +47,21 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.mouzamappro.core.designsystem.component.BengaliNumberFormatter
-import com.mouzamappro.core.designsystem.component.MmpBadge
-import com.mouzamappro.core.designsystem.component.MmpBadgeVariant
-import com.mouzamappro.core.designsystem.component.MmpButton
-import com.mouzamappro.core.designsystem.component.MmpButtonVariant
-import com.mouzamappro.core.designsystem.component.MmpCard
-import com.mouzamappro.core.designsystem.component.MmpCardVariant
-import com.mouzamappro.core.designsystem.component.MmpEmptyState
-import com.mouzamappro.core.designsystem.component.MmpTextField
+import com.mouzamappro.core.designsystem.common.BengaliNumberFormatter
+import com.mouzamappro.core.designsystem.common.EmptyState
+import com.mouzamappro.core.designsystem.common.PagePadding
+import com.mouzamappro.core.designsystem.common.PageWrapper
+import com.mouzamappro.core.designsystem.common.SearchInput
 import com.mouzamappro.core.designsystem.icon.MmpIcons
 import com.mouzamappro.core.designsystem.theme.MmpRadius
 import com.mouzamappro.core.designsystem.theme.MmpSpacing
 import com.mouzamappro.core.designsystem.theme.MmpTheme
+import com.mouzamappro.core.designsystem.ui.Badge
+import com.mouzamappro.core.designsystem.ui.BadgeVariant
+import com.mouzamappro.core.designsystem.ui.Button
+import com.mouzamappro.core.designsystem.ui.ButtonVariant
+import com.mouzamappro.core.designsystem.ui.Card
+import com.mouzamappro.core.designsystem.ui.CardVariant
 import com.mouzamappro.feature.surveyor.domain.PublicSurveyor
 import com.mouzamappro.feature.surveyor.domain.SurveyorSortBy
 
@@ -87,9 +87,10 @@ fun SurveyorDirectoryScreen(
     val colors = MmpTheme.colors
     val typography = MmpTheme.typography
 
-    Column(
+    PageWrapper(
         modifier = modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.spacedBy(MmpSpacing.sm),
+        padding = PagePadding.Compact,
+        scrollable = false,
     ) {
         // Search bar + Filter & Refresh actions
         Row(
@@ -97,33 +98,10 @@ fun SurveyorDirectoryScreen(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(MmpSpacing.sm),
         ) {
-            MmpTextField(
+            SearchInput(
                 value = uiState.filter.searchTerm,
                 onValueChange = viewModel::onSearchChange,
                 placeholder = "নাম, জেলা বা সেবা দিয়ে খুঁজুন...",
-                leadingIcon = {
-                    Icon(
-                        imageVector = Icons.Outlined.Search,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp),
-                    )
-                },
-                trailingIcon = if (uiState.filter.searchTerm.isNotBlank()) {
-                    {
-                        IconButton(
-                            onClick = { viewModel.onSearchChange("") },
-                            modifier = Modifier.size(36.dp),
-                        ) {
-                            Icon(
-                                imageVector = MmpIcons.X,
-                                contentDescription = "অনুসন্ধান মুছুন",
-                                modifier = Modifier.size(16.dp),
-                            )
-                        }
-                    }
-                } else {
-                    null
-                },
                 modifier = Modifier.weight(1f),
             )
 
@@ -350,9 +328,9 @@ fun SurveyorDirectoryScreen(
                             .weight(1f),
                         contentAlignment = Alignment.Center,
                     ) {
-                        MmpEmptyState(
+                        EmptyState(
                             title = "কোনো সার্ভেয়ার পাওয়া যায়নি",
-                            subtitle = if (uiState.hasActiveFilters) {
+                            description = if (uiState.hasActiveFilters) {
                                 "আপনার নির্বাচিত ফিল্টার অনুযায়ী কোনো সার্ভেয়ার খুঁজে পাওয়া যায়নি।"
                             } else {
                                 "এই মুহূর্তে ডিরেক্টরি তথ্য পাওয়া যায়নি। ইন্টারনেট সংযোগ যাচাই করে আবার চেষ্টা করুন।"
@@ -383,7 +361,7 @@ fun SurveyorDirectoryScreen(
                         .fillMaxWidth()
                         .weight(1f),
                     verticalArrangement = Arrangement.spacedBy(MmpSpacing.md),
-                    contentPadding = PaddingValues(bottom = MmpSpacing.xl),
+                    contentPadding = PaddingValues(bottom = MmpSpacing.sm),
                 ) {
                     if ((isSurveyor && onManageSurveyorProfile != null) ||
                         (!isSurveyor && onJoinAsSurveyor != null)
@@ -548,8 +526,8 @@ private fun SurveyorCard(
     val locationLabel = surveyor.primaryLocationLabel()
     val ratingAccent = if (colors.isDark) colors.gold else colors.goldForeground
 
-    MmpCard(
-        variant = MmpCardVariant.Elevated,
+    Card(
+        variant = CardVariant.Default,
         onClick = onViewProfile,
         modifier = Modifier.fillMaxWidth(),
     ) {
@@ -642,9 +620,9 @@ private fun SurveyorCard(
                 verticalArrangement = Arrangement.spacedBy(MmpSpacing.xs),
             ) {
                 if (surveyor.isVerified) {
-                    MmpBadge(
+                    Badge(
                         text = "যাচাইকৃত",
-                        variant = MmpBadgeVariant.Pro,
+                        variant = BadgeVariant.Pro,
                         leadingIcon = MmpIcons.BadgeCheck,
                     )
                 }
@@ -737,18 +715,18 @@ private fun SurveyorCard(
                 }
 
                 if (whatsAppUrl != null) {
-                    MmpButton(
+                    Button(
                         text = "হোয়াটসঅ্যাপ",
-                        variant = MmpButtonVariant.Outline,
+                        variant = ButtonVariant.Outline,
                         leadingIcon = Icons.Outlined.ChatBubbleOutline,
                         onClick = onWhatsApp,
                         modifier = Modifier.weight(1f),
                     )
                 }
 
-                MmpButton(
+                Button(
                     text = "প্রোফাইল",
-                    variant = MmpButtonVariant.Primary,
+                    variant = ButtonVariant.Default,
                     trailingIcon = MmpIcons.ArrowUpRight,
                     onClick = onViewProfile,
                     modifier = Modifier.weight(1f),
@@ -804,8 +782,8 @@ private fun DirectoryOnboardingCtaBanner(
     val typography = MmpTheme.typography
 
     if (isSurveyor && onManageSurveyorProfile != null) {
-        MmpCard(
-            variant = MmpCardVariant.Outlined,
+        Card(
+            variant = CardVariant.Outlined,
             onClick = onManageSurveyorProfile,
             modifier = Modifier.fillMaxWidth(),
         ) {
@@ -818,9 +796,9 @@ private fun DirectoryOnboardingCtaBanner(
                     modifier = Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(MmpSpacing.xs),
                 ) {
-                    MmpBadge(
+                    Badge(
                         text = "সার্ভেয়ার প্রোফাইল",
-                        variant = MmpBadgeVariant.Pro,
+                        variant = BadgeVariant.Pro,
                         leadingIcon = MmpIcons.BadgeCheck,
                     )
                     Text(
@@ -844,8 +822,8 @@ private fun DirectoryOnboardingCtaBanner(
             }
         }
     } else if (!isSurveyor && onJoinAsSurveyor != null) {
-        MmpCard(
-            variant = MmpCardVariant.Accent,
+        Card(
+            variant = CardVariant.Accent,
             onClick = onJoinAsSurveyor,
             modifier = Modifier.fillMaxWidth(),
         ) {

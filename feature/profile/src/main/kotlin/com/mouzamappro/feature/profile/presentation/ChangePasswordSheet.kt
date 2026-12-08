@@ -15,17 +15,22 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
-import com.mouzamappro.core.designsystem.component.MmpBottomSheet
-import com.mouzamappro.core.designsystem.component.MmpButton
-import com.mouzamappro.core.designsystem.component.MmpButtonSize
-import com.mouzamappro.core.designsystem.component.MmpButtonVariant
-import com.mouzamappro.core.designsystem.component.MmpCard
-import com.mouzamappro.core.designsystem.component.MmpCardVariant
-import com.mouzamappro.core.designsystem.component.MmpPasswordField
+import com.mouzamappro.core.designsystem.common.PasswordInput
 import com.mouzamappro.core.designsystem.icon.MmpIcons
 import com.mouzamappro.core.designsystem.theme.MmpRadius
 import com.mouzamappro.core.designsystem.theme.MmpSpacing
 import com.mouzamappro.core.designsystem.theme.MmpTheme
+import com.mouzamappro.core.designsystem.ui.Button
+import com.mouzamappro.core.designsystem.ui.ButtonSize
+import com.mouzamappro.core.designsystem.ui.ButtonVariant
+import com.mouzamappro.core.designsystem.ui.Card
+import com.mouzamappro.core.designsystem.ui.CardVariant
+import com.mouzamappro.core.designsystem.ui.Field
+import com.mouzamappro.core.designsystem.ui.FieldContent
+import com.mouzamappro.core.designsystem.ui.FieldError
+import com.mouzamappro.core.designsystem.ui.FieldLabel
+import com.mouzamappro.core.designsystem.ui.Sheet
+import com.mouzamappro.core.designsystem.ui.SheetFooter
 
 /**
  * IME-safe modal bottom sheet for changing or setting an account password.
@@ -49,27 +54,14 @@ fun ChangePasswordSheet(
     val colors = MmpTheme.colors
     val typography = MmpTheme.typography
 
-    MmpBottomSheet(
+    Sheet(
         onDismissRequest = onDismiss,
         modifier = modifier,
         title = "পাসওয়ার্ড পরিবর্তন করুন",
-        subtitle = "নিরাপত্তার জন্য শক্তিশালী পাসওয়ার্ড ব্যবহার করুন",
-        footer = {
-            MmpButton(
-                text = "পাসওয়ার্ড পরিবর্তন করুন",
-                loadingText = "সংরক্ষণ করা হচ্ছে...",
-                variant = MmpButtonVariant.Primary,
-                size = MmpButtonSize.ExtraLarge,
-                leadingIcon = MmpIcons.KeyRound,
-                isLoading = isLoading,
-                enabled = !isLoading,
-                modifier = Modifier.fillMaxWidth(),
-                onClick = onSubmit,
-            )
-        },
+        description = "নিরাপত্তার জন্য শক্তিশালী পাসওয়ার্ড ব্যবহার করুন",
     ) {
-        MmpCard(
-            variant = MmpCardVariant.Muted,
+        Card(
+            variant = CardVariant.Muted,
             modifier = Modifier.fillMaxWidth(),
         ) {
             Text(
@@ -107,38 +99,70 @@ fun ChangePasswordSheet(
             }
         }
 
-        MmpPasswordField(
-            value = oldPassword,
-            onValueChange = onOldPasswordChanged,
-            label = "বর্তমান পাসওয়ার্ড (ঐচ্ছিক)",
-            placeholder = "বর্তমান পাসওয়ার্ড লিখুন",
-            errorText = fieldErrors[ProfileViewModel.FIELD_OLD_PASSWORD],
-            enabled = !isLoading,
-            imeAction = ImeAction.Next,
-            modifier = Modifier.fillMaxWidth(),
-        )
+        val oldPassError = fieldErrors[ProfileViewModel.FIELD_OLD_PASSWORD]
+        Field(isError = !oldPassError.isNullOrBlank()) {
+            FieldLabel(text = "বর্তমান পাসওয়ার্ড (ঐচ্ছিক)", enabled = !isLoading)
+            FieldContent {
+                PasswordInput(
+                    value = oldPassword,
+                    onValueChange = onOldPasswordChanged,
+                    placeholder = "বর্তমান পাসওয়ার্ড লিখুন",
+                    enabled = !isLoading,
+                    isError = !oldPassError.isNullOrBlank(),
+                    imeAction = ImeAction.Next,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                FieldError(message = oldPassError)
+            }
+        }
 
-        MmpPasswordField(
-            value = newPassword,
-            onValueChange = onNewPasswordChanged,
-            label = "নতুন পাসওয়ার্ড",
-            placeholder = "কমপক্ষে ৮ অক্ষরের পাসওয়ার্ড লিখুন",
-            errorText = fieldErrors[ProfileViewModel.FIELD_NEW_PASSWORD],
-            enabled = !isLoading,
-            imeAction = ImeAction.Next,
-            modifier = Modifier.fillMaxWidth(),
-        )
+        val newPassError = fieldErrors[ProfileViewModel.FIELD_NEW_PASSWORD]
+        Field(isError = !newPassError.isNullOrBlank()) {
+            FieldLabel(text = "নতুন পাসওয়ার্ড", enabled = !isLoading)
+            FieldContent {
+                PasswordInput(
+                    value = newPassword,
+                    onValueChange = onNewPasswordChanged,
+                    placeholder = "কমপক্ষে ৮ অক্ষরের পাসওয়ার্ড লিখুন",
+                    enabled = !isLoading,
+                    isError = !newPassError.isNullOrBlank(),
+                    imeAction = ImeAction.Next,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                FieldError(message = newPassError)
+            }
+        }
 
-        MmpPasswordField(
-            value = confirmPassword,
-            onValueChange = onConfirmPasswordChanged,
-            label = "নতুন পাসওয়ার্ড নিশ্চিত করুন",
-            placeholder = "পুনরায় নতুন পাসওয়ার্ড লিখুন",
-            errorText = fieldErrors[ProfileViewModel.FIELD_CONFIRM_PASSWORD],
-            enabled = !isLoading,
-            imeAction = ImeAction.Done,
-            onKeyboardAction = { onSubmit() },
-            modifier = Modifier.fillMaxWidth(),
-        )
+        val confirmPassError = fieldErrors[ProfileViewModel.FIELD_CONFIRM_PASSWORD]
+        Field(isError = !confirmPassError.isNullOrBlank()) {
+            FieldLabel(text = "নতুন পাসওয়ার্ড নিশ্চিত করুন", enabled = !isLoading)
+            FieldContent {
+                PasswordInput(
+                    value = confirmPassword,
+                    onValueChange = onConfirmPasswordChanged,
+                    placeholder = "পুনরায় নতুন পাসওয়ার্ড লিখুন",
+                    enabled = !isLoading,
+                    isError = !confirmPassError.isNullOrBlank(),
+                    imeAction = ImeAction.Done,
+                    onKeyboardAction = { onSubmit() },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                FieldError(message = confirmPassError)
+            }
+        }
+
+        SheetFooter {
+            Button(
+                text = "পাসওয়ার্ড পরিবর্তন করুন",
+                loadingText = "সংরক্ষণ করা হচ্ছে...",
+                variant = ButtonVariant.Default,
+                size = ButtonSize.Xl,
+                leadingIcon = MmpIcons.KeyRound,
+                loading = isLoading,
+                enabled = !isLoading,
+                modifier = Modifier.fillMaxWidth(),
+                onClick = onSubmit,
+            )
+        }
     }
 }

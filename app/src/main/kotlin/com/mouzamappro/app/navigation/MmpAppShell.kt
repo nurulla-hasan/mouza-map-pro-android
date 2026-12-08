@@ -69,29 +69,31 @@ import androidx.navigation3.ui.NavDisplay
 import com.mouzamappro.app.MainEffect
 import com.mouzamappro.app.MainUiState
 import com.mouzamappro.app.version.AppUpdateState
-import com.mouzamappro.core.designsystem.component.MmpBadge
-import com.mouzamappro.core.designsystem.component.MmpBadgeVariant
-import com.mouzamappro.core.designsystem.component.MmpButton
-import com.mouzamappro.core.designsystem.component.MmpButtonVariant
-import com.mouzamappro.core.designsystem.component.MmpCard
-import com.mouzamappro.core.designsystem.component.MmpCardVariant
-import com.mouzamappro.core.designsystem.component.MmpConfirmationDialog
-import com.mouzamappro.core.designsystem.component.MmpDialog
-import com.mouzamappro.core.designsystem.component.MmpEmptyState
-import com.mouzamappro.core.designsystem.component.MmpLogo
-import com.mouzamappro.core.designsystem.component.MmpLogoSize
-import com.mouzamappro.core.designsystem.component.MmpLogoVariant
-import com.mouzamappro.core.designsystem.component.MmpOfflineBanner
-import com.mouzamappro.core.designsystem.component.MmpScreenScaffold
-import com.mouzamappro.core.designsystem.component.MmpSnackbarHost
-import com.mouzamappro.core.designsystem.component.MmpSnackbarTone
-import com.mouzamappro.core.designsystem.component.MmpTopBar
-import com.mouzamappro.core.designsystem.component.showMmpSnackbar
+import com.mouzamappro.core.designsystem.common.ConfirmationModal
+import com.mouzamappro.core.designsystem.common.EmptyState
+import com.mouzamappro.core.designsystem.common.Logo
+import com.mouzamappro.core.designsystem.common.LogoSize
+import com.mouzamappro.core.designsystem.common.LogoVariant
+import com.mouzamappro.core.designsystem.common.Modal
+import com.mouzamappro.core.designsystem.common.OfflineBanner
+import com.mouzamappro.core.designsystem.common.PagePadding
+import com.mouzamappro.core.designsystem.common.PageWrapper
+import com.mouzamappro.core.designsystem.common.ScreenScaffold
+import com.mouzamappro.core.designsystem.common.TopBar
 import com.mouzamappro.core.designsystem.icon.MmpIcons
 import com.mouzamappro.core.designsystem.theme.MmpRadius
 import com.mouzamappro.core.designsystem.theme.MmpSpacing
 import com.mouzamappro.core.designsystem.theme.MmpTheme
 import com.mouzamappro.core.designsystem.theme.MmpThemeMode
+import com.mouzamappro.core.designsystem.ui.AppSnackbarHost
+import com.mouzamappro.core.designsystem.ui.Badge
+import com.mouzamappro.core.designsystem.ui.BadgeVariant
+import com.mouzamappro.core.designsystem.ui.Button
+import com.mouzamappro.core.designsystem.ui.ButtonVariant
+import com.mouzamappro.core.designsystem.ui.Card
+import com.mouzamappro.core.designsystem.ui.CardVariant
+import com.mouzamappro.core.designsystem.ui.SnackbarTone
+import com.mouzamappro.core.designsystem.ui.showAppSnackbar
 import com.mouzamappro.feature.auth.presentation.ForgotPasswordScreen
 import com.mouzamappro.feature.auth.presentation.LoginScreen
 import com.mouzamappro.feature.auth.presentation.RegisterScreen
@@ -209,9 +211,9 @@ fun MmpAppShell(
     val navigateToJoinAsSurveyor: () -> Unit = {
         if (!uiState.isAuthenticated) {
             coroutineScope.launch {
-                snackbarHostState.showMmpSnackbar(
+                snackbarHostState.showAppSnackbar(
                     message = "সার্ভেয়ার হিসেবে আবেদন করতে অনুগ্রহ করে সাইন ইন করুন",
-                    tone = MmpSnackbarTone.Warning,
+                    tone = SnackbarTone.Warning,
                 )
             }
             navigateToLogin()
@@ -223,9 +225,9 @@ fun MmpAppShell(
     val navigateToManageSurveyorProfile: () -> Unit = {
         if (!uiState.isAuthenticated) {
             coroutineScope.launch {
-                snackbarHostState.showMmpSnackbar(
+                snackbarHostState.showAppSnackbar(
                     message = "সার্ভেয়ার প্রোফাইল ম্যানেজ করতে অনুগ্রহ করে সাইন ইন করুন",
-                    tone = MmpSnackbarTone.Warning,
+                    tone = SnackbarTone.Warning,
                 )
             }
             navigateToLogin()
@@ -237,9 +239,9 @@ fun MmpAppShell(
     val launchDialer: (String) -> Unit = { phone ->
         openDialer(context, phone) {
             coroutineScope.launch {
-                snackbarHostState.showMmpSnackbar(
+                snackbarHostState.showAppSnackbar(
                     message = "ফোন কল অ্যাপ খোলা যায়নি",
-                    tone = MmpSnackbarTone.Error,
+                    tone = SnackbarTone.Error,
                 )
             }
         }
@@ -248,9 +250,9 @@ fun MmpAppShell(
     val launchWhatsApp: (String) -> Unit = { url ->
         openExternalUrl(context, url) {
             coroutineScope.launch {
-                snackbarHostState.showMmpSnackbar(
+                snackbarHostState.showAppSnackbar(
                     message = "হোয়াটসঅ্যাপ খোলা যায়নি",
-                    tone = MmpSnackbarTone.Error,
+                    tone = SnackbarTone.Error,
                 )
             }
         }
@@ -273,16 +275,16 @@ fun MmpAppShell(
             when (effect) {
                 is MainEffect.ShowSessionRevoked -> {
                     navigateToLogin()
-                    snackbarHostState.showMmpSnackbar(
+                    snackbarHostState.showAppSnackbar(
                         message = effect.messageBn,
-                        tone = MmpSnackbarTone.Error,
+                        tone = SnackbarTone.Error,
                     )
                 }
 
                 is MainEffect.ShowSnackbar -> {
-                    snackbarHostState.showMmpSnackbar(
+                    snackbarHostState.showAppSnackbar(
                         message = effect.messageBn,
-                        tone = if (effect.isError) MmpSnackbarTone.Error else MmpSnackbarTone.Success,
+                        tone = if (effect.isError) SnackbarTone.Error else SnackbarTone.Success,
                     )
                 }
 
@@ -293,26 +295,17 @@ fun MmpAppShell(
         }
     }
 
-    MmpScreenScaffold(
+    ScreenScaffold(
         modifier = modifier,
         applyBottomBarNavigationPadding = false,
-        contentPadding = if (isSubRoute) {
-            PaddingValues(0.dp)
-        } else {
-            PaddingValues(
-                start = MmpSpacing.lg,
-                top = 0.dp,
-                end = MmpSpacing.lg,
-                bottom = 0.dp,
-            )
-        },
+        contentPadding = PaddingValues(0.dp),
         contentWindowInsets = if (isSubRoute) WindowInsets(0, 0, 0, 0) else WindowInsets.safeDrawing,
         topBar = if (isSubRoute) {
             null
         } else {
             {
                 val colors = MmpTheme.colors
-                MmpTopBar(
+                TopBar(
                     title = "",
                     containerColor = colors.card,
                     shadowElevation = if (colors.isDark) 0.dp else 4.dp,
@@ -344,7 +337,7 @@ fun MmpAppShell(
             null
         } else {
             {
-                MmpOfflineBanner(
+                OfflineBanner(
                     isOffline = !uiState.isOnline,
                     pendingSyncCount = uiState.pendingSyncCount,
                     actionText = if (uiState.isOnline && uiState.pendingSyncCount > 0) "সিঙ্ক" else null,
@@ -353,7 +346,7 @@ fun MmpAppShell(
             }
         },
         snackbarHost = {
-            MmpSnackbarHost(hostState = snackbarHostState)
+            AppSnackbarHost(hostState = snackbarHostState)
         },
         bottomBar = if (isSubRoute) {
             null
@@ -487,12 +480,12 @@ fun MmpAppShell(
                         profileViewModel.effects.collect { effect ->
                             when (effect) {
                                 is ProfileEffect.ShowSnackbar -> {
-                                    snackbarHostState.showMmpSnackbar(
+                                    snackbarHostState.showAppSnackbar(
                                         message = effect.messageBn,
                                         tone = if (effect.isError) {
-                                            MmpSnackbarTone.Error
+                                            SnackbarTone.Error
                                         } else {
-                                            MmpSnackbarTone.Success
+                                            SnackbarTone.Success
                                         },
                                     )
                                 }
@@ -543,12 +536,12 @@ fun MmpAppShell(
                         },
                         onShowSnackbar = { messageBn, isError ->
                             coroutineScope.launch {
-                                snackbarHostState.showMmpSnackbar(
+                                snackbarHostState.showAppSnackbar(
                                     message = messageBn,
                                     tone = if (isError) {
-                                        MmpSnackbarTone.Error
+                                        SnackbarTone.Error
                                     } else {
-                                        MmpSnackbarTone.Success
+                                        SnackbarTone.Success
                                     },
                                 )
                             }
@@ -676,9 +669,9 @@ fun MmpAppShell(
             broadcastViewModel.effects.collect { effect ->
                 when (effect) {
                     is BroadcastEffect.ShowSnackbar -> {
-                        snackbarHostState.showMmpSnackbar(
+                        snackbarHostState.showAppSnackbar(
                             message = effect.messageBn,
-                            tone = if (effect.isError) MmpSnackbarTone.Error else MmpSnackbarTone.Success,
+                            tone = if (effect.isError) SnackbarTone.Error else SnackbarTone.Success,
                         )
                     }
 
@@ -718,9 +711,9 @@ private fun ShellTopBarBrand(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        MmpLogo(
-            variant = MmpLogoVariant.Compact,
-            size = MmpLogoSize.Medium,
+        Logo(
+            variant = LogoVariant.Compact,
+            size = LogoSize.Medium,
         )
 
         Column(
@@ -1012,12 +1005,13 @@ private fun TabPlaceholderContent(
     icon: ImageVector,
     badgeText: String,
 ) {
-    Column(
+    PageWrapper(
         modifier = Modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.spacedBy(MmpSpacing.lg),
+        padding = PagePadding.Compact,
+        scrollable = true,
     ) {
-        MmpCard(
-            variant = MmpCardVariant.Outlined,
+        Card(
+            variant = CardVariant.Outlined,
             modifier = Modifier.fillMaxWidth(),
         ) {
             Row(
@@ -1030,16 +1024,16 @@ private fun TabPlaceholderContent(
                     style = MmpTheme.typography.titleLarge,
                     color = MmpTheme.colors.cardForeground,
                 )
-                MmpBadge(
+                Badge(
                     text = badgeText,
-                    variant = MmpBadgeVariant.Free,
+                    variant = BadgeVariant.Free,
                 )
             }
         }
 
-        MmpEmptyState(
+        EmptyState(
             title = title,
-            subtitle = subtitle,
+            description = subtitle,
             icon = icon,
             modifier = Modifier.fillMaxWidth(),
         )
@@ -1055,17 +1049,18 @@ private fun AppUpdateDialogHost(
     when (updateState) {
         AppUpdateState.None -> Unit
         is AppUpdateState.ForceUpdate -> {
-            MmpDialog(
+            Modal(
+                open = true,
                 onDismissRequest = {},
                 title = "নতুন আপডেট আবশ্যক",
-                subtitle = "সংস্করণ ${updateState.latestVersion}",
+                description = "সংস্করণ ${updateState.latestVersion}",
                 showCloseButton = false,
                 dismissOnBackPress = false,
                 dismissOnClickOutside = false,
                 footer = {
-                    MmpButton(
+                    Button(
                         text = "আপডেট করুন",
-                        variant = MmpButtonVariant.Primary,
+                        variant = ButtonVariant.Default,
                         modifier = Modifier.fillMaxWidth(),
                         onClick = { onOpenDownloadUrl(updateState.downloadUrl) },
                     )
@@ -1080,18 +1075,26 @@ private fun AppUpdateDialogHost(
             }
         }
         is AppUpdateState.OptionalUpdate -> {
-            MmpConfirmationDialog(
-                title = "নতুন আপডেট পাওয়া গেছে",
-                message = updateState.releaseNotes?.takeIf { it.isNotBlank() }
-                    ?: "নতুন সংস্করণ (${updateState.latestVersion}) পাওয়া গেছে। আপনি কি এখনই আপডেট করতে চান?",
-                confirmText = "আপডেট করুন",
-                dismissText = "পরে",
-                icon = Icons.Outlined.SystemUpdate,
+            ConfirmationModal(
+                open = true,
+                onDismissRequest = onDismissOptional,
                 onConfirm = {
                     onDismissOptional()
                     onOpenDownloadUrl(updateState.downloadUrl)
                 },
-                onDismiss = onDismissOptional,
+                title = "নতুন আপডেট পাওয়া গেছে",
+                description = updateState.releaseNotes?.takeIf { it.isNotBlank() }
+                    ?: "নতুন সংস্করণ (${updateState.latestVersion}) পাওয়া গেছে। আপনি কি এখনই আপডেট করতে চান?",
+                confirmText = "আপডেট করুন",
+                cancelText = "পরে",
+                media = {
+                    Icon(
+                        imageVector = Icons.Outlined.SystemUpdate,
+                        contentDescription = null,
+                        tint = MmpTheme.colors.primary,
+                        modifier = Modifier.size(22.dp),
+                    )
+                },
             )
         }
     }
@@ -1169,9 +1172,9 @@ private fun SurveyorAuthRequiredGuardScreen(
     onNavigateBack: () -> Unit,
     onRequireLogin: () -> Unit,
 ) {
-    MmpScreenScaffold(
+    ScreenScaffold(
         topBar = {
-            MmpTopBar(
+            TopBar(
                 title = title,
                 showBottomDivider = false,
                 onNavigateBack = onNavigateBack,
@@ -1182,9 +1185,9 @@ private fun SurveyorAuthRequiredGuardScreen(
             modifier = Modifier.fillMaxSize(),
             contentAlignment = Alignment.Center,
         ) {
-            MmpEmptyState(
+            EmptyState(
                 title = "সাইন ইন প্রয়োজন",
-                subtitle = subtitle,
+                description = subtitle,
                 icon = MmpIcons.User,
                 actionText = "সাইন ইন করুন",
                 onActionClick = onRequireLogin,

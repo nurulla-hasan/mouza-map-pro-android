@@ -27,12 +27,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.mouzamappro.core.designsystem.component.MmpBottomSheet
-import com.mouzamappro.core.designsystem.component.MmpButton
-import com.mouzamappro.core.designsystem.component.MmpButtonVariant
 import com.mouzamappro.core.designsystem.theme.MmpRadius
 import com.mouzamappro.core.designsystem.theme.MmpSpacing
 import com.mouzamappro.core.designsystem.theme.MmpTheme
+import com.mouzamappro.core.designsystem.ui.Button
+import com.mouzamappro.core.designsystem.ui.ButtonVariant
+import com.mouzamappro.core.designsystem.ui.Sheet
+import com.mouzamappro.core.designsystem.ui.SheetFooter
 import com.mouzamappro.feature.surveyor.domain.DistrictOption
 import com.mouzamappro.feature.surveyor.domain.ServiceCategory
 import com.mouzamappro.feature.surveyor.domain.SurveyorFilter
@@ -71,40 +72,10 @@ fun SurveyorFilterSheet(
     var selectedMinRating by remember(currentFilter) { mutableStateOf(currentFilter.minRating) }
     var selectedSort by remember(currentFilter) { mutableStateOf(currentFilter.sortBy) }
 
-    MmpBottomSheet(
+    Sheet(
         onDismissRequest = onDismiss,
         title = "ফিল্টার ও সাজান",
-        subtitle = "জেলা, সেবা ও রেটিং অনুযায়ী সার্ভেয়ার খুঁজুন",
-        footer = {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(MmpSpacing.sm),
-            ) {
-                MmpButton(
-                    text = "ফিল্টার মুছুন",
-                    variant = MmpButtonVariant.Outline,
-                    onClick = {
-                        onClear()
-                        onDismiss()
-                    },
-                    modifier = Modifier.weight(1f),
-                )
-                MmpButton(
-                    text = "প্রয়োগ করুন",
-                    variant = MmpButtonVariant.Primary,
-                    onClick = {
-                        onApply(
-                            selectedDistrict,
-                            selectedService,
-                            selectedMinRating,
-                            selectedSort,
-                        )
-                        onDismiss()
-                    },
-                    modifier = Modifier.weight(1f),
-                )
-            }
-        },
+        description = "জেলা, সেবা ও রেটিং অনুযায়ী সার্ভেয়ার খুঁজুন",
     ) {
         FilterSection(title = "সাজানোর ক্রম") {
             FlowRow(
@@ -212,6 +183,32 @@ fun SurveyorFilterSheet(
                     }
                 }
             }
+        }
+
+        SheetFooter {
+            Button(
+                text = "ফিল্টার মুছুন",
+                variant = ButtonVariant.Outline,
+                onClick = {
+                    onClear()
+                    onDismiss()
+                },
+                modifier = Modifier.weight(1f),
+            )
+            Button(
+                text = "প্রয়োগ করুন",
+                variant = ButtonVariant.Default,
+                onClick = {
+                    onApply(
+                        selectedDistrict,
+                        selectedService,
+                        selectedMinRating,
+                        selectedSort,
+                    )
+                    onDismiss()
+                },
+                modifier = Modifier.weight(1f),
+            )
         }
     }
 }

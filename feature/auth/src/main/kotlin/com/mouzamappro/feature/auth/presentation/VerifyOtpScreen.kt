@@ -13,22 +13,22 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.mouzamappro.core.designsystem.component.BengaliNumberFormatter
-import com.mouzamappro.core.designsystem.component.MmpBadgeVariant
-import com.mouzamappro.core.designsystem.component.MmpButton
-import com.mouzamappro.core.designsystem.component.MmpButtonSize
-import com.mouzamappro.core.designsystem.component.MmpButtonVariant
-import com.mouzamappro.core.designsystem.component.MmpCard
-import com.mouzamappro.core.designsystem.component.MmpCardVariant
-import com.mouzamappro.core.designsystem.component.MmpOtpInput
-import com.mouzamappro.core.designsystem.component.MmpScreenScaffold
-import com.mouzamappro.core.designsystem.component.MmpSnackbarHost
-import com.mouzamappro.core.designsystem.component.MmpSnackbarTone
-import com.mouzamappro.core.designsystem.component.MmpTopBar
-import com.mouzamappro.core.designsystem.component.showMmpSnackbar
+import com.mouzamappro.core.designsystem.common.BengaliNumberFormatter
+import com.mouzamappro.core.designsystem.common.OtpInput
+import com.mouzamappro.core.designsystem.common.ScreenScaffold
+import com.mouzamappro.core.designsystem.common.TopBar
 import com.mouzamappro.core.designsystem.icon.MmpIcons
 import com.mouzamappro.core.designsystem.theme.MmpSpacing
 import com.mouzamappro.core.designsystem.theme.MmpTheme
+import com.mouzamappro.core.designsystem.ui.AppSnackbarHost
+import com.mouzamappro.core.designsystem.ui.BadgeVariant
+import com.mouzamappro.core.designsystem.ui.Button
+import com.mouzamappro.core.designsystem.ui.ButtonSize
+import com.mouzamappro.core.designsystem.ui.ButtonVariant
+import com.mouzamappro.core.designsystem.ui.Card
+import com.mouzamappro.core.designsystem.ui.CardVariant
+import com.mouzamappro.core.designsystem.ui.SnackbarTone
+import com.mouzamappro.core.designsystem.ui.showAppSnackbar
 
 @Composable
 fun VerifyOtpScreen(
@@ -50,9 +50,9 @@ fun VerifyOtpScreen(
             when (effect) {
                 is VerifyOtpEffect.NavigateAuthenticated -> onAuthenticated()
                 is VerifyOtpEffect.ShowMessage -> {
-                    snackbarHostState.showMmpSnackbar(
+                    snackbarHostState.showAppSnackbar(
                         message = effect.messageBn,
-                        tone = if (effect.isError) MmpSnackbarTone.Error else MmpSnackbarTone.Success,
+                        tone = if (effect.isError) SnackbarTone.Error else SnackbarTone.Success,
                     )
                 }
             }
@@ -78,32 +78,32 @@ internal fun VerifyOtpContent(
 ) {
     val colors = MmpTheme.colors
 
-    MmpScreenScaffold(
+    ScreenScaffold(
         modifier = modifier,
         scrollable = true,
         verticalArrangement = Arrangement.spacedBy(MmpSpacing.md, Alignment.CenterVertically),
         topBar = {
-            MmpTopBar(
+            TopBar(
                 title = "",
                 onNavigateBack = onNavigateBack,
                 showBottomDivider = false,
             )
         },
         snackbarHost = {
-            MmpSnackbarHost(hostState = snackbarHostState)
+            AppSnackbarHost(hostState = snackbarHostState)
         },
     ) {
         AuthHeader(
             icon = MmpIcons.Mail,
             accentColor = colors.blueprint,
             badgeText = "৬ সংখ্যার ওটিপি",
-            badgeVariant = MmpBadgeVariant.Pending,
+            badgeVariant = BadgeVariant.Pending,
             title = "ইমেইল নিশ্চিত করুন",
             subtitle = "${uiState.email} ঠিকানায় পাঠানো ৬ সংখ্যার কোডটি নিচে লিখুন।",
         )
 
-        MmpCard(
-            variant = MmpCardVariant.Outlined,
+        Card(
+            variant = CardVariant.Outlined,
             modifier = Modifier.fillMaxWidth(),
         ) {
             Column(
@@ -112,21 +112,21 @@ internal fun VerifyOtpContent(
             ) {
                 AuthErrorBanner(message = uiState.generalError)
 
-                MmpOtpInput(
-                    otp = uiState.otp,
-                    onOtpChange = { onAction(VerifyOtpAction.OtpChanged(it)) },
+                OtpInput(
+                    value = uiState.otp,
+                    onValueChange = { onAction(VerifyOtpAction.OtpChanged(it)) },
                     label = "যাচাইকরণ কোড",
                     errorText = uiState.otpError,
                     enabled = !uiState.isVerifying && !uiState.isResending,
-                    onOtpComplete = { onAction(VerifyOtpAction.Submit) },
+                    onComplete = { onAction(VerifyOtpAction.Submit) },
                 )
 
-                MmpButton(
+                Button(
                     text = "যাচাই করুন",
                     loadingText = "যাচাই হচ্ছে...",
-                    variant = MmpButtonVariant.Primary,
-                    size = MmpButtonSize.Default,
-                    isLoading = uiState.isVerifying,
+                    variant = ButtonVariant.Default,
+                    size = ButtonSize.Default,
+                    loading = uiState.isVerifying,
                     enabled = !uiState.isVerifying && !uiState.isResending,
                     modifier = Modifier.fillMaxWidth(),
                     onClick = { onAction(VerifyOtpAction.Submit) },
@@ -139,13 +139,13 @@ internal fun VerifyOtpContent(
                     "পুনরায় কোড পাঠান"
                 }
 
-                MmpButton(
+                Button(
                     text = resendLabel,
                     loadingText = "কোড পাঠানো হচ্ছে...",
-                    variant = MmpButtonVariant.Outline,
-                    size = MmpButtonSize.Default,
+                    variant = ButtonVariant.Outline,
+                    size = ButtonSize.Default,
                     leadingIcon = MmpIcons.RotateCcw,
-                    isLoading = uiState.isResending,
+                    loading = uiState.isResending,
                     enabled = uiState.canResend,
                     modifier = Modifier.fillMaxWidth(),
                     onClick = { onAction(VerifyOtpAction.ResendOtp) },

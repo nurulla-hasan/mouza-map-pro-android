@@ -22,18 +22,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.mouzamappro.core.designsystem.component.MmpButton
-import com.mouzamappro.core.designsystem.component.MmpButtonSize
-import com.mouzamappro.core.designsystem.component.MmpButtonVariant
-import com.mouzamappro.core.designsystem.component.MmpEmptyState
-import com.mouzamappro.core.designsystem.component.MmpScreenScaffold
-import com.mouzamappro.core.designsystem.component.MmpSnackbarHost
-import com.mouzamappro.core.designsystem.component.MmpSnackbarTone
-import com.mouzamappro.core.designsystem.component.MmpTopBar
-import com.mouzamappro.core.designsystem.component.showMmpSnackbar
+import com.mouzamappro.core.designsystem.common.EmptyState
+import com.mouzamappro.core.designsystem.common.ScreenScaffold
+import com.mouzamappro.core.designsystem.common.TopBar
 import com.mouzamappro.core.designsystem.icon.MmpIcons
 import com.mouzamappro.core.designsystem.theme.MmpSpacing
 import com.mouzamappro.core.designsystem.theme.MmpTheme
+import com.mouzamappro.core.designsystem.ui.AppSnackbarHost
+import com.mouzamappro.core.designsystem.ui.Button
+import com.mouzamappro.core.designsystem.ui.ButtonSize
+import com.mouzamappro.core.designsystem.ui.ButtonVariant
+import com.mouzamappro.core.designsystem.ui.SnackbarTone
+import com.mouzamappro.core.designsystem.ui.showAppSnackbar
 
 /**
  * Self-management screen for existing `SURVEYOR` accounts to inspect live verification status
@@ -59,9 +59,9 @@ fun ManageSurveyorProfileScreen(
         viewModel.effects.collect { effect ->
             when (effect) {
                 is SurveyorOnboardingEffect.ShowSnackbar -> {
-                    snackbarHostState.showMmpSnackbar(
+                    snackbarHostState.showAppSnackbar(
                         message = effect.messageBn,
-                        tone = if (effect.isError) MmpSnackbarTone.Error else MmpSnackbarTone.Success,
+                        tone = if (effect.isError) SnackbarTone.Error else SnackbarTone.Success,
                     )
                 }
 
@@ -71,12 +71,12 @@ fun ManageSurveyorProfileScreen(
         }
     }
 
-    MmpScreenScaffold(
+    ScreenScaffold(
         modifier = modifier,
         scrollable = true,
         verticalArrangement = Arrangement.spacedBy(MmpSpacing.md),
         topBar = {
-            MmpTopBar(
+            TopBar(
                 title = "সার্ভেয়ার প্রোফাইল ম্যানেজ",
                 showBottomDivider = false,
                 onNavigateBack = onNavigateBack,
@@ -97,7 +97,7 @@ fun ManageSurveyorProfileScreen(
             )
         },
         snackbarHost = {
-            MmpSnackbarHost(hostState = snackbarHostState)
+            AppSnackbarHost(hostState = snackbarHostState)
         },
     ) {
         val application = uiState.existingApplication
@@ -124,9 +124,9 @@ fun ManageSurveyorProfileScreen(
             }
 
             application == null -> {
-                MmpEmptyState(
+                EmptyState(
                     title = "সার্ভেয়ার প্রোফাইল পাওয়া যায়নি",
-                    subtitle = uiState.loadErrorMessageBn
+                    description = uiState.loadErrorMessageBn
                         ?: "আপনার সার্ভেয়ার প্রোফাইল তথ্য লোড করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।",
                     icon = MmpIcons.Briefcase,
                     actionText = "আবার চেষ্টা করুন",
@@ -195,13 +195,13 @@ fun ManageSurveyorProfileScreen(
                     onDeleteCertificate = viewModel::deleteCertificate,
                 )
 
-                MmpButton(
+                Button(
                     text = "পরিবর্তন সংরক্ষণ করুন",
                     loadingText = "সংরক্ষণ হচ্ছে...",
-                    variant = MmpButtonVariant.Primary,
-                    size = MmpButtonSize.ExtraLarge,
+                    variant = ButtonVariant.Default,
+                    size = ButtonSize.Xl,
                     leadingIcon = Icons.Outlined.Save,
-                    isLoading = uiState.isSubmitting,
+                    loading = uiState.isSubmitting,
                     enabled = !uiState.isUploadingCertificate && !uiState.isDeletingCertificate,
                     modifier = Modifier.fillMaxWidth(),
                     onClick = viewModel::submitProfileUpdate,

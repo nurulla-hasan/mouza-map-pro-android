@@ -30,15 +30,15 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.mouzamappro.core.designsystem.component.BengaliNumberFormatter
-import com.mouzamappro.core.designsystem.component.MmpBadge
-import com.mouzamappro.core.designsystem.component.MmpBadgeVariant
-import com.mouzamappro.core.designsystem.component.MmpButton
-import com.mouzamappro.core.designsystem.component.MmpButtonVariant
+import com.mouzamappro.core.designsystem.common.BengaliNumberFormatter
 import com.mouzamappro.core.designsystem.icon.MmpIcons
 import com.mouzamappro.core.designsystem.theme.MmpRadius
 import com.mouzamappro.core.designsystem.theme.MmpSpacing
 import com.mouzamappro.core.designsystem.theme.MmpTheme
+import com.mouzamappro.core.designsystem.ui.Badge
+import com.mouzamappro.core.designsystem.ui.BadgeVariant
+import com.mouzamappro.core.designsystem.ui.Button
+import com.mouzamappro.core.designsystem.ui.ButtonVariant
 import com.mouzamappro.core.offline.ProAccessStatus
 import com.mouzamappro.feature.subscription.domain.ProAccessState
 
@@ -173,7 +173,7 @@ fun OfflineLeaseStatusCard(
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
-                        MmpBadge(
+                        Badge(
                             text = presentation.badgeText,
                             variant = presentation.badgeVariant,
                         )
@@ -187,12 +187,12 @@ fun OfflineLeaseStatusCard(
             }
 
             if (onRefreshClick != null) {
-                MmpButton(
+                Button(
                     text = if (isOnline) "সাবস্ক্রিপশন রিফ্রেশ করুন" else "অফলাইন — অনলাইন হলে রিফ্রেশ করুন",
                     loadingText = "যাচাই হচ্ছে...",
-                    variant = MmpButtonVariant.Outline,
+                    variant = ButtonVariant.Outline,
                     enabled = isOnline && !isRefreshing,
-                    isLoading = isRefreshing,
+                    loading = isRefreshing,
                     leadingIcon = Icons.Outlined.Refresh,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -209,7 +209,7 @@ private data class LeasePresentation(
     val compactLabel: String,
     val description: String,
     val badgeText: String,
-    val badgeVariant: MmpBadgeVariant,
+    val badgeVariant: BadgeVariant,
     val accentColor: Color,
     val icon: ImageVector,
 )
@@ -227,7 +227,7 @@ private fun resolveLeasePresentation(
             compactLabel = "অফলাইন প্রো সক্রিয় • বাকি $hoursBn ঘণ্টা",
             description = "ইন্টারনেট ছাড়াই আরও $hoursBn ঘণ্টা সকল প্রো টুল ব্যবহার করতে পারবেন।",
             badgeText = "$hoursBn ঘণ্টা বাকি",
-            badgeVariant = MmpBadgeVariant.Pro,
+            badgeVariant = BadgeVariant.Pro,
             accentColor = colors.primary,
             icon = Icons.Outlined.VerifiedUser,
         )
@@ -243,7 +243,7 @@ private fun resolveLeasePresentation(
                 "৭২ ঘণ্টার অফলাইন মেয়াদ শেষ হয়েছে। অনুগ্রহ করে ইন্টারনেট সংযোগ চালু করে রিফ্রেশ করুন।"
             },
             badgeText = "মেয়াদ শেষ",
-            badgeVariant = MmpBadgeVariant.Pending,
+            badgeVariant = BadgeVariant.Pending,
             accentColor = colors.clay,
             icon = Icons.Outlined.Schedule,
         )
@@ -255,7 +255,7 @@ private fun resolveLeasePresentation(
             compactLabel = "অনলাইন যাচাই প্রয়োজন",
             description = "আপনার সাবস্ক্রিপশন স্ট্যাটাস হালনাগাদ করতে ইন্টারনেট সংযোগে রিফ্রেশ করুন।",
             badgeText = "যাচাই বাকি",
-            badgeVariant = MmpBadgeVariant.Free,
+            badgeVariant = BadgeVariant.Free,
             accentColor = colors.blueprint,
             icon = Icons.Outlined.CheckCircle,
         )
@@ -267,7 +267,7 @@ private fun resolveLeasePresentation(
             compactLabel = "ডিভাইসের তারিখ/সময় ঠিক করুন",
             description = "ডিভাইসের তারিখ ও সময় পেছানো থাকায় অফলাইন প্রো লক রয়েছে। ফোনের স্বয়ংক্রিয় সময় (Automatic date & time) চালু করে ইন্টারনেটে রিফ্রেশ করুন।",
             badgeText = "সময় ত্রুটি",
-            badgeVariant = MmpBadgeVariant.Destructive,
+            badgeVariant = BadgeVariant.Destructive,
             accentColor = colors.destructive,
             icon = Icons.Outlined.WarningAmber,
         )
@@ -279,7 +279,7 @@ private fun resolveLeasePresentation(
             compactLabel = "অফলাইন লাইসেন্স অবৈধ",
             description = "স্থানীয় প্রো লাইসেন্স যাচাই করা যায়নি। অনলাইনে যুক্ত হয়ে রিফ্রেশ করুন অথবা আবার সাইন ইন করুন।",
             badgeText = "ত্রুটি",
-            badgeVariant = MmpBadgeVariant.Destructive,
+            badgeVariant = BadgeVariant.Destructive,
             accentColor = colors.destructive,
             icon = MmpIcons.AlertCircle,
         )
@@ -291,7 +291,7 @@ private fun resolveLeasePresentation(
             compactLabel = "প্রো লাইসেন্স নেই",
             description = "প্রো সুবিধা পেতে সাবস্ক্রিপশন চালু করুন।",
             badgeText = "ফ্রি",
-            badgeVariant = MmpBadgeVariant.Neutral,
+            badgeVariant = BadgeVariant.Secondary,
             accentColor = colors.mutedForeground,
             icon = MmpIcons.Crown,
         )

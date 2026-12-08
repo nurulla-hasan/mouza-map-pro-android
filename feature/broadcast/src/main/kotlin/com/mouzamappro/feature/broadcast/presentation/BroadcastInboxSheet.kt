@@ -5,7 +5,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
@@ -13,8 +12,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
@@ -29,15 +26,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.mouzamappro.core.designsystem.component.MmpBottomSheet
-import com.mouzamappro.core.designsystem.component.MmpButton
-import com.mouzamappro.core.designsystem.component.MmpButtonVariant
-import com.mouzamappro.core.designsystem.component.MmpRelativeTimeFormatter
+import com.mouzamappro.core.designsystem.common.RelativeTimeFormatter
 import com.mouzamappro.core.designsystem.icon.MmpIcons
 import com.mouzamappro.core.designsystem.theme.MmpColors
 import com.mouzamappro.core.designsystem.theme.MmpRadius
 import com.mouzamappro.core.designsystem.theme.MmpSpacing
 import com.mouzamappro.core.designsystem.theme.MmpTheme
+import com.mouzamappro.core.designsystem.ui.Button
+import com.mouzamappro.core.designsystem.ui.ButtonVariant
+import com.mouzamappro.core.designsystem.ui.Sheet
 import com.mouzamappro.feature.broadcast.domain.BroadcastAnnouncement
 import com.mouzamappro.feature.broadcast.domain.BroadcastType
 
@@ -138,7 +135,7 @@ fun BroadcastInboxSheet(
     val colors = MmpTheme.colors
     val typography = MmpTheme.typography
 
-    MmpBottomSheet(
+    Sheet(
         onDismissRequest = onDismiss,
         title = "ঘোষণা ও আপডেট",
         modifier = modifier,
@@ -161,12 +158,12 @@ fun BroadcastInboxSheet(
                 }
             }
             Spacer(modifier = Modifier.weight(1f))
-            MmpButton(
+            Button(
                 icon = MmpIcons.RotateCcw,
                 contentDescription = "রিফ্রেশ করুন",
                 onClick = onRefresh,
-                variant = MmpButtonVariant.Outline,
-                isLoading = uiState.isRefreshing,
+                variant = ButtonVariant.Outline,
+                loading = uiState.isRefreshing,
             )
         }
 
@@ -237,11 +234,11 @@ fun BroadcastInboxSheet(
                     color = colors.mutedForeground,
                     textAlign = TextAlign.Center,
                 )
-                MmpButton(
+                Button(
                     text = "আবার চেষ্টা করুন",
                     onClick = onRefresh,
-                    variant = MmpButtonVariant.Outline,
-                    isLoading = uiState.isRefreshing,
+                    variant = ButtonVariant.Outline,
+                    loading = uiState.isRefreshing,
                 )
             }
         } else {
@@ -269,7 +266,7 @@ private fun BroadcastAnnouncementCard(
     val visuals = resolveBroadcastTypeVisuals(announcement.type, colors)
     val hasValidUrl = announcement.actionUrl.toSafeBroadcastUrlOrNull() != null
     val timeLabel = announcement.publishedAtEpochMs?.let { epochMs ->
-        MmpRelativeTimeFormatter.formatEpochMillis(epochMs)
+        RelativeTimeFormatter.formatEpochMillis(epochMs)
     }
 
     Surface(
@@ -336,43 +333,16 @@ private fun BroadcastAnnouncementCard(
                 horizontalArrangement = Arrangement.spacedBy(MmpSpacing.sm),
             ) {
                 if (hasValidUrl) {
-                    if (announcement.type == BroadcastType.PROMO) {
-                        Button(
-                            onClick = onOpenActionUrl,
-                            shape = MmpRadius.shapeMd,
-                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = colors.highlight,
-                                contentColor = colors.highlightForeground,
-                            ),
-                            elevation = ButtonDefaults.buttonElevation(0.dp, 0.dp, 0.dp),
-                            modifier = Modifier.defaultMinSize(minWidth = 42.dp, minHeight = 42.dp),
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(MmpSpacing.xs),
-                            ) {
-                                Text(
-                                    text = "বিস্তারিত দেখুন",
-                                    style = typography.labelLarge,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                                Icon(
-                                    imageVector = MmpIcons.ArrowUpRight,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(16.dp),
-                                )
-                            }
-                        }
-                    } else {
-                        MmpButton(
-                            text = "বিস্তারিত দেখুন",
-                            onClick = onOpenActionUrl,
-                            variant = MmpButtonVariant.Primary,
-                            trailingIcon = MmpIcons.ArrowUpRight,
-                        )
-                    }
+                    Button(
+                        text = "বিস্তারিত দেখুন",
+                        onClick = onOpenActionUrl,
+                        variant = if (announcement.type == BroadcastType.PROMO) {
+                            ButtonVariant.Highlight
+                        } else {
+                            ButtonVariant.Default
+                        },
+                        trailingIcon = MmpIcons.ArrowUpRight,
+                    )
                 }
 
                 Spacer(modifier = Modifier.weight(1f))
