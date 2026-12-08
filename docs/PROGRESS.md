@@ -93,7 +93,7 @@
 
 ### Wave 1 — `surveyors-directory` (`docs/specs/SPEC-surveyors-directory.md`)
 - [x] **Slice 5.1** — `:feature:surveyor` Gradle setup, Domain Models, Pure-Kotlin `SurveyorValidator`, DTOs, `SurveyorRemoteDataSource`, `SurveyorRepositoryImpl` (Room `CachedSurveyorDao` / `CachedDistrictDao` / `CachedServiceDao`), Hilt `SurveyorModule`, and JVM Unit Tests (`SurveyorValidatorTest`, `SurveyorRepositoryImplTest`) — **Done & Approved**
-- [ ] **Slice 5.2** — `:feature:surveyor` Public Directory (`SurveyorDirectoryScreen` + `SurveyorFilterSheet` replacing placeholder `সার্ভেয়ার` tab), Detail (`SurveyorDetailScreen` + Call/WhatsApp + `WriteReviewSheet`), `:app` Nav3 wiring (`SurveyorRoute.Detail`), and ViewModel Tests
+- [x] **Slice 5.2** — `:feature:surveyor` Public Directory (`SurveyorDirectoryScreen` + `SurveyorFilterSheet` replacing placeholder `সার্ভেয়ার` tab), Detail (`SurveyorDetailScreen` + Call/WhatsApp + `WriteReviewSheet`), `:app` Nav3 wiring (`SurveyorRoute.Detail`), and ViewModel Tests — **Done & Approved**
 - [ ] **Slice 5.3** — `:feature:surveyor` Join as Surveyor (`JoinAsSurveyorScreen` + certificate upload) & Surveyor Profile Management (`ManageSurveyorProfileScreen`), `ProfileTabContent` entry points, and `SurveyorOnboardingViewModelTest`
 
 ### Upcoming Waves (per `docs/CAPABILITY_MAP.md`)
@@ -107,5 +107,5 @@
 
 ## 6. Immediate Next Actions (For Fresh Right-Hand Chat)
 
-1. Wait for Left Hand completion of **Wave 1 — `surveyors-directory` Slice 5.2**, verify Gradle tests/lint/assemble, install on emulator, and commit + push to `origin/main`.
-2. Issue **Wave 1 — `surveyors-directory` Slice 5.3** prompt to Left Hand.
+1. Wait for Left Hand completion of **Wave 1 — `surveyors-directory` Slice 5.3**, verify Gradle tests/lint/assemble, install on emulator, and commit + push to `origin/main`.
+2. Write `docs/specs/SPEC-calculations-cloud.md` and issue **Wave 1 — `calculations-cloud`** slices.

@@ -1,6 +1,7 @@
 package com.mouzamappro.app.navigation
 
 import android.Manifest
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -101,6 +102,8 @@ import com.mouzamappro.feature.profile.presentation.ProfileEffect
 import com.mouzamappro.feature.profile.presentation.ProfileViewModel
 import com.mouzamappro.feature.subscription.presentation.PricingScreen
 import com.mouzamappro.feature.subscription.presentation.ProGateDialog
+import com.mouzamappro.feature.surveyor.presentation.SurveyorDetailScreen
+import com.mouzamappro.feature.surveyor.presentation.SurveyorDirectoryScreen
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 
@@ -180,6 +183,35 @@ fun MmpAppShell(
     val navigateToEditProfile: () -> Unit = {
         if (backStack.lastOrNull() != ProfileRoute.EditProfile) {
             backStack.add(ProfileRoute.EditProfile)
+        }
+    }
+
+    val navigateToSurveyorDetail: (String) -> Unit = { slug ->
+        val target = SurveyorRoute.Detail(slug)
+        if (backStack.lastOrNull() != target) {
+            backStack.add(target)
+        }
+    }
+
+    val launchDialer: (String) -> Unit = { phone ->
+        openDialer(context, phone) {
+            coroutineScope.launch {
+                snackbarHostState.showMmpSnackbar(
+                    message = "ফোন কল অ্যাপ খোলা যায়নি",
+                    tone = MmpSnackbarTone.Error,
+                )
+            }
+        }
+    }
+
+    val launchWhatsApp: (String) -> Unit = { url ->
+        openExternalUrl(context, url) {
+            coroutineScope.launch {
+                snackbarHostState.showMmpSnackbar(
+                    message = "হোয়াটসঅ্যাপ খোলা যায়নি",
+                    tone = MmpSnackbarTone.Error,
+                )
+            }
         }
     }
 
@@ -329,11 +361,25 @@ fun MmpAppShell(
                     )
                 }
                 entry<AppTabRoute.SurveyorsTab> {
-                    TabPlaceholderContent(
-                        title = "সার্ভেয়ার",
-                        subtitle = "জেলা ও উপজেলা অনুযায়ী যাচাইকৃত সার্ভেয়ার ডিরেক্টরি।",
-                        icon = MmpIcons.Users,
-                        badgeText = "অফলাইন ক্যাশ",
+                    SurveyorDirectoryScreen(
+                        isOnline = uiState.isOnline,
+                        onSurveyorClick = navigateToSurveyorDetail,
+                        onCallSurveyor = launchDialer,
+                        onWhatsAppSurveyor = launchWhatsApp,
+                    )
+                }
+                entry<SurveyorRoute.Detail> { route ->
+                    SurveyorDetailScreen(
+                        slug = route.slug,
+                        isAuthenticated = uiState.isAuthenticated,
+                        onNavigateBack = {
+                            if (backStack.size > 1) {
+                                backStack.removeAt(backStack.lastIndex)
+                            }
+                        },
+                        onRequireLogin = navigateToLogin,
+                        onCallSurveyor = launchDialer,
+                        onWhatsAppSurveyor = launchWhatsApp,
                     )
                 }
                 entry<AppTabRoute.CalculationsTab> {
@@ -956,5 +1002,49 @@ private fun openExternalHttpUrl(context: Context, rawUrl: String) {
     }
     runCatching {
         context.startActivity(intent)
+    }
+}
+
+private fun openDialer(
+    context: Context,
+    phone: String,
+    onError: () -> Unit,
+) {
+    val trimmed = phone.trim()
+    if (trimmed.isEmpty()) {
+        onError()
+        return
+    }
+    val intent = Intent(Intent.ACTION_DIAL, "tel:$trimmed".toUri()).apply {
+        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    }
+    try {
+        context.startActivity(intent)
+    } catch (_: ActivityNotFoundException) {
+        onError()
+    } catch (_: SecurityException) {
+        onError()
+    }
+}
+
+private fun openExternalUrl(
+    context: Context,
+    rawUrl: String,
+    onError: () -> Unit,
+) {
+    val trimmed = rawUrl.trim()
+    if (trimmed.isEmpty()) {
+        onError()
+        return
+    }
+    val intent = Intent(Intent.ACTION_VIEW, trimmed.toUri()).apply {
+        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    }
+    try {
+        context.startActivity(intent)
+    } catch (_: ActivityNotFoundException) {
+        onError()
+    } catch (_: SecurityException) {
+        onError()
     }
 }

@@ -58,13 +58,24 @@ sealed interface ProfileRoute : NavKey {
     data object EditProfile : ProfileRoute
 }
 
+/** Type-safe Navigation 3 keys for verified surveyor directory sub-routes. */
+@Serializable
+sealed interface SurveyorRoute : NavKey {
+
+    @Serializable
+    data class Detail(val slug: String) : SurveyorRoute
+}
+
 fun NavKey?.isAuthRoute(): Boolean = this is AuthRoute
 
 fun NavKey?.isSubscriptionRoute(): Boolean = this is SubscriptionRoute
 
 fun NavKey?.isProfileRoute(): Boolean = this is ProfileRoute
 
-fun NavKey?.isSubRoute(): Boolean = isAuthRoute() || isSubscriptionRoute() || isProfileRoute()
+fun NavKey?.isSurveyorRoute(): Boolean = this is SurveyorRoute
+
+fun NavKey?.isSubRoute(): Boolean =
+    isAuthRoute() || isSubscriptionRoute() || isProfileRoute() || isSurveyorRoute()
 
 /** Bottom navigation tab metadata in Bengali. */
 enum class MmpBottomTab(
