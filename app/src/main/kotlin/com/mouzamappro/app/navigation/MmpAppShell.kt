@@ -728,28 +728,19 @@ private fun ShellTopBarBrand(
         ) {
             Text(
                 text = if (isHome) "মৌজা ম্যাপ প্রো" else currentTab.labelBn,
-                style = typography.titleMedium.copy(
-                    lineHeight = 16.sp,
-                    platformStyle = PlatformTextStyle(includeFontPadding = false),
-                ),
+                style = typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 color = colors.foreground,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = if (isHome) Modifier.offset(y = 2.dp) else Modifier,
             )
             if (isHome) {
                 Text(
                     text = "ডিজিটাল ল্যান্ড প্ল্যাটফর্ম",
-                    style = typography.labelMedium.copy(
-                        fontSize = 11.sp,
-                        lineHeight = 12.sp,
-                        platformStyle = PlatformTextStyle(includeFontPadding = false),
-                    ),
+                    style = typography.labelMedium.copy(fontSize = 11.sp),
                     color = colors.mutedForeground,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.offset(y = (-5).dp),
                 )
             }
         }
