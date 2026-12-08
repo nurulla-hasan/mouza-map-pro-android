@@ -74,6 +74,7 @@ import com.mouzamappro.core.designsystem.component.MmpSnackbarTone
 import com.mouzamappro.core.designsystem.component.MmpTopBar
 import com.mouzamappro.core.designsystem.component.showMmpSnackbar
 import com.mouzamappro.core.designsystem.icon.MmpIcons
+import com.mouzamappro.core.designsystem.theme.MmpRadius
 import com.mouzamappro.core.designsystem.theme.MmpSpacing
 import com.mouzamappro.core.designsystem.theme.MmpTheme
 import com.mouzamappro.core.designsystem.theme.MmpThemeMode
@@ -216,7 +217,10 @@ fun MmpAppShell(
                     )
                 } else {
                     MmpTopBar(
-                        title = currentTab.labelBn,
+                        title = "",
+                        leadingContent = {
+                            TabTopBarHeader(tab = currentTab)
+                        },
                         actions = {
                             TopBarNotificationButton(
                                 unreadCount = 0,
@@ -427,6 +431,59 @@ fun MmpAppShell(
 }
 
 @Composable
+private fun TabTopBarHeader(tab: MmpBottomTab) {
+    val colors = MmpTheme.colors
+    val typography = MmpTheme.typography
+    val (accent, subtitle) = when (tab) {
+        MmpBottomTab.Surveyors -> colors.plum to "সার্ভেয়ার ডিরেক্টরি"
+        MmpBottomTab.Tools -> colors.primary to "১১টি সার্ভে ও ম্যাপ টুলস"
+        MmpBottomTab.Calculations -> colors.blueprint to "সংরক্ষিত হিসাব ও সিঙ্ক"
+        MmpBottomTab.Profile -> colors.clay to "অ্যাকাউন্ট ও সেটিংস"
+        MmpBottomTab.Home -> colors.primary to "মৌজা ম্যাপ প্রো"
+    }
+
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(MmpSpacing.sm),
+    ) {
+        Box(
+            modifier = Modifier
+                .size(38.dp)
+                .clip(MmpRadius.shapeMd)
+                .background(accent.copy(alpha = 0.12f))
+                .border(1.dp, accent.copy(alpha = 0.25f), MmpRadius.shapeMd),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = tab.selectedIcon,
+                contentDescription = null,
+                tint = accent,
+                modifier = Modifier.size(20.dp),
+            )
+        }
+        Column(
+            modifier = Modifier.widthIn(max = 200.dp),
+            verticalArrangement = Arrangement.Center,
+        ) {
+            Text(
+                text = tab.labelBn,
+                style = typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = colors.foreground,
+                maxLines = 1,
+            )
+            Text(
+                text = subtitle,
+                style = typography.labelMedium,
+                color = colors.mutedForeground,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+@Composable
 private fun HomeTopBarGreeting(
     userName: String?,
     isPro: Boolean,
@@ -458,39 +515,37 @@ private fun HomeTopBarGreeting(
         if (isPro) {
             Box(
                 modifier = Modifier
-                    .size(38.dp)
+                    .size(44.dp)
                     .clip(CircleShape)
                     .background(rainbowRing)
-                    .padding(1.5.dp)
+                    .padding(2.dp)
                     .clip(CircleShape)
                     .background(colors.card)
                     .padding(1.5.dp)
                     .clip(CircleShape)
-                    .background(colors.primary.copy(alpha = 0.12f)),
+                    .background(colors.accent),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
                     text = initial,
-                    style = typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = colors.primary,
+                    style = typography.titleLarge,
+                    color = colors.accentForeground,
                     maxLines = 1,
                 )
             }
         } else {
             Box(
                 modifier = Modifier
-                    .size(36.dp)
+                    .size(40.dp)
                     .clip(CircleShape)
-                    .background(colors.secondary)
+                    .background(colors.accent)
                     .border(1.dp, colors.border, CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
                     text = initial,
-                    style = typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = colors.foreground,
+                    style = typography.titleLarge,
+                    color = colors.accentForeground,
                     maxLines = 1,
                 )
             }
@@ -525,15 +580,20 @@ private fun TopBarProPillButton(
 ) {
     val colors = MmpTheme.colors
     val typography = MmpTheme.typography
-    val accent = if (isPro) colors.primary else colors.clay
-    val bgAlpha = if (isPro) 0.12f else 0.10f
-    val borderAlpha = if (isPro) 0.30f else 0.25f
+    val containerColor = if (isPro) colors.primary.copy(alpha = 0.14f) else colors.highlight
+    val contentColor = if (isPro) colors.primary else colors.highlightForeground
+    val borderColor = if (isPro) {
+        colors.primary.copy(alpha = 0.30f)
+    } else {
+        colors.highlightForeground.copy(alpha = 0.16f)
+    }
 
     Surface(
         onClick = onClick,
         shape = CircleShape,
-        color = accent.copy(alpha = bgAlpha),
-        border = BorderStroke(1.dp, accent.copy(alpha = borderAlpha)),
+        color = containerColor,
+        contentColor = contentColor,
+        border = BorderStroke(1.dp, borderColor),
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
@@ -543,14 +603,14 @@ private fun TopBarProPillButton(
             Icon(
                 imageVector = MmpIcons.Crown,
                 contentDescription = null,
-                tint = accent,
+                tint = contentColor,
                 modifier = Modifier.size(14.dp),
             )
             Text(
                 text = if (isPro) "PRO" else "প্রো",
                 style = typography.labelMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = accent,
+                fontWeight = FontWeight.Bold,
+                color = contentColor,
                 maxLines = 1,
             )
         }
@@ -675,7 +735,7 @@ private fun MmpBottomNavigationBar(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(64.dp),
+                .height(54.dp),
             verticalAlignment = Alignment.Bottom,
         ) {
             MmpBottomTab.entries.forEach { tab ->
@@ -722,7 +782,7 @@ private fun RowScope.BottomTabItem(
                 role = Role.Tab,
                 onClick = onClick,
             )
-            .padding(vertical = MmpSpacing.sm),
+            .padding(vertical = MmpSpacing.xs),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
@@ -730,9 +790,9 @@ private fun RowScope.BottomTabItem(
             imageVector = if (isSelected) tab.selectedIcon else tab.icon,
             contentDescription = tab.labelBn,
             tint = iconColor,
-            modifier = Modifier.size(24.dp),
+            modifier = Modifier.size(21.dp),
         )
-        Spacer(modifier = Modifier.height(MmpSpacing.xs))
+        Spacer(modifier = Modifier.height(2.dp))
         Text(
             text = tab.labelBn,
             style = typography.labelMedium,
@@ -770,10 +830,10 @@ private fun RowScope.ToolsTabItem(
         Box(
             modifier = Modifier
                 .align(Alignment.TopCenter)
-                .offset(y = (-22).dp)
-                .size(58.dp)
+                .offset(y = (-18).dp)
+                .size(50.dp)
                 .shadow(
-                    elevation = 8.dp,
+                    elevation = 6.dp,
                     shape = CircleShape,
                     clip = false,
                     ambientColor = colors.primary,
@@ -790,7 +850,7 @@ private fun RowScope.ToolsTabItem(
                 imageVector = MmpIcons.Ruler,
                 contentDescription = tab.labelBn,
                 tint = colors.primaryForeground,
-                modifier = Modifier.size(26.dp),
+                modifier = Modifier.size(22.dp),
             )
         }
         Text(
@@ -802,7 +862,7 @@ private fun RowScope.ToolsTabItem(
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier
                 .align(Alignment.BottomCenter)
-                .padding(bottom = MmpSpacing.sm),
+                .padding(bottom = MmpSpacing.xs),
         )
     }
 }

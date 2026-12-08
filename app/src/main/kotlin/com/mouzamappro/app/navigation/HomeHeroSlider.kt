@@ -187,16 +187,16 @@ private fun HeroSlideCard(
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
                     Surface(
-                        shape = MmpRadius.shapeFull,
-                        color = slide.accent.copy(alpha = 0.14f),
-                        contentColor = slide.accent,
-                        border = BorderStroke(1.dp, slide.accent.copy(alpha = 0.30f)),
+                        shape = MmpRadius.shapeSm,
+                        color = colors.highlight,
+                        contentColor = colors.highlightForeground,
+                        border = BorderStroke(1.dp, colors.highlightForeground.copy(alpha = 0.14f)),
                     ) {
                         Text(
                             text = slide.eyebrow,
                             style = typography.labelMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            color = slide.accent,
+                            fontWeight = FontWeight.Bold,
+                            color = colors.highlightForeground,
                             maxLines = 1,
                             modifier = Modifier.padding(
                                 horizontal = MmpSpacing.sm,
