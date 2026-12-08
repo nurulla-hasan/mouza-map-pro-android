@@ -19,6 +19,7 @@ class OfflineSyncWorker @AssistedInject constructor(
     @Assisted workerParams: WorkerParameters,
     private val pendingMutationDao: PendingMutationDao,
     private val networkMonitor: NetworkMonitor,
+    private val syncHandlers: Set<@JvmSuppressWildcards OfflineMutationSyncHandler>,
 ) : CoroutineWorker(appContext, workerParams) {
 
     @Suppress("TooGenericExceptionCaught")
@@ -28,9 +29,13 @@ class OfflineSyncWorker @AssistedInject constructor(
         }
 
         return try {
-            // Inspect queued mutations count cleanly; Wave 1 handlers will process items FIFO.
             pendingMutationDao.countPending()
-            Result.success()
+            when (executeSync(isOnline = networkMonitor.isOnline.value, handlers = syncHandlers)) {
+                SyncDrainResult.RetryLater -> Result.retry()
+                SyncDrainResult.Synced,
+                SyncDrainResult.CompletedWithFailures,
+                -> Result.success()
+            }
         } catch (ce: CancellationException) {
             throw ce
         } catch (_: Exception) {
@@ -42,5 +47,28 @@ class OfflineSyncWorker @AssistedInject constructor(
         const val KEY_SYNC_REASON = "sync_reason"
         const val REASON_MUTATION_QUEUE = "mutation_queue"
         const val REASON_BROADCAST_CHECK = "broadcast_check"
+    }
+}
+
+internal suspend fun executeSync(
+    isOnline: Boolean,
+    handlers: Set<OfflineMutationSyncHandler>,
+): SyncDrainResult {
+    if (!isOnline) {
+        return SyncDrainResult.RetryLater
+    }
+    var shouldRetry = false
+    var hasTerminalFailures = false
+    for (handler in handlers) {
+        when (handler.drainPendingMutations()) {
+            SyncDrainResult.Synced -> Unit
+            SyncDrainResult.RetryLater -> shouldRetry = true
+            SyncDrainResult.CompletedWithFailures -> hasTerminalFailures = true
+        }
+    }
+    return when {
+        shouldRetry -> SyncDrainResult.RetryLater
+        hasTerminalFailures -> SyncDrainResult.CompletedWithFailures
+        else -> SyncDrainResult.Synced
     }
 }

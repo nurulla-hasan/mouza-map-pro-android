@@ -83,6 +83,7 @@ dependencies {
     implementation(project(":feature:profile"))
     implementation(project(":feature:broadcast"))
     implementation(project(":feature:surveyor"))
+    implementation(project(":feature:calculation"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)

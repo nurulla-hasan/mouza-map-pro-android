@@ -6,6 +6,17 @@ import com.mouzamappro.core.database.SyncStatus
 import com.mouzamappro.core.database.dao.CalculationDao
 import com.mouzamappro.core.database.entity.CalculationEntity
 import com.mouzamappro.core.offline.NetworkMonitor
+import com.mouzamappro.core.offline.SessionData
+import com.mouzamappro.core.offline.SessionStore
+import com.mouzamappro.feature.calculation.domain.CalculationFilter
+import com.mouzamappro.feature.calculation.domain.CalculationRecord
+import com.mouzamappro.feature.calculation.domain.CalculationRepository
+import com.mouzamappro.feature.calculation.domain.CalculationShare
+import com.mouzamappro.feature.calculation.domain.CalculationSortBy
+import com.mouzamappro.feature.calculation.domain.CreateCalculationInput
+import com.mouzamappro.feature.calculation.domain.MeasurementStats
+import com.mouzamappro.feature.calculation.domain.ShareUser
+import com.mouzamappro.feature.calculation.domain.UpdateCalculationInput
 import com.mouzamappro.feature.surveyor.domain.DistrictOption
 import com.mouzamappro.feature.surveyor.domain.PublicSurveyor
 import com.mouzamappro.feature.surveyor.domain.ReviewSubmissionInput
@@ -64,7 +75,9 @@ class HomeViewModelTest {
 
         val viewModel = HomeViewModel(
             surveyorRepository = repository,
+            calculationRepository = FakeHomeCalculationRepository(),
             calculationDao = calculationDao,
+            sessionStore = FakeHomeSessionStore(),
             networkMonitor = networkMonitor,
         )
 
@@ -96,7 +109,9 @@ class HomeViewModelTest {
 
         val viewModel = HomeViewModel(
             surveyorRepository = repository,
+            calculationRepository = FakeHomeCalculationRepository(),
             calculationDao = calculationDao,
+            sessionStore = FakeHomeSessionStore(),
             networkMonitor = networkMonitor,
         )
 
@@ -119,7 +134,9 @@ class HomeViewModelTest {
 
             val offlineVm = HomeViewModel(
                 surveyorRepository = offlineRepo,
+                calculationRepository = FakeHomeCalculationRepository(),
                 calculationDao = FakeCalculationDao(),
+                sessionStore = FakeHomeSessionStore(),
                 networkMonitor = offlineMonitor,
             )
 
@@ -146,7 +163,9 @@ class HomeViewModelTest {
 
             val onlineVm = HomeViewModel(
                 surveyorRepository = onlineRepo,
+                calculationRepository = FakeHomeCalculationRepository(),
                 calculationDao = FakeCalculationDao(),
+                sessionStore = FakeHomeSessionStore(),
                 networkMonitor = onlineMonitor,
             )
 
@@ -158,6 +177,43 @@ class HomeViewModelTest {
             )
             assertThat(onlineVm.uiState.value.isLoadingSurveyors).isFalse()
             onlineJob.cancel()
+        }
+
+    @Test
+    fun `refreshes owned calculations silently only when authenticated and online`() =
+        runTest(testDispatcher) {
+            val calcRepo = FakeHomeCalculationRepository()
+            val sessionStore = FakeHomeSessionStore(authenticated = false)
+            val networkMonitor = FakeNetworkMonitor(initialOnline = true)
+
+            val vm = HomeViewModel(
+                surveyorRepository = FakeSurveyorRepository(),
+                calculationRepository = calcRepo,
+                calculationDao = FakeCalculationDao(),
+                sessionStore = sessionStore,
+                networkMonitor = networkMonitor,
+            )
+
+            val job = backgroundScope.launch { vm.uiState.collect() }
+            advanceUntilIdle()
+            assertThat(calcRepo.refreshLimits).isEmpty()
+
+            // Manual refresh while unauthenticated skips calculation sync
+            vm.refresh()
+            advanceUntilIdle()
+            assertThat(calcRepo.refreshLimits).isEmpty()
+
+            // Authenticating while online triggers initial silent refresh(limit = 10)
+            sessionStore.setAuthenticated(true)
+            advanceUntilIdle()
+            assertThat(calcRepo.refreshLimits).containsExactly(10)
+
+            // Manual refresh while authenticated & online also refreshes calculations
+            vm.refresh()
+            advanceUntilIdle()
+            assertThat(calcRepo.refreshLimits).containsExactly(10, 10)
+
+            job.cancel()
         }
 
     private fun testSurveyor(
@@ -214,6 +270,12 @@ private class FakeCalculationDao(
             list.filter { it.syncStatus != SyncStatus.PENDING_DELETE }
                 .sortedByDescending { it.updatedAt }
         }
+
+    override fun observeByLocalId(localId: String): Flow<CalculationEntity?> =
+        items.map { list -> list.firstOrNull { it.localId == localId } }
+
+    override suspend fun getSynced(): List<CalculationEntity> =
+        items.value.filter { it.syncStatus == SyncStatus.SYNCED }
 
     override suspend fun getByLocalId(localId: String): CalculationEntity? =
         items.value.firstOrNull { it.localId == localId }
@@ -291,4 +353,91 @@ private class FakeSurveyorRepository(
 
     override suspend fun updateMySurveyorProfile(input: SurveyorProfileInput): AppResult<SurveyorApplication> =
         error("Unused in HomeViewModelTest")
+}
+
+private class FakeHomeSessionStore(authenticated: Boolean = false) : SessionStore {
+    private val state = MutableStateFlow(
+        if (authenticated) SessionData(accessToken = "token", userId = "user-1") else SessionData(),
+    )
+    override val sessionFlow: Flow<SessionData> = state
+
+    fun setAuthenticated(authenticated: Boolean) {
+        state.value = if (authenticated) {
+            SessionData(accessToken = "token", userId = "user-1")
+        } else {
+            SessionData()
+        }
+    }
+
+    override suspend fun currentSession(): SessionData = state.value
+    override suspend fun getOrCreateDeviceId(): String = "device-1"
+    override suspend fun saveTokens(accessToken: String, refreshToken: String) = Unit
+    override suspend fun saveSession(session: SessionData) {
+        state.value = session
+    }
+    override suspend fun updateThemeMode(themeMode: String) = Unit
+    override suspend fun clearAuthSession() {
+        state.value = SessionData()
+    }
+}
+
+private class FakeHomeCalculationRepository : CalculationRepository {
+    val refreshLimits = mutableListOf<Int>()
+
+    override fun observeOwnedCalculations(filter: CalculationFilter): Flow<List<CalculationRecord>> =
+        MutableStateFlow(emptyList())
+
+    override fun observeSharedWithMe(): Flow<List<CalculationRecord>> = MutableStateFlow(emptyList())
+
+    override fun observeMeasurementStats(): Flow<MeasurementStats?> = MutableStateFlow(null)
+
+    override suspend fun refreshOwnedCalculations(
+        page: Int,
+        limit: Int,
+        searchTerm: String?,
+        sortBy: CalculationSortBy,
+    ): AppResult<Unit> {
+        refreshLimits += limit
+        return AppResult.Success(Unit)
+    }
+
+    override suspend fun refreshSharedWithMe(
+        page: Int,
+        limit: Int,
+        searchTerm: String?,
+        sortBy: CalculationSortBy,
+    ): AppResult<Unit> = AppResult.Success(Unit)
+
+    override suspend fun refreshMeasurementStats(): AppResult<MeasurementStats> =
+        error("Unused in HomeViewModelTest")
+
+    override suspend fun incrementPlotCount(): AppResult<MeasurementStats> =
+        error("Unused in HomeViewModelTest")
+
+    override suspend fun getCalculationDetail(localOrServerId: String): AppResult<CalculationRecord> =
+        error("Unused in HomeViewModelTest")
+
+    override suspend fun createCalculation(input: CreateCalculationInput): AppResult<CalculationRecord> =
+        error("Unused in HomeViewModelTest")
+
+    override suspend fun updateCalculation(
+        localId: String,
+        input: UpdateCalculationInput,
+    ): AppResult<CalculationRecord> = error("Unused in HomeViewModelTest")
+
+    override suspend fun deleteCalculation(localId: String): AppResult<Unit> = AppResult.Success(Unit)
+
+    override suspend fun searchShareRecipients(query: String): AppResult<List<ShareUser>> =
+        AppResult.Success(emptyList())
+
+    override suspend fun getCalculationShares(serverId: String): AppResult<List<CalculationShare>> =
+        AppResult.Success(emptyList())
+
+    override suspend fun shareCalculation(serverId: String, recipientId: String): AppResult<CalculationShare> =
+        error("Unused in HomeViewModelTest")
+
+    override suspend fun revokeCalculationShare(serverId: String, recipientId: String): AppResult<Unit> =
+        AppResult.Success(Unit)
+
+    override fun triggerManualSync() = Unit
 }

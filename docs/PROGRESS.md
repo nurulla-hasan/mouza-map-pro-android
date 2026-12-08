@@ -64,6 +64,7 @@
 - `d:\PROJECTS\mouza-map-pro\app\docs\specs\SPEC-profile-settings.md` — Wave 1 `profile-settings` Slices `3.1`–`3.2`
 - `d:\PROJECTS\mouza-map-pro\app\docs\specs\SPEC-broadcasts-inbox.md` — Wave 1 `broadcasts-inbox` Slices `4.1`–`4.2`
 - `d:\PROJECTS\mouza-map-pro\app\docs\specs\SPEC-surveyors-directory.md` — Wave 1 `surveyors-directory` Slices `5.1`–`5.3`
+- `d:\PROJECTS\mouza-map-pro\app\docs\specs\SPEC-calculations-cloud.md` — Wave 1 `calculations-cloud` Slices `6.1`–`6.3`
 - `d:\PROJECTS\mouza-map-pro\app\docs\specs\SPEC-design-system-v2.md` — Design System v2 (`ui/` + `common/` two-layer architecture & consumer migration) Slices `A`–`C`
 
 ---
@@ -98,6 +99,11 @@
 - [x] **Slice 5.2** — `:feature:surveyor` Public Directory (`SurveyorDirectoryScreen` + `SurveyorFilterSheet` replacing placeholder `সার্ভেয়ার` tab), Detail (`SurveyorDetailScreen` + Call/WhatsApp + `WriteReviewSheet`), `:app` Nav3 wiring (`SurveyorRoute.Detail`), and ViewModel Tests — **Done & Approved**
 - [x] **Slice 5.3** — `:feature:surveyor` Join as Surveyor (`JoinAsSurveyorScreen` + certificate upload) & Surveyor Profile Management (`ManageSurveyorProfileScreen`), `ProfileTabContent` entry points, and `SurveyorOnboardingViewModelTest` — **Done & Approved**
 
+### Wave 1 — `calculations-cloud` (`docs/specs/SPEC-calculations-cloud.md`)
+- [x] **Slice 6.1** — `:core:offline` `OfflineMutationSyncHandler` multibinding & `OfflineSyncWorker` wiring, `:feature:calculation` Gradle setup, Domain Models, `CalculationValidator`, `CalculationPayloadHasher`, `CalculationGeometryHelper`, `CalculationRemoteDataSource`, Room-first `CalculationRepositoryImpl`, FIFO `CalculationSyncHandler` (`/offline-recovery` fallback), Hilt DI & 43 JVM unit tests — **Done & Approved**
+- [x] **Slice 6.2** — Calculations Workspace UI (`CalculationsScreen`, Stats Strip, Scope Tabs, Compact Cards, Canvas Polygon Blueprint Detail Sheet, PRO Edit Sheet, Delete/Revoke Confirm) & `:app` Wiring (`MmpAppShell`, `HomeViewModel`, 39 JVM unit tests) — **Done & Approved**
+- [x] **Slice 6.3** — Direct Calculation Sharing Sheet (`ShareCalculationSheet`, `ShareCalculationViewModel`, wired into `CalculationsScreen` + 7 JVM unit tests) — **Done & Approved**
+
 ### Design System v2 & Home UI Redesign (`docs/specs/SPEC-design-system-v2.md`)
 - [x] **Slice A** — `:core:designsystem` `ui/` package (28 shadcn-equivalent base primitives with no `Mmp` prefix, WindowInsets/IME-safe dialogs & sheets) — **Done & Approved**
 - [x] **Slice B** — `:core:designsystem` `common/` package (28 app-specific composites built strictly on `ui/` + `MmpTheme` tokens, `PageWrapper`, `SectionWrapper`, `SectionHeading`, `ScreenScaffold`, `TopBar`, `ImageCropDialog`, `BengaliNumberFormatter`, JVM unit tests) — **Done & Approved**
@@ -105,7 +111,6 @@
 - [x] **Home Live Wiring, Surveyor Redesign & Compact Density Polish** — Wired live Home dashboard (`HomeViewModel`, `HomeTabContent`, `MmpAppShell`, `HomeViewModelTest`), redesigned Surveyor directory/filter sheet & onboarding chips (`SurveyorDirectoryScreen`, `SurveyorFilterSheet`, `SurveyorOnboardingFormComponents`), and applied global compact mobile density polish across `:core:designsystem` (`MmpTypography`, `Button`, `Card`, `Input`, `Select`, `Sheet`, `Switch`, `SearchInput`, `ProfileAvatarUpload`) + `ProfileTabContent` / `ProfileEditScreen` — **Done & Verified**
 
 ### Upcoming Waves (per `docs/CAPABILITY_MAP.md`)
-- **Wave 1 (Core Product remaining):** `calculations-cloud`
 - **Wave 2 (Standard Tools):** `tool-unit-converter` → `tool-inheritance` → `tool-bontok` → `tool-demarcation-sheet`
 - **Wave 3 (GIS / Drawing Tools):** `tool-land-measurement` → `tool-sarjomin-maap` → `tool-tracer` → `tool-pantagraph` → `tool-map-joint` → `tool-mouza-geo` → `tool-kmz-viewer`
 
@@ -115,5 +120,5 @@
 
 ## 6. Immediate Next Actions (For Fresh Right-Hand Chat)
 
-1. Write `docs/specs/SPEC-calculations-cloud.md` grounded in `new/backend/src/modules/calculation/` and `:core:database` (`CalculationEntity`, `PlotEntity`, `PendingMutationEntity`).
-2. Issue **Wave 1 — `calculations-cloud` Slice 6.1** prompt to Left Hand.
+1. Write `docs/specs/SPEC-tool-unit-converter.md` grounded in `new/web/src/features/unit-converter/` (`unitConverter.test.ts`).
+2. Issue **Wave 2 — `tool-unit-converter` Slice 7.1** prompt to Left Hand.

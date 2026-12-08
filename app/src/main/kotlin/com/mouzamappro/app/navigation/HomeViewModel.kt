@@ -5,16 +5,20 @@ import androidx.lifecycle.viewModelScope
 import com.mouzamappro.core.database.dao.CalculationDao
 import com.mouzamappro.core.database.entity.CalculationEntity
 import com.mouzamappro.core.offline.NetworkMonitor
+import com.mouzamappro.core.offline.SessionStore
+import com.mouzamappro.feature.calculation.domain.CalculationRepository
 import com.mouzamappro.feature.surveyor.domain.PublicSurveyor
 import com.mouzamappro.feature.surveyor.domain.SurveyorFilter
 import com.mouzamappro.feature.surveyor.domain.SurveyorRepository
 import com.mouzamappro.feature.surveyor.domain.SurveyorSortBy
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -35,7 +39,9 @@ data class HomeUiState(
 @HiltViewModel
 class HomeViewModel @Inject constructor(
     private val surveyorRepository: SurveyorRepository,
+    private val calculationRepository: CalculationRepository,
     private val calculationDao: CalculationDao,
+    private val sessionStore: SessionStore,
     private val networkMonitor: NetworkMonitor,
 ) : ViewModel() {
 
@@ -47,6 +53,7 @@ class HomeViewModel @Inject constructor(
     private val isInitialRefreshSettled = MutableStateFlow(false)
     private val isRefreshingState = MutableStateFlow(false)
     private var hasAutoRefreshed = false
+    private var hasAutoRefreshedCalculations = false
 
     val uiState: StateFlow<HomeUiState> = combine(
         surveyorRepository.observeDirectory(homeSurveyorFilter).map { surveyors ->
@@ -85,9 +92,24 @@ class HomeViewModel @Inject constructor(
                 isInitialRefreshSettled.value = true
             }
         }
+        viewModelScope.launch {
+            combine(
+                networkMonitor.isOnline,
+                sessionStore.sessionFlow.map { it.isAuthenticated }.distinctUntilChanged(),
+            ) { online, authenticated ->
+                online to authenticated
+            }.collect { (online, authenticated) ->
+                if (!authenticated) {
+                    hasAutoRefreshedCalculations = false
+                } else if (online && !hasAutoRefreshedCalculations) {
+                    hasAutoRefreshedCalculations = true
+                    refreshCalculationsSafely()
+                }
+            }
+        }
     }
 
-    /** Refreshes the home surveyor directory when online, falling back gracefully to cached data. */
+    /** Refreshes the home surveyor directory and authenticated calculations when online. */
     fun refresh() {
         if (isRefreshingState.value) return
         viewModelScope.launch {
@@ -95,7 +117,14 @@ class HomeViewModel @Inject constructor(
             try {
                 if (networkMonitor.isOnline.value) {
                     hasAutoRefreshed = true
-                    refreshSurveyorsSafely()
+                    val isAuthenticated = sessionStore.currentSession().isAuthenticated
+                    coroutineScope {
+                        launch { refreshSurveyorsSafely() }
+                        if (isAuthenticated) {
+                            hasAutoRefreshedCalculations = true
+                            launch { refreshCalculationsSafely() }
+                        }
+                    }
                 }
             } finally {
                 isInitialRefreshSettled.value = true
@@ -114,8 +143,19 @@ class HomeViewModel @Inject constructor(
         }
     }
 
+    private suspend fun refreshCalculationsSafely() {
+        try {
+            calculationRepository.refreshOwnedCalculations(limit = HOME_CALCULATION_QUERY_LIMIT)
+        } catch (ce: CancellationException) {
+            throw ce
+        } catch (_: Throwable) {
+            // Fail gracefully to cached Room data
+        }
+    }
+
     private companion object {
         const val HOME_SURVEYOR_QUERY_LIMIT = 6
+        const val HOME_CALCULATION_QUERY_LIMIT = 10
         const val HOME_TOP_ITEM_COUNT = 3
     }
 }

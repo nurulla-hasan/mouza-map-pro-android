@@ -10,6 +10,7 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import dagger.multibindings.Multibinds
 import javax.inject.Singleton
 
 private val Context.sessionDataStore: DataStore<Preferences> by preferencesDataStore(
@@ -44,6 +45,9 @@ abstract class OfflineModule {
     abstract fun bindSystemClockProvider(
         impl: AndroidSystemClockProvider,
     ): SystemClockProvider
+
+    @Multibinds
+    abstract fun bindOfflineMutationSyncHandlers(): Set<OfflineMutationSyncHandler>
 
     companion object {
         @Provides

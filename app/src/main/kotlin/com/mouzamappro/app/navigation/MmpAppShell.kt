@@ -104,6 +104,7 @@ import com.mouzamappro.feature.broadcast.presentation.BroadcastEffect
 import com.mouzamappro.feature.broadcast.presentation.BroadcastInboxSheet
 import com.mouzamappro.feature.broadcast.presentation.BroadcastViewModel
 import com.mouzamappro.feature.broadcast.presentation.toSafeBroadcastUrlOrNull
+import com.mouzamappro.feature.calculation.presentation.CalculationsScreen
 import com.mouzamappro.feature.profile.presentation.ChangePasswordSheet
 import com.mouzamappro.feature.profile.presentation.ProfileAvatar
 import com.mouzamappro.feature.profile.presentation.ProfileEditScreen
@@ -478,11 +479,38 @@ fun MmpAppShell(
                     }
                 }
                 entry<AppTabRoute.CalculationsTab> {
-                    TabPlaceholderContent(
-                        title = "হিসাব",
-                        subtitle = "সংরক্ষিত জমির হিসাব, সিঙ্ক অবস্থা ও পিডিএফ রিপোর্ট।",
-                        icon = MmpIcons.FileText,
-                        badgeText = "সিঙ্ক রেডি",
+                    CalculationsScreen(
+                        isAuthenticated = uiState.isAuthenticated,
+                        currentUserId = uiState.userId,
+                        isPro = uiState.isPro,
+                        isOnline = uiState.isOnline,
+                        onRequireLogin = navigateToLogin,
+                        onRequirePro = { featureTitle -> proGateFeatureTitle = featureTitle },
+                        onOpenInMap = {
+                            coroutineScope.launch {
+                                snackbarHostState.showAppSnackbar(
+                                    message = "শীঘ্রই আসছে — Wave 2/3 টুল শীঘ্রই যুক্ত হবে",
+                                    tone = SnackbarTone.Success,
+                                )
+                            }
+                        },
+                        onCreateNakshaSheet = {
+                            coroutineScope.launch {
+                                snackbarHostState.showAppSnackbar(
+                                    message = "শীঘ্রই আসছে — Wave 2/3 টুল শীঘ্রই যুক্ত হবে",
+                                    tone = SnackbarTone.Success,
+                                )
+                            }
+                        },
+                        onStartNewMeasurement = { selectTab(MmpBottomTab.Tools) },
+                        onShowSnackbar = { messageBn, isError ->
+                            coroutineScope.launch {
+                                snackbarHostState.showAppSnackbar(
+                                    message = messageBn,
+                                    tone = if (isError) SnackbarTone.Error else SnackbarTone.Success,
+                                )
+                            }
+                        },
                     )
                 }
                 entry<AppTabRoute.ProfileTab> {

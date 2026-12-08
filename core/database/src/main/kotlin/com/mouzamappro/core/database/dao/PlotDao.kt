@@ -9,6 +9,9 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface PlotDao {
 
+    @Query("SELECT * FROM plots ORDER BY sortOrder ASC")
+    fun observeAll(): Flow<List<PlotEntity>>
+
     @Query("SELECT * FROM plots WHERE calculationLocalId = :calculationLocalId ORDER BY sortOrder ASC")
     fun observeByCalculation(calculationLocalId: String): Flow<List<PlotEntity>>
 

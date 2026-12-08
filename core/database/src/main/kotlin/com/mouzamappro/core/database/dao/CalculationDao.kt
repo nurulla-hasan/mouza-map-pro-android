@@ -14,6 +14,12 @@ interface CalculationDao {
     fun observeAll(): Flow<List<CalculationEntity>>
 
     @Query("SELECT * FROM calculations WHERE localId = :localId LIMIT 1")
+    fun observeByLocalId(localId: String): Flow<CalculationEntity?>
+
+    @Query("SELECT * FROM calculations WHERE syncStatus = 'SYNCED'")
+    suspend fun getSynced(): List<CalculationEntity>
+
+    @Query("SELECT * FROM calculations WHERE localId = :localId LIMIT 1")
     suspend fun getByLocalId(localId: String): CalculationEntity?
 
     @Query("SELECT * FROM calculations WHERE serverId = :serverId LIMIT 1")
