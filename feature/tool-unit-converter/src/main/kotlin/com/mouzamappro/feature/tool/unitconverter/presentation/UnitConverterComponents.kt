@@ -2,8 +2,10 @@ package com.mouzamappro.feature.tool.unitconverter.presentation
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -19,6 +21,10 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -92,7 +98,7 @@ private fun UnitKpiCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = MmpSpacing.sm, vertical = MmpSpacing.sm),
-            verticalArrangement = Arrangement.spacedBy(2.dp),
+            verticalArrangement = Arrangement.spacedBy(MmpSpacing.xs / 2),
         ) {
             Text(
                 text = metric.labelBn,
@@ -103,7 +109,7 @@ private fun UnitKpiCard(
             )
             Text(
                 text = metric.valueBn,
-                style = typography.titleLarge.merge(typography.monoValue),
+                style = typography.monoTitle,
                 color = metric.accentColor,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
@@ -137,7 +143,7 @@ internal fun UnitReportActionRow(
             text = copyLabelBn,
             onClick = onCopyClick,
             variant = ButtonVariant.Outline,
-            size = ButtonSize.Sm,
+            size = ButtonSize.Default,
             leadingIcon = Icons.Outlined.ContentCopy,
             modifier = Modifier.weight(1f),
         )
@@ -145,7 +151,7 @@ internal fun UnitReportActionRow(
             text = shareLabelBn,
             onClick = onShareClick,
             variant = ButtonVariant.Secondary,
-            size = ButtonSize.Sm,
+            size = ButtonSize.Default,
             leadingIcon = Icons.Outlined.Share,
             modifier = Modifier.weight(1f),
         )
@@ -166,7 +172,12 @@ internal fun CompactPillChip(
     CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
         Surface(
             onClick = onClick,
-            modifier = modifier,
+            modifier = modifier
+                .defaultMinSize(minHeight = 32.dp)
+                .semantics {
+                    role = Role.Tab
+                    this.selected = selected
+                },
             shape = MmpRadius.shapeSm,
             color = if (selected) accentColor.copy(alpha = 0.14f) else colors.card,
             border = BorderStroke(
@@ -174,15 +185,19 @@ internal fun CompactPillChip(
                 color = if (selected) accentColor else colors.border,
             ),
         ) {
-            Text(
-                text = label,
-                style = typography.labelMedium,
-                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-                color = if (selected) accentColor else colors.foreground,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-            )
+            Box(
+                modifier = Modifier.padding(horizontal = MmpSpacing.md, vertical = MmpSpacing.xs),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = label,
+                    style = typography.labelMedium,
+                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                    color = if (selected) accentColor else colors.foreground,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
     }
 }
@@ -197,18 +212,18 @@ internal fun CompactCopyIconButton(
     CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
         Surface(
             onClick = onClick,
-            modifier = modifier,
+            modifier = modifier.size(32.dp),
             shape = MmpRadius.shapeSm,
             color = MmpTheme.colors.muted.copy(alpha = 0.55f),
         ) {
-            Icon(
-                imageVector = Icons.Outlined.ContentCopy,
-                contentDescription = contentDescription,
-                tint = tint,
-                modifier = Modifier
-                    .padding(6.dp)
-                    .size(16.dp),
-            )
+            Box(contentAlignment = Alignment.Center) {
+                Icon(
+                    imageVector = Icons.Outlined.ContentCopy,
+                    contentDescription = contentDescription,
+                    tint = tint,
+                    modifier = Modifier.size(16.dp),
+                )
+            }
         }
     }
 }

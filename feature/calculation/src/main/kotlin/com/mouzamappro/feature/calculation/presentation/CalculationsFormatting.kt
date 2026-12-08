@@ -2,7 +2,6 @@ package com.mouzamappro.feature.calculation.presentation
 
 import com.mouzamappro.core.database.SyncStatus
 import com.mouzamappro.core.designsystem.common.BengaliNumberFormatter
-import com.mouzamappro.feature.calculation.domain.CalculationSortBy
 import java.time.Instant
 import java.time.ZoneId
 import java.time.ZonedDateTime
@@ -59,11 +58,4 @@ internal fun SyncStatus.toBengaliLabel(): String = when (this) {
     -> "অপেক্ষমাণ"
 
     SyncStatus.FAILED_NEEDS_RECOVERY -> "ত্রুটি"
-}
-
-internal fun CalculationSortBy.toBengaliChipLabel(): String = when (this) {
-    CalculationSortBy.NEWEST -> "নতুন"
-    CalculationSortBy.OLDEST -> "পুরনো"
-    CalculationSortBy.NAME_ASC -> "নাম (A-Z)"
-    CalculationSortBy.NAME_DESC -> "নাম (Z-A)"
 }

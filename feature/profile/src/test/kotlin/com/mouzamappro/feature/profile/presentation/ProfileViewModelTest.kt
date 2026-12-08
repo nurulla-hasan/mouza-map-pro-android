@@ -9,6 +9,7 @@ import com.mouzamappro.feature.profile.domain.ChangePasswordInput
 import com.mouzamappro.feature.profile.domain.ProfileRepository
 import com.mouzamappro.feature.profile.domain.UpdateProfileInput
 import com.mouzamappro.feature.profile.domain.UserProfile
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -16,6 +17,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
@@ -269,6 +271,39 @@ class ProfileViewModelTest {
 
                 cancelAndIgnoreRemainingEvents()
             }
+        }
+
+    @Test
+    fun `uploadProfileImage is ignored while saveProfile is busy`() =
+        runTest(testDispatcher) {
+            val saveGate = CompletableDeferred<Unit>()
+            val baseRepo = FakeProfileRepository(initialProfile = sampleProfile())
+            val viewModel = ProfileViewModel(
+                object : ProfileRepository by baseRepo {
+                    override suspend fun updateProfile(input: UpdateProfileInput): AppResult<UserProfile> {
+                        saveGate.await()
+                        return baseRepo.updateProfile(input)
+                    }
+                },
+            )
+            advanceUntilIdle()
+
+            viewModel.saveProfile()
+            runCurrent()
+            assertThat(viewModel.uiState.value.isSavingProfile).isTrue()
+            assertThat(viewModel.uiState.value.isBusy).isTrue()
+
+            viewModel.uploadProfileImage(
+                bytes = byteArrayOf(1, 2, 3),
+                mimeType = "image/jpeg",
+                fileName = "avatar.jpg",
+            )
+            runCurrent()
+
+            assertThat(baseRepo.uploadImageCalls).isEqualTo(0)
+
+            saveGate.complete(Unit)
+            advanceUntilIdle()
         }
 
     private fun sampleProfile(

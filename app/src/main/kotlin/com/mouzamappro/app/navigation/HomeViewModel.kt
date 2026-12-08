@@ -2,11 +2,15 @@ package com.mouzamappro.app.navigation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.mouzamappro.core.database.dao.CalculationDao
-import com.mouzamappro.core.database.entity.CalculationEntity
+import com.mouzamappro.core.common.AppError
+import com.mouzamappro.core.common.AppResult
+import com.mouzamappro.core.common.toBengaliMessage
 import com.mouzamappro.core.offline.NetworkMonitor
 import com.mouzamappro.core.offline.SessionStore
+import com.mouzamappro.feature.calculation.domain.CalculationFilter
+import com.mouzamappro.feature.calculation.domain.CalculationRecord
 import com.mouzamappro.feature.calculation.domain.CalculationRepository
+import com.mouzamappro.feature.calculation.domain.CalculationSortBy
 import com.mouzamappro.feature.surveyor.domain.PublicSurveyor
 import com.mouzamappro.feature.surveyor.domain.SurveyorFilter
 import com.mouzamappro.feature.surveyor.domain.SurveyorRepository
@@ -28,19 +32,19 @@ import javax.inject.Inject
 data class HomeUiState(
     val topSurveyors: List<PublicSurveyor> = emptyList(),
     val isLoadingSurveyors: Boolean = true,
-    val recentCalculations: List<CalculationEntity> = emptyList(),
+    val surveyorsErrorMessage: String? = null,
+    val recentCalculations: List<CalculationRecord> = emptyList(),
     val isRefreshing: Boolean = false,
 )
 
 /**
- * Coordinates live Room calculation previews and offline-first top surveyor directory data
+ * Coordinates live calculation previews and offline-first top surveyor directory data
  * for the Home dashboard tab.
  */
 @HiltViewModel
 class HomeViewModel @Inject constructor(
     private val surveyorRepository: SurveyorRepository,
     private val calculationRepository: CalculationRepository,
-    private val calculationDao: CalculationDao,
     private val sessionStore: SessionStore,
     private val networkMonitor: NetworkMonitor,
 ) : ViewModel() {
@@ -52,6 +56,7 @@ class HomeViewModel @Inject constructor(
 
     private val isInitialRefreshSettled = MutableStateFlow(false)
     private val isRefreshingState = MutableStateFlow(false)
+    private val surveyorsErrorState = MutableStateFlow<String?>(null)
     private var hasAutoRefreshed = false
     private var hasAutoRefreshedCalculations = false
 
@@ -64,15 +69,19 @@ class HomeViewModel @Inject constructor(
                 )
                 .take(HOME_TOP_ITEM_COUNT)
         },
-        calculationDao.observeAll().map { calculations ->
+        calculationRepository.observeOwnedCalculations(
+            CalculationFilter(sortBy = CalculationSortBy.NEWEST),
+        ).map { calculations ->
             calculations.take(HOME_TOP_ITEM_COUNT)
         },
         isInitialRefreshSettled,
         isRefreshingState,
-    ) { topSurveyors, recentCalculations, settled, isRefreshing ->
+        surveyorsErrorState,
+    ) { topSurveyors, recentCalculations, settled, isRefreshing, surveyorsError ->
         HomeUiState(
             topSurveyors = topSurveyors,
             isLoadingSurveyors = topSurveyors.isEmpty() && !settled,
+            surveyorsErrorMessage = surveyorsError,
             recentCalculations = recentCalculations,
             isRefreshing = isRefreshing,
         )
@@ -135,21 +144,27 @@ class HomeViewModel @Inject constructor(
 
     private suspend fun refreshSurveyorsSafely() {
         try {
-            surveyorRepository.refreshDirectory(homeSurveyorFilter)
+            when (val result = surveyorRepository.refreshDirectory(homeSurveyorFilter)) {
+                is AppResult.Success -> surveyorsErrorState.value = null
+                is AppResult.Error -> surveyorsErrorState.value = result.error.toBengaliMessage()
+            }
         } catch (ce: CancellationException) {
             throw ce
-        } catch (_: Throwable) {
-            // Fail gracefully to cached Room data
+        } catch (_: Exception) {
+            surveyorsErrorState.value = AppError.Unknown().toBengaliMessage()
         }
     }
 
     private suspend fun refreshCalculationsSafely() {
         try {
-            calculationRepository.refreshOwnedCalculations(limit = HOME_CALCULATION_QUERY_LIMIT)
+            when (calculationRepository.refreshOwnedCalculations(limit = HOME_CALCULATION_QUERY_LIMIT)) {
+                is AppResult.Success -> Unit
+                is AppResult.Error -> Unit
+            }
         } catch (ce: CancellationException) {
             throw ce
-        } catch (_: Throwable) {
-            // Fail gracefully to cached Room data
+        } catch (_: Exception) {
+            // Fail gracefully to cached repository data
         }
     }
 

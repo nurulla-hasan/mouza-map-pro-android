@@ -20,7 +20,10 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -73,8 +76,15 @@ fun ManualCheckoutSheet(
         }
     }
 
+    val isSubmittingState by rememberUpdatedState(uiState.isSubmitting)
+    val sheetState = rememberModalBottomSheetState(
+        skipPartiallyExpanded = true,
+        confirmValueChange = { !isSubmittingState },
+    )
+
     Sheet(
         onDismissRequest = onDismiss,
+        sheetState = sheetState,
         title = "ম্যানুয়াল পেমেন্ট চেকআউট",
         description = "বিকাশ, নগদ বা রকেটের মাধ্যমে পেমেন্ট করে প্রো অ্যাক্সেস চালু করুন।",
     ) {
@@ -150,7 +160,9 @@ fun ManualCheckoutSheet(
                             .weight(1f)
                             .defaultMinSize(minHeight = 48.dp)
                             .clip(MmpRadius.shapeMd)
-                            .clickable { onSelectMethod(method) },
+                            .clickable(enabled = !uiState.isSubmitting) {
+                                onSelectMethod(method)
+                            },
                         shape = MmpRadius.shapeMd,
                         color = if (isSelected) colors.primary.copy(alpha = 0.12f) else colors.card,
                         contentColor = if (isSelected) colors.primary else colors.mutedForeground,
@@ -229,7 +241,7 @@ fun ManualCheckoutSheet(
                         ) {
                             Icon(
                                 imageVector = Icons.Outlined.ContentCopy,
-                                contentDescription = "নম্বর কপি করুন",
+                                contentDescription = null,
                                 tint = colors.primary,
                                 modifier = Modifier.size(15.dp),
                             )

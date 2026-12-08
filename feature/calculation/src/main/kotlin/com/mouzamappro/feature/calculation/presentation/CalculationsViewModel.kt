@@ -17,6 +17,7 @@ import com.mouzamappro.feature.calculation.domain.MeasurementStats
 import com.mouzamappro.feature.calculation.domain.UpdateCalculationInput
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
@@ -48,6 +49,7 @@ data class CalculationsUiState(
     val filter: CalculationFilter = CalculationFilter(),
     val ownedCalculations: List<CalculationRecord> = emptyList(),
     val sharedCalculations: List<CalculationRecord> = emptyList(),
+    val displayedCalculations: List<CalculationRecord> = emptyList(),
     val stats: MeasurementStats? = null,
     val pendingSyncCount: Int = 0,
     val isOnline: Boolean = true,
@@ -60,12 +62,6 @@ data class CalculationsUiState(
     val pendingDeleteCalculation: CalculationRecord? = null,
     val isDeleting: Boolean = false,
 ) {
-    val displayedCalculations: List<CalculationRecord>
-        get() = when (scope) {
-            CalculationScope.OWNED -> ownedCalculations
-            CalculationScope.SHARED_WITH_ME -> filterAndSortShared(sharedCalculations, filter)
-        }
-
     val hasActiveFilters: Boolean
         get() = filter.searchTerm.isNotBlank() || filter.sortBy != CalculationSortBy.NEWEST
 
@@ -74,30 +70,6 @@ data class CalculationsUiState(
 
     val totalPlotsCount: Int
         get() = maxOf(stats?.plotsCompleted ?: 0, ownedCalculations.sumOf { it.plots.size })
-
-    private companion object {
-        fun filterAndSortShared(
-            items: List<CalculationRecord>,
-            filter: CalculationFilter,
-        ): List<CalculationRecord> {
-            val query = filter.searchTerm.trim()
-            val filtered = if (query.isEmpty()) {
-                items
-            } else {
-                items.filter { record ->
-                    record.name.contains(query, ignoreCase = true) ||
-                        (record.mapName?.contains(query, ignoreCase = true) == true) ||
-                        (record.sharedBy?.name?.contains(query, ignoreCase = true) == true)
-                }
-            }
-            return when (filter.sortBy) {
-                CalculationSortBy.NEWEST -> filtered.sortedByDescending { it.updatedAt }
-                CalculationSortBy.OLDEST -> filtered.sortedBy { it.updatedAt }
-                CalculationSortBy.NAME_ASC -> filtered.sortedBy { it.name.lowercase() }
-                CalculationSortBy.NAME_DESC -> filtered.sortedByDescending { it.name.lowercase() }
-            }
-        }
-    }
 }
 
 /** One-shot events emitted by [CalculationsViewModel]. */
@@ -139,6 +111,7 @@ class CalculationsViewModel @Inject constructor(
 
     private var isAuthenticatedFlag = false
     private var hasAutoRefreshed = false
+    private var detailJob: Job? = null
 
     val uiState: StateFlow<CalculationsUiState> = combine(
         _scope,
@@ -160,12 +133,17 @@ class CalculationsViewModel @Inject constructor(
         val pendingCount = values[5] as Int
         val isOnline = values[6] as Boolean
         val transient = values[7] as TransientCalculationsState
+        val displayed = when (scope) {
+            CalculationScope.OWNED -> owned
+            CalculationScope.SHARED_WITH_ME -> filterAndSortShared(shared, filter)
+        }
 
         CalculationsUiState(
             scope = scope,
             filter = filter,
             ownedCalculations = owned,
             sharedCalculations = shared,
+            displayedCalculations = displayed,
             stats = stats,
             pendingSyncCount = pendingCount,
             isOnline = isOnline,
@@ -208,6 +186,8 @@ class CalculationsViewModel @Inject constructor(
             }
         } else {
             hasAutoRefreshed = false
+            detailJob?.cancel()
+            detailJob = null
             _transient.value = TransientCalculationsState()
         }
     }
@@ -298,29 +278,38 @@ class CalculationsViewModel @Inject constructor(
     }
 
     fun openDetail(calculation: CalculationRecord) {
+        detailJob?.cancel()
         _transient.update {
             it.copy(detailCalculation = calculation, isLoadingDetail = true)
         }
-        viewModelScope.launch {
+        detailJob = viewModelScope.launch {
             when (val result = repository.getCalculationDetail(calculation.resolvedId)) {
                 is AppResult.Success -> {
                     _transient.update { state ->
                         if (state.detailCalculation?.localId == calculation.localId) {
                             state.copy(detailCalculation = result.data, isLoadingDetail = false)
                         } else {
-                            state.copy(isLoadingDetail = false)
+                            state
                         }
                     }
                 }
 
                 is AppResult.Error -> {
-                    _transient.update { it.copy(isLoadingDetail = false) }
+                    _transient.update { state ->
+                        if (state.detailCalculation?.localId == calculation.localId) {
+                            state.copy(isLoadingDetail = false)
+                        } else {
+                            state
+                        }
+                    }
                 }
             }
         }
     }
 
     fun dismissDetail() {
+        detailJob?.cancel()
+        detailJob = null
         _transient.update { it.copy(detailCalculation = null, isLoadingDetail = false) }
     }
 
@@ -509,15 +498,16 @@ class CalculationsViewModel @Inject constructor(
             when (result) {
                 is AppResult.Success -> {
                     _transient.update { state ->
-                        val closedDetail = if (state.detailCalculation?.localId == target.localId) {
-                            null
-                        } else {
-                            state.detailCalculation
+                        val isClosingOpenDetail = state.detailCalculation?.localId == target.localId
+                        if (isClosingOpenDetail) {
+                            detailJob?.cancel()
+                            detailJob = null
                         }
                         state.copy(
                             pendingDeleteCalculation = null,
                             isDeleting = false,
-                            detailCalculation = closedDetail,
+                            detailCalculation = if (isClosingOpenDetail) null else state.detailCalculation,
+                            isLoadingDetail = if (isClosingOpenDetail) false else state.isLoadingDetail,
                         )
                     }
                     _effects.trySend(
@@ -544,6 +534,28 @@ class CalculationsViewModel @Inject constructor(
                     )
                 }
             }
+        }
+    }
+
+    private fun filterAndSortShared(
+        items: List<CalculationRecord>,
+        filter: CalculationFilter,
+    ): List<CalculationRecord> {
+        val query = filter.searchTerm.trim()
+        val filtered = if (query.isEmpty()) {
+            items
+        } else {
+            items.filter { record ->
+                record.name.contains(query, ignoreCase = true) ||
+                    (record.mapName?.contains(query, ignoreCase = true) == true) ||
+                    (record.sharedBy?.name?.contains(query, ignoreCase = true) == true)
+            }
+        }
+        return when (filter.sortBy) {
+            CalculationSortBy.NEWEST -> filtered.sortedByDescending { it.updatedAt }
+            CalculationSortBy.OLDEST -> filtered.sortedBy { it.updatedAt }
+            CalculationSortBy.NAME_ASC -> filtered.sortedBy { it.name.lowercase() }
+            CalculationSortBy.NAME_DESC -> filtered.sortedByDescending { it.name.lowercase() }
         }
     }
 }

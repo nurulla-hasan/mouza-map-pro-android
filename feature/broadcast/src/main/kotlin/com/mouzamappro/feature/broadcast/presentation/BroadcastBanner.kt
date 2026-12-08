@@ -99,7 +99,7 @@ fun BroadcastBanner(
 
             IconButton(
                 onClick = onDismiss,
-                modifier = Modifier.size(40.dp),
+                modifier = Modifier.size(48.dp),
             ) {
                 Icon(
                     imageVector = MmpIcons.X,

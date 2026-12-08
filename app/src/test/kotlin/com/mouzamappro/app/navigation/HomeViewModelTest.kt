@@ -1,10 +1,10 @@
 package com.mouzamappro.app.navigation
 
 import com.google.common.truth.Truth.assertThat
+import com.mouzamappro.core.common.AppError
 import com.mouzamappro.core.common.AppResult
+import com.mouzamappro.core.common.toBengaliMessage
 import com.mouzamappro.core.database.SyncStatus
-import com.mouzamappro.core.database.dao.CalculationDao
-import com.mouzamappro.core.database.entity.CalculationEntity
 import com.mouzamappro.core.offline.NetworkMonitor
 import com.mouzamappro.core.offline.SessionData
 import com.mouzamappro.core.offline.SessionStore
@@ -70,13 +70,11 @@ class HomeViewModelTest {
                 testSurveyor(id = "5", name = "যাচাইকৃত ৪.২", isVerified = true, rating = 4.2),
             ),
         )
-        val calculationDao = FakeCalculationDao()
         val networkMonitor = FakeNetworkMonitor(initialOnline = false)
 
         val viewModel = HomeViewModel(
             surveyorRepository = repository,
             calculationRepository = FakeHomeCalculationRepository(),
-            calculationDao = calculationDao,
             sessionStore = FakeHomeSessionStore(),
             networkMonitor = networkMonitor,
         )
@@ -87,6 +85,7 @@ class HomeViewModelTest {
         val state = viewModel.uiState.value
         assertThat(state.topSurveyors.map { it.id }).containsExactly("3", "2", "5").inOrder()
         assertThat(state.isLoadingSurveyors).isFalse()
+        assertThat(state.surveyorsErrorMessage).isNull()
         assertThat(repository.observedFilters).containsExactly(
             SurveyorFilter(sortBy = SurveyorSortBy.RATING_DESC, limit = 6),
         )
@@ -95,9 +94,9 @@ class HomeViewModelTest {
     }
 
     @Test
-    fun `emits top 3 recent calculations from CalculationDao`() = runTest(testDispatcher) {
+    fun `emits top 3 recent calculations from CalculationRepository`() = runTest(testDispatcher) {
         val repository = FakeSurveyorRepository()
-        val calculationDao = FakeCalculationDao(
+        val calcRepo = FakeHomeCalculationRepository(
             initialCalculations = listOf(
                 testCalculation(localId = "c1", name = "দাগ ১০১", updatedAt = 400L),
                 testCalculation(localId = "c2", name = "দাগ ১০২", updatedAt = 300L),
@@ -109,8 +108,7 @@ class HomeViewModelTest {
 
         val viewModel = HomeViewModel(
             surveyorRepository = repository,
-            calculationRepository = FakeHomeCalculationRepository(),
-            calculationDao = calculationDao,
+            calculationRepository = calcRepo,
             sessionStore = FakeHomeSessionStore(),
             networkMonitor = networkMonitor,
         )
@@ -122,6 +120,9 @@ class HomeViewModelTest {
         assertThat(state.recentCalculations.map { it.localId })
             .containsExactly("c1", "c2", "c3")
             .inOrder()
+        assertThat(calcRepo.observedFilters).containsExactly(
+            CalculationFilter(sortBy = CalculationSortBy.NEWEST),
+        )
 
         collectJob.cancel()
     }
@@ -135,7 +136,6 @@ class HomeViewModelTest {
             val offlineVm = HomeViewModel(
                 surveyorRepository = offlineRepo,
                 calculationRepository = FakeHomeCalculationRepository(),
-                calculationDao = FakeCalculationDao(),
                 sessionStore = FakeHomeSessionStore(),
                 networkMonitor = offlineMonitor,
             )
@@ -145,6 +145,7 @@ class HomeViewModelTest {
 
             assertThat(offlineRepo.refreshFilters).isEmpty()
             assertThat(offlineVm.uiState.value.isLoadingSurveyors).isFalse()
+            assertThat(offlineVm.uiState.value.surveyorsErrorMessage).isNull()
 
             // Transitioning online later triggers the automatic initial refresh once
             offlineMonitor.setOnline(true)
@@ -164,7 +165,6 @@ class HomeViewModelTest {
             val onlineVm = HomeViewModel(
                 surveyorRepository = onlineRepo,
                 calculationRepository = FakeHomeCalculationRepository(),
-                calculationDao = FakeCalculationDao(),
                 sessionStore = FakeHomeSessionStore(),
                 networkMonitor = onlineMonitor,
             )
@@ -180,6 +180,37 @@ class HomeViewModelTest {
         }
 
     @Test
+    fun `tracks surveyor error message separately from empty state and clears on success`() =
+        runTest(testDispatcher) {
+            val error = AppError.ServerError(statusCode = 500)
+            val surveyorRepo = FakeSurveyorRepository(
+                nextRefreshResult = AppResult.Error(error),
+            )
+            val networkMonitor = FakeNetworkMonitor(initialOnline = true)
+
+            val vm = HomeViewModel(
+                surveyorRepository = surveyorRepo,
+                calculationRepository = FakeHomeCalculationRepository(),
+                sessionStore = FakeHomeSessionStore(),
+                networkMonitor = networkMonitor,
+            )
+
+            val job = backgroundScope.launch { vm.uiState.collect() }
+            advanceUntilIdle()
+
+            assertThat(vm.uiState.value.topSurveyors).isEmpty()
+            assertThat(vm.uiState.value.isLoadingSurveyors).isFalse()
+            assertThat(vm.uiState.value.surveyorsErrorMessage).isEqualTo(error.toBengaliMessage())
+
+            surveyorRepo.nextRefreshResult = AppResult.Success(emptyList())
+            vm.refresh()
+            advanceUntilIdle()
+
+            assertThat(vm.uiState.value.surveyorsErrorMessage).isNull()
+            job.cancel()
+        }
+
+    @Test
     fun `refreshes owned calculations silently only when authenticated and online`() =
         runTest(testDispatcher) {
             val calcRepo = FakeHomeCalculationRepository()
@@ -189,7 +220,6 @@ class HomeViewModelTest {
             val vm = HomeViewModel(
                 surveyorRepository = FakeSurveyorRepository(),
                 calculationRepository = calcRepo,
-                calculationDao = FakeCalculationDao(),
                 sessionStore = sessionStore,
                 networkMonitor = networkMonitor,
             )
@@ -238,7 +268,7 @@ class HomeViewModelTest {
         localId: String,
         name: String,
         updatedAt: Long,
-    ) = CalculationEntity(
+    ) = CalculationRecord(
         localId = localId,
         name = name,
         mapName = "জমি পরিমাপ",
@@ -260,51 +290,9 @@ private class FakeNetworkMonitor(initialOnline: Boolean) : NetworkMonitor {
     }
 }
 
-private class FakeCalculationDao(
-    initialCalculations: List<CalculationEntity> = emptyList(),
-) : CalculationDao {
-    private val items = MutableStateFlow(initialCalculations)
-
-    override fun observeAll(): Flow<List<CalculationEntity>> =
-        items.map { list ->
-            list.filter { it.syncStatus != SyncStatus.PENDING_DELETE }
-                .sortedByDescending { it.updatedAt }
-        }
-
-    override fun observeByLocalId(localId: String): Flow<CalculationEntity?> =
-        items.map { list -> list.firstOrNull { it.localId == localId } }
-
-    override suspend fun getSynced(): List<CalculationEntity> =
-        items.value.filter { it.syncStatus == SyncStatus.SYNCED }
-
-    override suspend fun getByLocalId(localId: String): CalculationEntity? =
-        items.value.firstOrNull { it.localId == localId }
-
-    override suspend fun getByServerId(serverId: String): CalculationEntity? =
-        items.value.firstOrNull { it.serverId == serverId }
-
-    override suspend fun upsert(calculation: CalculationEntity) {
-        items.value = items.value.filterNot { it.localId == calculation.localId } + calculation
-    }
-
-    override suspend fun upsertAll(calculations: List<CalculationEntity>) {
-        calculations.forEach { upsert(it) }
-    }
-
-    override suspend fun updateSyncStatus(
-        localId: String,
-        syncStatus: SyncStatus,
-        serverId: String?,
-        updatedAt: Long,
-    ) = Unit
-
-    override suspend fun deleteByLocalId(localId: String) {
-        items.value = items.value.filterNot { it.localId == localId }
-    }
-}
-
 private class FakeSurveyorRepository(
     initialSurveyors: List<PublicSurveyor> = emptyList(),
+    var nextRefreshResult: AppResult<List<PublicSurveyor>>? = null,
 ) : SurveyorRepository {
     private val directory = MutableStateFlow(initialSurveyors)
     val observedFilters = mutableListOf<SurveyorFilter>()
@@ -317,7 +305,7 @@ private class FakeSurveyorRepository(
 
     override suspend fun refreshDirectory(filter: SurveyorFilter): AppResult<List<PublicSurveyor>> {
         refreshFilters += filter
-        return AppResult.Success(directory.value)
+        return nextRefreshResult ?: AppResult.Success(directory.value)
     }
 
     override suspend fun getSurveyorBySlug(slug: String): AppResult<PublicSurveyor> =
@@ -381,11 +369,20 @@ private class FakeHomeSessionStore(authenticated: Boolean = false) : SessionStor
     }
 }
 
-private class FakeHomeCalculationRepository : CalculationRepository {
+private class FakeHomeCalculationRepository(
+    initialCalculations: List<CalculationRecord> = emptyList(),
+) : CalculationRepository {
+    private val ownedCalculations = MutableStateFlow(initialCalculations)
+    val observedFilters = mutableListOf<CalculationFilter>()
     val refreshLimits = mutableListOf<Int>()
 
-    override fun observeOwnedCalculations(filter: CalculationFilter): Flow<List<CalculationRecord>> =
-        MutableStateFlow(emptyList())
+    override fun observeOwnedCalculations(filter: CalculationFilter): Flow<List<CalculationRecord>> {
+        observedFilters += filter
+        return ownedCalculations.map { list ->
+            list.filter { it.syncStatus != SyncStatus.PENDING_DELETE }
+                .sortedByDescending { it.updatedAt }
+        }
+    }
 
     override fun observeSharedWithMe(): Flow<List<CalculationRecord>> = MutableStateFlow(emptyList())
 

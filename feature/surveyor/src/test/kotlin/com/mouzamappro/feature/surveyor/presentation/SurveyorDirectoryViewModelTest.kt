@@ -161,6 +161,39 @@ class SurveyorDirectoryViewModelTest {
         }
     }
 
+    @Test
+    fun `tracks metadata failure and clears error on retryMetadata`() = runTest(testDispatcher) {
+        val networkError = AppError.NetworkError("offline")
+        repository.refreshDistrictsResult = AppResult.Error(networkError)
+        repository.refreshServicesResult = AppResult.Error(networkError)
+
+        val viewModel = SurveyorDirectoryViewModel(repository)
+
+        viewModel.uiState.test {
+            advanceUntilIdle()
+            val failedState = expectMostRecentItem()
+            assertThat(failedState.isMetadataLoading).isFalse()
+            assertThat(failedState.metadataErrorMessageBn).isEqualTo(networkError.toBengaliMessage())
+            assertThat(failedState.districts).isEmpty()
+            assertThat(failedState.services).isEmpty()
+
+            val districts = listOf(DistrictOption(id = "d1", name = "ঢাকা", slug = "dhaka"))
+            val services = listOf(ServiceCategory(id = "c1", name = "জমি পরিমাপ", slug = "land-survey"))
+            repository.refreshDistrictsResult = AppResult.Success(districts)
+            repository.refreshServicesResult = AppResult.Success(services)
+
+            viewModel.retryMetadata()
+            advanceUntilIdle()
+            val recoveredState = expectMostRecentItem()
+            assertThat(recoveredState.isMetadataLoading).isFalse()
+            assertThat(recoveredState.metadataErrorMessageBn).isNull()
+            assertThat(recoveredState.districts).isEqualTo(districts)
+            assertThat(recoveredState.services).isEqualTo(services)
+
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
     private fun sampleSurveyor(
         id: String,
         name: String,

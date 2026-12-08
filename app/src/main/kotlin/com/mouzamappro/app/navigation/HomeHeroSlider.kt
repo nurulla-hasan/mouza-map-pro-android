@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -55,11 +56,13 @@ internal data class HomeHeroSlide(
     val ctaLabel: String,
     val icon: ImageVector,
     val accent: Color,
+    val accentForeground: Color,
+    val eyebrowVariant: BadgeVariant,
     val badgeText: String?,
     val badgeVariant: BadgeVariant,
 )
 
-private val HeroSlideHeight = 144.dp
+private val HeroSlideMinHeight = 144.dp
 private const val HeroAutoAdvanceMillis = 5_000L
 
 /**
@@ -131,7 +134,7 @@ private fun HeroPageIndicator(
             )
             Box(
                 modifier = Modifier
-                    .padding(horizontal = 2.dp)
+                    .padding(horizontal = MmpSpacing.xs / 2)
                     .height(6.dp)
                     .width(indicatorWidth)
                     .clip(CircleShape)
@@ -156,15 +159,22 @@ private fun HeroSlideCard(
         onClick = onClick,
         modifier = modifier
             .fillMaxWidth()
-            .height(HeroSlideHeight),
+            .heightIn(min = HeroSlideMinHeight),
         shape = MmpRadius.shapeLg,
         color = colors.card,
         contentColor = colors.cardForeground,
         border = BorderStroke(1.dp, slide.accent.copy(alpha = 0.34f)),
         shadowElevation = if (colors.isDark) 0.dp else 2.dp,
     ) {
-        Box(modifier = Modifier.fillMaxSize()) {
-            HeroSlideArtwork(accent = slide.accent)
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = HeroSlideMinHeight),
+        ) {
+            HeroSlideArtwork(
+                accent = slide.accent,
+                modifier = Modifier.matchParentSize(),
+            )
 
             Icon(
                 imageVector = slide.icon,
@@ -178,8 +188,9 @@ private fun HeroSlideCard(
 
             Column(
                 modifier = Modifier
-                    .fillMaxSize()
-                    .padding(12.dp),
+                    .fillMaxWidth()
+                    .heightIn(min = HeroSlideMinHeight)
+                    .padding(MmpSpacing.md),
                 verticalArrangement = Arrangement.SpaceBetween,
             ) {
                 Row(
@@ -187,35 +198,12 @@ private fun HeroSlideCard(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
-                    Surface(
-                        shape = MmpRadius.shapeSm,
-                        color = slide.accent.copy(alpha = if (colors.isDark) 0.22f else 0.14f),
-                        contentColor = slide.accent,
-                        border = BorderStroke(1.dp, slide.accent.copy(alpha = 0.28f)),
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(
-                                horizontal = MmpSpacing.sm,
-                                vertical = 3.dp,
-                            ),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp),
-                        ) {
-                            Icon(
-                                imageVector = slide.icon,
-                                contentDescription = null,
-                                tint = slide.accent,
-                                modifier = Modifier.size(12.dp),
-                            )
-                            Text(
-                                text = slide.eyebrow,
-                                style = typography.labelMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = slide.accent,
-                                maxLines = 1,
-                            )
-                        }
-                    }
+                    Badge(
+                        text = slide.eyebrow,
+                        variant = slide.eyebrowVariant,
+                        size = BadgeSize.Default,
+                        leadingIcon = slide.icon,
+                    )
 
                     val badgeText = slide.badgeText
                     if (badgeText != null) {
@@ -227,7 +215,7 @@ private fun HeroSlideCard(
                     }
                 }
 
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(MmpSpacing.xs)) {
                     Text(
                         text = slide.title,
                         style = typography.titleLarge,
@@ -243,14 +231,17 @@ private fun HeroSlideCard(
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
-                    Spacer(modifier = Modifier.height(4.dp))
+                    Spacer(modifier = Modifier.height(MmpSpacing.xs))
                     Surface(
                         shape = MmpRadius.shapeMd,
                         color = slide.accent,
-                        contentColor = colors.primaryForeground,
+                        contentColor = slide.accentForeground,
                     ) {
                         Row(
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                            modifier = Modifier.padding(
+                                horizontal = MmpSpacing.sm,
+                                vertical = MmpSpacing.xs,
+                            ),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(MmpSpacing.xs),
                         ) {
@@ -258,13 +249,13 @@ private fun HeroSlideCard(
                                 text = slide.ctaLabel,
                                 style = typography.labelMedium,
                                 fontWeight = FontWeight.Bold,
-                                color = colors.primaryForeground,
+                                color = slide.accentForeground,
                                 maxLines = 1,
                             )
                             Icon(
                                 imageVector = MmpIcons.ArrowUpRight,
                                 contentDescription = null,
-                                tint = colors.primaryForeground,
+                                tint = slide.accentForeground,
                                 modifier = Modifier.size(13.dp),
                             )
                         }
@@ -276,12 +267,12 @@ private fun HeroSlideCard(
 }
 
 @Composable
-private fun HeroSlideArtwork(accent: Color) {
-    val colors = MmpTheme.colors
-
+private fun HeroSlideArtwork(
+    accent: Color,
+    modifier: Modifier = Modifier,
+) {
     Box(
-        modifier = Modifier
-            .fillMaxSize()
+        modifier = modifier
             .background(
                 Brush.linearGradient(
                     colors = listOf(

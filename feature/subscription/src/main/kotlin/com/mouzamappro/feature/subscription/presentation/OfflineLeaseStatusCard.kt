@@ -194,9 +194,7 @@ fun OfflineLeaseStatusCard(
                     enabled = isOnline && !isRefreshing,
                     loading = isRefreshing,
                     leadingIcon = Icons.Outlined.Refresh,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .defaultMinSize(minHeight = 48.dp),
+                    modifier = Modifier.fillMaxWidth(),
                     onClick = onRefreshClick,
                 )
             }

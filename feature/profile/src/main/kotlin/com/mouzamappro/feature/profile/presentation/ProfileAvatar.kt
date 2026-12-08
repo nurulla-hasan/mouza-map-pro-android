@@ -112,13 +112,13 @@ fun ProfileAvatar(
                 modifier = Modifier
                     .fillMaxSize()
                     .clip(CircleShape)
-                    .background(colors.sheetInk.copy(alpha = 0.45f)),
+                    .background(colors.background.copy(alpha = 0.72f)),
                 contentAlignment = Alignment.Center,
             ) {
                 CircularProgressIndicator(
                     modifier = Modifier.size((size * 0.36f).coerceAtLeast(18.dp)),
                     strokeWidth = 2.dp,
-                    color = colors.primaryForeground,
+                    color = colors.primary,
                 )
             }
         }

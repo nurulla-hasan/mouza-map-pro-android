@@ -9,6 +9,7 @@ import com.mouzamappro.feature.auth.data.GoogleAuthCallbackCoordinator
 import com.mouzamappro.feature.auth.data.GooglePkceHelper
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -153,6 +154,127 @@ class LoginViewModelTest {
             assertThat(state.isGoogleLoading).isFalse()
             assertThat(state.generalError)
                 .isEqualTo("গুগল সাইন-ইন সম্পন্ন করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।")
+        }
+
+    @Test
+    fun `idle LoginViewModel does not consume Google callback initiated by RegisterViewModel`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            var loginExchangeCount = 0
+            var registerExchangeCount = 0
+            var registerExchangedCode: String? = null
+            val coordinator = GoogleAuthCallbackCoordinator()
+            val loginViewModel = createViewModel(
+                repository = FakeAuthRepository().apply {
+                    googleExchangeHandler = { _, _ ->
+                        loginExchangeCount++
+                        AppResult.Success(FakeAuthRepository.sampleUser(email = "login@mouza.bd"))
+                    }
+                },
+                coordinator = coordinator,
+            )
+            val registerViewModel = RegisterViewModel(
+                authRepository = FakeAuthRepository().apply {
+                    googleExchangeHandler = { code, _ ->
+                        registerExchangeCount++
+                        registerExchangedCode = code
+                        AppResult.Success(FakeAuthRepository.sampleUser(email = "reg@mouza.bd"))
+                    }
+                },
+                googleAuthCallbackCoordinator = coordinator,
+                apiBaseUrl = "https://api.mouzamap.pro/api/v1",
+                savedStateHandle = SavedStateHandle(),
+            )
+
+            registerViewModel.onAction(RegisterAction.StartGoogleLogin)
+            runCurrent()
+            assertThat(loginViewModel.uiState.value.isGoogleLoading).isFalse()
+            assertThat(registerViewModel.uiState.value.isGoogleLoading).isTrue()
+
+            coordinator.dispatchCallback(code = "reg-code-77", error = null)
+            advanceUntilIdle()
+
+            assertThat(loginExchangeCount).isEqualTo(0)
+            assertThat(registerExchangeCount).isEqualTo(1)
+            assertThat(registerExchangedCode).isEqualTo("reg-code-77")
+            assertThat(registerViewModel.uiState.value.isGoogleLoading).isFalse()
+            assertThat(loginViewModel.uiState.value.generalError).isNull()
+        }
+
+    @Test
+    fun `GoogleAuthResumed clears stuck isGoogleLoading when no callback arrived`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            val coordinator = GoogleAuthCallbackCoordinator()
+            val viewModel = createViewModel(coordinator = coordinator)
+
+            viewModel.onAction(LoginAction.StartGoogleLogin)
+            runCurrent()
+            assertThat(viewModel.uiState.value.isGoogleLoading).isTrue()
+
+            viewModel.onAction(LoginAction.GoogleAuthResumed)
+            advanceUntilIdle()
+
+            assertThat(viewModel.uiState.value.isGoogleLoading).isFalse()
+            assertThat(coordinator.consumePendingCodeVerifier()).isNull()
+        }
+
+    @Test
+    fun `GoogleAuthResumed keeps loading when callback is already queued`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            val gate = CompletableDeferred<Unit>()
+            val coordinator = GoogleAuthCallbackCoordinator()
+            val repository = FakeAuthRepository().apply {
+                googleExchangeHandler = { _, _ ->
+                    gate.await()
+                    AppResult.Success(FakeAuthRepository.sampleUser())
+                }
+            }
+            val viewModel = createViewModel(repository = repository, coordinator = coordinator)
+
+            viewModel.onAction(LoginAction.StartGoogleLogin)
+            runCurrent()
+            coordinator.dispatchCallback(code = "code-123", error = null)
+
+            // Resume fires before collector processes queued callback
+            viewModel.onAction(LoginAction.GoogleAuthResumed)
+            assertThat(viewModel.uiState.value.isGoogleLoading).isTrue()
+
+            runCurrent()
+            gate.complete(Unit)
+            advanceUntilIdle()
+            assertThat(viewModel.uiState.value.isGoogleLoading).isFalse()
+        }
+
+    @Test
+    fun `GoogleAuthResumed grace window preserves pending flow when callback arrives shortly after ON_RESUME`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            var exchangedCode: String? = null
+            val coordinator = GoogleAuthCallbackCoordinator()
+            val repository = FakeAuthRepository().apply {
+                googleExchangeHandler = { code, _ ->
+                    exchangedCode = code
+                    AppResult.Success(FakeAuthRepository.sampleUser(email = "late@mouza.bd"))
+                }
+            }
+            val viewModel = createViewModel(repository = repository, coordinator = coordinator)
+
+            viewModel.effects.test {
+                viewModel.onAction(LoginAction.StartGoogleLogin)
+                runCurrent()
+                awaitItem() // LaunchGoogleAuth
+
+                // ON_RESUME fires slightly before onNewIntent delivers the callback
+                viewModel.onAction(LoginAction.GoogleAuthResumed)
+                advanceTimeBy(150L)
+                assertThat(viewModel.uiState.value.isGoogleLoading).isTrue()
+
+                coordinator.dispatchCallback(code = "late-code-55", error = null)
+                advanceUntilIdle()
+
+                assertThat(exchangedCode).isEqualTo("late-code-55")
+                assertThat(viewModel.uiState.value.isGoogleLoading).isFalse()
+                assertThat(awaitItem()).isInstanceOf(LoginEffect.NavigateAuthenticated::class.java)
+                cancelAndIgnoreRemainingEvents()
+            }
         }
 
     private fun createViewModel(

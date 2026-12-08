@@ -193,6 +193,7 @@ class PricingViewModel @Inject constructor(
     }
 
     fun onDismissCheckoutSheet() {
+        if (_localState.value.isSubmitting) return
         _localState.update {
             it.copy(
                 selectedPlan = null,
@@ -204,6 +205,7 @@ class PricingViewModel @Inject constructor(
     }
 
     fun onSelectPaymentMethod(method: PaymentMethod) {
+        if (_localState.value.isSubmitting) return
         _localState.update { it.copy(selectedMethod = method, submitError = null) }
     }
 

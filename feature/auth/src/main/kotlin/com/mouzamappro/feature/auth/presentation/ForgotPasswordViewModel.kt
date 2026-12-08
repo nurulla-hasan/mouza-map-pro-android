@@ -290,7 +290,10 @@ class ForgotPasswordViewModel @Inject constructor(
     }
 
     private fun stepBack() {
-        when (_uiState.value.step) {
+        val current = _uiState.value
+        if (current.isSubmitting || current.isResending) return
+
+        when (current.step) {
             ForgotPasswordStep.ResetPassword -> {
                 _uiState.update {
                     it.copy(

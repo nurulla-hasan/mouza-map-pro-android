@@ -31,6 +31,7 @@ import com.mouzamappro.core.designsystem.ui.ButtonSize
 import com.mouzamappro.core.designsystem.ui.ButtonVariant
 import com.mouzamappro.core.designsystem.ui.Card
 import com.mouzamappro.core.designsystem.ui.CardVariant
+import com.mouzamappro.core.designsystem.ui.Progress
 import com.mouzamappro.core.designsystem.ui.Skeleton
 import com.mouzamappro.core.designsystem.ui.SnackbarTone
 import com.mouzamappro.core.designsystem.ui.showAppSnackbar
@@ -118,6 +119,10 @@ fun ManageSurveyorProfileScreen(
             }
 
             else -> {
+                if (uiState.isLoadingProfile) {
+                    Progress(modifier = Modifier.fillMaxWidth())
+                }
+
                 SurveyorVerificationStatusBanner(
                     application = application,
                     onViewPublicProfile = onViewPublicProfile,
@@ -128,7 +133,7 @@ fun ManageSurveyorProfileScreen(
                     SurveyorValidationErrorBanner(message = bannerError)
                 }
 
-                val formEnabled = !uiState.isSubmitting
+                val formEnabled = !uiState.isLoadingProfile && !uiState.isSubmitting
                 SurveyorBasicDetailsSection(
                     headline = uiState.headline,
                     bio = uiState.bio,
@@ -148,6 +153,8 @@ fun ManageSurveyorProfileScreen(
                     onAddOrUpdateArea = viewModel::addOrUpdateServiceArea,
                     onRemoveArea = viewModel::removeServiceArea,
                     onRetryMetadata = viewModel::refreshMetadata,
+                    isLoadingMetadata = uiState.isLoadingMetadata,
+                    metadataErrorBn = uiState.metadataErrorBn,
                 )
 
                 ServicePricingBuilderSection(
@@ -158,6 +165,8 @@ fun ManageSurveyorProfileScreen(
                     onToggleService = viewModel::toggleService,
                     onPriceChanged = viewModel::onServicePriceChanged,
                     onRetryMetadata = viewModel::refreshMetadata,
+                    isLoadingMetadata = uiState.isLoadingMetadata,
+                    metadataErrorBn = uiState.metadataErrorBn,
                 )
 
                 CertificateUploadSection(
@@ -185,7 +194,9 @@ fun ManageSurveyorProfileScreen(
                     size = ButtonSize.Xl,
                     leadingIcon = Icons.Outlined.Save,
                     loading = uiState.isSubmitting,
-                    enabled = !uiState.isUploadingCertificate && !uiState.isDeletingCertificate,
+                    enabled = !uiState.isLoadingProfile &&
+                        !uiState.isUploadingCertificate &&
+                        !uiState.isDeletingCertificate,
                     modifier = Modifier.fillMaxWidth(),
                     onClick = viewModel::submitProfileUpdate,
                 )

@@ -1,18 +1,14 @@
 package com.mouzamappro.feature.tool.unitconverter.presentation
 
+import android.content.ActivityNotFoundException
 import android.content.Intent
-import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -20,12 +16,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.mouzamappro.core.designsystem.common.PagePadding
+import com.mouzamappro.core.designsystem.common.PageWrapper
+import com.mouzamappro.core.designsystem.common.ScreenScaffold
 import com.mouzamappro.core.designsystem.common.TopBar
 import com.mouzamappro.core.designsystem.icon.MmpIcons
 import com.mouzamappro.core.designsystem.theme.MmpSpacing
-import com.mouzamappro.core.designsystem.theme.MmpTheme
 import com.mouzamappro.core.designsystem.ui.Button
 import com.mouzamappro.core.designsystem.ui.ButtonSize
 import com.mouzamappro.core.designsystem.ui.ButtonVariant
@@ -50,7 +49,6 @@ fun UnitConverterScreen(
     viewModel: UnitConverterViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val colors = MmpTheme.colors
     @Suppress("DEPRECATION")
     val clipboardManager = LocalClipboardManager.current
     val context = LocalContext.current
@@ -69,9 +67,11 @@ fun UnitConverterScreen(
                         putExtra(Intent.EXTRA_TEXT, effect.text)
                     }
                     val chooser = Intent.createChooser(shareIntent, effect.chooserTitleBn)
-                    runCatching {
+                    try {
                         context.startActivity(chooser)
-                    }.onFailure {
+                    } catch (_: ActivityNotFoundException) {
+                        onShowSnackbar("শেয়ার অ্যাপ খোলা যায়নি", true)
+                    } catch (_: SecurityException) {
                         onShowSnackbar("শেয়ার অ্যাপ খোলা যায়নি", true)
                     }
                 }
@@ -79,34 +79,30 @@ fun UnitConverterScreen(
         }
     }
 
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .background(colors.background),
+    ScreenScaffold(
+        modifier = modifier,
+        contentPadding = PaddingValues(0.dp),
+        topBar = {
+            TopBar(
+                title = "একক রূপান্তর",
+                onNavigateBack = onNavigateBack,
+                actions = {
+                    Button(
+                        text = "রিসেট",
+                        onClick = viewModel::onResetCurrentMode,
+                        variant = ButtonVariant.Ghost,
+                        size = ButtonSize.Default,
+                        leadingIcon = MmpIcons.RotateCcw,
+                    )
+                },
+            )
+        },
     ) {
-        TopBar(
-            title = "একক রূপান্তর",
-            onNavigateBack = onNavigateBack,
-            actions = {
-                Button(
-                    text = "রিসেট",
-                    onClick = viewModel::onResetCurrentMode,
-                    variant = ButtonVariant.Ghost,
-                    size = ButtonSize.Xs,
-                    leadingIcon = MmpIcons.RotateCcw,
-                )
-            },
-        )
-
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .navigationBarsPadding()
-                .imePadding()
-                .padding(horizontal = MmpSpacing.md, vertical = MmpSpacing.md),
-            verticalArrangement = Arrangement.spacedBy(MmpSpacing.md),
+        PageWrapper(
+            modifier = Modifier.fillMaxSize(),
+            padding = PagePadding.Compact,
+            scrollable = true,
+            sectionSpacing = MmpSpacing.md,
         ) {
             Row(
                 modifier = Modifier

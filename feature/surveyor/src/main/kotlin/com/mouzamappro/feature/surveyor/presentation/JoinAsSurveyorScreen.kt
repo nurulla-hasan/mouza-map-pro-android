@@ -208,6 +208,8 @@ fun JoinAsSurveyorScreen(
             onAddOrUpdateArea = viewModel::addOrUpdateServiceArea,
             onRemoveArea = viewModel::removeServiceArea,
             onRetryMetadata = viewModel::refreshMetadata,
+            isLoadingMetadata = uiState.isLoadingMetadata,
+            metadataErrorBn = uiState.metadataErrorBn,
         )
 
         ServicePricingBuilderSection(
@@ -218,6 +220,8 @@ fun JoinAsSurveyorScreen(
             onToggleService = viewModel::toggleService,
             onPriceChanged = viewModel::onServicePriceChanged,
             onRetryMetadata = viewModel::refreshMetadata,
+            isLoadingMetadata = uiState.isLoadingMetadata,
+            metadataErrorBn = uiState.metadataErrorBn,
         )
 
         CertificateUploadSection(

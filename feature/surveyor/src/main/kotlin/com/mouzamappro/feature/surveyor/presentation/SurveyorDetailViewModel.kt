@@ -62,8 +62,9 @@ class SurveyorDetailViewModel @Inject constructor(
     fun loadSurveyor(slug: String, forceRefresh: Boolean = false) {
         val normalizedSlug = slug.trim()
         val current = _uiState.value
+        val isNewSlug = current.slug != normalizedSlug
         if (!forceRefresh &&
-            current.slug == normalizedSlug &&
+            !isNewSlug &&
             (current.surveyor != null || current.isLoading)
         ) {
             return
@@ -74,8 +75,10 @@ class SurveyorDetailViewModel @Inject constructor(
             _uiState.update {
                 it.copy(
                     slug = normalizedSlug,
+                    surveyor = if (isNewSlug) null else it.surveyor,
                     isLoading = true,
                     errorMessageBn = null,
+                    isWriteReviewSheetOpen = if (isNewSlug) false else it.isWriteReviewSheetOpen,
                 )
             }
             when (val result = repository.getSurveyorBySlug(normalizedSlug)) {
@@ -93,10 +96,19 @@ class SurveyorDetailViewModel @Inject constructor(
                         ?.serverMessage
                         ?.takeIf { it.isNotBlank() }
                         ?: result.error.toBengaliMessage()
+                    val hasExistingSurveyor = _uiState.value.surveyor != null
                     _uiState.update {
                         it.copy(
                             isLoading = false,
                             errorMessageBn = message,
+                        )
+                    }
+                    if (hasExistingSurveyor) {
+                        _effects.send(
+                            SurveyorDetailEffect.ShowSnackbar(
+                                messageBn = message,
+                                isError = true,
+                            ),
                         )
                     }
                 }

@@ -11,7 +11,10 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
@@ -47,19 +50,26 @@ fun CalculationEditSheet(
     val colors = MmpTheme.colors
     val typography = MmpTheme.typography
     val isSaving = state.isSaving
+    val latestIsSaving by rememberUpdatedState(isSaving)
+    val sheetState = rememberModalBottomSheetState(
+        skipPartiallyExpanded = true,
+        confirmValueChange = { !latestIsSaving },
+    )
 
     Sheet(
         onDismissRequest = onDismiss,
         modifier = modifier,
+        sheetState = sheetState,
         title = "হিসাব সম্পাদনা করুন",
         description = "হিসাব ও ম্যাপ ফাইলের নাম হালনাগাদ করুন",
+        showCloseButton = !isSaving,
     ) {
         if (!state.bannerError.isNullOrBlank()) {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 shape = MmpRadius.shapeMd,
                 color = colors.destructive.copy(alpha = 0.12f),
-                border = BorderStroke(1.dp, colors.destructive.copy(alpha = 0.35f)),
+                border = BorderStroke(HairlineBorderWidth, colors.destructive.copy(alpha = 0.35f)),
             ) {
                 Row(
                     modifier = Modifier.padding(MmpSpacing.md),
@@ -70,7 +80,7 @@ fun CalculationEditSheet(
                         imageVector = MmpIcons.AlertCircle,
                         contentDescription = null,
                         tint = colors.destructive,
-                        modifier = Modifier.size(18.dp),
+                        modifier = Modifier.size(MmpSpacing.lg),
                     )
                     Text(
                         text = state.bannerError,
@@ -121,7 +131,7 @@ fun CalculationEditSheet(
                 text = "বাতিল",
                 onClick = onDismiss,
                 variant = ButtonVariant.Outline,
-                size = ButtonSize.Sm,
+                size = ButtonSize.Default,
                 enabled = !isSaving,
             )
             Button(
@@ -129,9 +139,11 @@ fun CalculationEditSheet(
                 loadingText = "সংরক্ষণ হচ্ছে...",
                 onClick = onSubmit,
                 variant = ButtonVariant.Default,
-                size = ButtonSize.Sm,
+                size = ButtonSize.Default,
                 loading = isSaving,
             )
         }
     }
 }
+
+private val HairlineBorderWidth = 1.dp

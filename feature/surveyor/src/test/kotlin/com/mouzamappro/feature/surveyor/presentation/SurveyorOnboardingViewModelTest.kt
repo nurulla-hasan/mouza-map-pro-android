@@ -4,6 +4,7 @@ import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
 import com.mouzamappro.core.common.AppError
 import com.mouzamappro.core.common.AppResult
+import com.mouzamappro.core.common.toBengaliMessage
 import com.mouzamappro.feature.surveyor.domain.DistrictOption
 import com.mouzamappro.feature.surveyor.domain.ServiceCategory
 import com.mouzamappro.feature.surveyor.domain.SurveyorApplication
@@ -307,6 +308,33 @@ class SurveyorOnboardingViewModelTest {
 
         assertThat(repository.updatedProfiles).hasSize(2)
         assertThat(repository.updatedProfiles.first().experienceYears).isEqualTo(10)
+    }
+
+    @Test
+    fun `metadata failure surfaces error and retry clears it`() = runTest(testDispatcher) {
+        val networkError = AppError.NetworkError("offline")
+        val expectedDistricts = (repository.refreshDistrictsResult as AppResult.Success).data
+        val expectedServices = (repository.refreshServicesResult as AppResult.Success).data
+        repository.refreshDistrictsResult = AppResult.Error(networkError)
+        repository.refreshServicesResult = AppResult.Error(networkError)
+
+        val viewModel = SurveyorOnboardingViewModel(repository)
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.isLoadingMetadata).isFalse()
+        assertThat(viewModel.uiState.value.metadataErrorBn).isEqualTo(networkError.toBengaliMessage())
+        assertThat(viewModel.uiState.value.districts).isEmpty()
+        assertThat(viewModel.uiState.value.services).isEmpty()
+
+        repository.refreshDistrictsResult = AppResult.Success(expectedDistricts)
+        repository.refreshServicesResult = AppResult.Success(expectedServices)
+        viewModel.refreshMetadata()
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.isLoadingMetadata).isFalse()
+        assertThat(viewModel.uiState.value.metadataErrorBn).isNull()
+        assertThat(viewModel.uiState.value.districts).isEqualTo(expectedDistricts)
+        assertThat(viewModel.uiState.value.services).isEqualTo(expectedServices)
     }
 
     private fun sampleApplication(status: SurveyorVerificationStatus) = SurveyorApplication(

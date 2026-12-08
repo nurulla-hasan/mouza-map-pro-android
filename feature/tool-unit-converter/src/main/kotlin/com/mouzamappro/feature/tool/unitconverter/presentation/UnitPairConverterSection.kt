@@ -2,6 +2,7 @@ package com.mouzamappro.feature.tool.unitconverter.presentation
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -145,16 +146,18 @@ internal fun UnitPairConverterSection(
                         shape = MmpRadius.shapeMd,
                         color = colors.blueprint.copy(alpha = 0.12f),
                         border = BorderStroke(1.dp, colors.blueprint.copy(alpha = 0.35f)),
-                        modifier = Modifier.padding(bottom = 1.dp),
+                        modifier = Modifier
+                            .padding(bottom = 2.dp)
+                            .size(36.dp),
                     ) {
-                        Icon(
-                            imageVector = MmpIcons.ArrowLeftRight,
-                            contentDescription = "একক অদল-বদল করুন",
-                            tint = colors.blueprint,
-                            modifier = Modifier
-                                .padding(10.dp)
-                                .size(18.dp),
-                        )
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = MmpIcons.ArrowLeftRight,
+                                contentDescription = "একক অদল-বদল করুন",
+                                tint = colors.blueprint,
+                                modifier = Modifier.size(18.dp),
+                            )
+                        }
                     }
                 }
 
@@ -199,7 +202,7 @@ internal fun UnitPairConverterSection(
                 )
                 Text(
                     text = "${UnitNumberFormatter.formatBnValue(pairResult)} $toLabelBn",
-                    style = typography.headlineMedium.merge(typography.monoValue),
+                    style = typography.monoHeadline,
                     color = colors.blueprint,
                     fontWeight = FontWeight.SemiBold,
                 )
@@ -223,12 +226,12 @@ internal fun UnitPairConverterSection(
                 color = colors.foreground,
             )
             Separator()
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(MmpSpacing.xs)) {
                 pairSteps.forEach { step ->
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(vertical = 2.dp),
+                            .padding(vertical = MmpSpacing.xs / 2),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {

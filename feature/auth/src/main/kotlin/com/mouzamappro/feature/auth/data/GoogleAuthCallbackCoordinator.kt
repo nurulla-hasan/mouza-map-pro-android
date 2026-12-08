@@ -15,29 +15,51 @@ sealed interface GoogleAuthCallbackResult {
 
 /**
  * Shared singleton bridge carrying Google PKCE `codeVerifier` and deep-link callback
- * (`mouzamappro://auth/google/callback?code=...` or `?error=...`) across `MainActivity` and `LoginViewModel`.
+ * (`mouzamappro://auth/google/callback?code=...` or `?error=...`) across `MainActivity` and auth ViewModels.
  */
 @Singleton
 class GoogleAuthCallbackCoordinator @Inject constructor() {
 
+    private val lock = Any()
     private val _pendingCallback = MutableStateFlow<GoogleAuthCallbackResult?>(null)
     val pendingCallback: StateFlow<GoogleAuthCallbackResult?> = _pendingCallback.asStateFlow()
 
     @Volatile
     private var pendingCodeVerifier: String? = null
 
-    fun storePendingCodeVerifier(verifier: String) {
-        pendingCodeVerifier = verifier
+    @Volatile
+    private var activeFlowNonce: String? = null
+
+    fun storePendingCodeVerifier(verifier: String, flowNonce: String? = null) {
+        synchronized(lock) {
+            _pendingCallback.value = null
+            pendingCodeVerifier = verifier
+            activeFlowNonce = flowNonce
+        }
     }
 
-    fun consumePendingCodeVerifier(): String? {
-        val current = pendingCodeVerifier
-        pendingCodeVerifier = null
-        return current
+    fun consumePendingCodeVerifier(expectedFlowNonce: String? = null): String? {
+        synchronized(lock) {
+            val active = activeFlowNonce
+            if (expectedFlowNonce != null && active != null && active != expectedFlowNonce) {
+                return null
+            }
+            val current = pendingCodeVerifier
+            pendingCodeVerifier = null
+            activeFlowNonce = null
+            return current
+        }
     }
 
-    fun clearPendingCodeVerifier() {
-        pendingCodeVerifier = null
+    fun clearPendingCodeVerifier(expectedFlowNonce: String? = null) {
+        synchronized(lock) {
+            val active = activeFlowNonce
+            if (expectedFlowNonce != null && active != null && active != expectedFlowNonce) {
+                return
+            }
+            pendingCodeVerifier = null
+            activeFlowNonce = null
+        }
     }
 
     fun handleUri(uri: Uri?): Boolean {
@@ -57,15 +79,31 @@ class GoogleAuthCallbackCoordinator @Inject constructor() {
     }
 
     fun dispatchCallback(code: String?, error: String?) {
-        _pendingCallback.value = when {
-            !error.isNullOrBlank() -> GoogleAuthCallbackResult.Failure(error.trim())
-            !code.isNullOrBlank() -> GoogleAuthCallbackResult.Success(code.trim())
-            else -> GoogleAuthCallbackResult.Failure("missing_code")
+        synchronized(lock) {
+            _pendingCallback.value = when {
+                !error.isNullOrBlank() -> GoogleAuthCallbackResult.Failure(error.trim())
+                !code.isNullOrBlank() -> GoogleAuthCallbackResult.Success(code.trim())
+                else -> GoogleAuthCallbackResult.Failure("missing_code")
+            }
+        }
+    }
+
+    fun tryConsumeCallback(expectedFlowNonce: String? = null): GoogleAuthCallbackResult? {
+        synchronized(lock) {
+            val current = _pendingCallback.value ?: return null
+            val active = activeFlowNonce
+            if (expectedFlowNonce != null && active != null && active != expectedFlowNonce) {
+                return null
+            }
+            _pendingCallback.value = null
+            return current
         }
     }
 
     fun consumeCallback() {
-        _pendingCallback.value = null
+        synchronized(lock) {
+            _pendingCallback.value = null
+        }
     }
 
     private companion object {

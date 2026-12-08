@@ -121,16 +121,6 @@ class ProfileViewModel @Inject constructor(
         }
     }
 
-    fun onImageUrlChanged(value: String) {
-        isFormDirty = true
-        _uiState.update { state ->
-            state.copy(
-                imageUrl = value,
-                fieldErrors = state.fieldErrors - FIELD_IMAGE_URL,
-            )
-        }
-    }
-
     fun refreshProfile(silent: Boolean = false) {
         if (_uiState.value.isRefreshing) return
         viewModelScope.launch {
@@ -256,7 +246,7 @@ class ProfileViewModel @Inject constructor(
         mimeType: String,
         fileName: String,
     ) {
-        if (_uiState.value.isUploadingImage) return
+        if (_uiState.value.isBusy) return
         viewModelScope.launch {
             _uiState.update { it.copy(isUploadingImage = true) }
             when (val result = profileRepository.uploadProfileImage(bytes, mimeType, fileName)) {
@@ -292,17 +282,6 @@ class ProfileViewModel @Inject constructor(
                     )
                 }
             }
-        }
-    }
-
-    fun onImagePreparationError(messageBn: String) {
-        viewModelScope.launch {
-            _effects.send(
-                ProfileEffect.ShowSnackbar(
-                    messageBn = messageBn,
-                    isError = true,
-                ),
-            )
         }
     }
 

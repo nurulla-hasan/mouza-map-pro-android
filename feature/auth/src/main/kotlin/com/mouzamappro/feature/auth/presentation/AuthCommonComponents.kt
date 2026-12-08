@@ -12,12 +12,17 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -26,6 +31,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.mouzamappro.core.designsystem.common.Logo
 import com.mouzamappro.core.designsystem.common.LogoSize
 import com.mouzamappro.core.designsystem.icon.MmpIcons
@@ -34,6 +42,8 @@ import com.mouzamappro.core.designsystem.theme.MmpSpacing
 import com.mouzamappro.core.designsystem.theme.MmpTheme
 import com.mouzamappro.core.designsystem.ui.Badge
 import com.mouzamappro.core.designsystem.ui.BadgeVariant
+import com.mouzamappro.core.designsystem.ui.Spinner
+import com.mouzamappro.core.designsystem.ui.SpinnerSize
 
 @Composable
 internal fun AuthHeader(
@@ -191,7 +201,7 @@ internal fun GoogleContinueButton(
         enabled = enabled && !isLoading,
         modifier = modifier
             .fillMaxWidth()
-            .defaultMinSize(minHeight = 42.dp),
+            .defaultMinSize(minHeight = 48.dp),
         shape = MmpRadius.shapeMd,
         color = colors.background,
         contentColor = colors.foreground,
@@ -200,15 +210,15 @@ internal fun GoogleContinueButton(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = MmpSpacing.lg, vertical = 8.dp),
+                .padding(horizontal = MmpSpacing.lg, vertical = MmpSpacing.sm),
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (isLoading) {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(16.dp),
+                Spinner(
+                    size = SpinnerSize.Sm,
                     color = colors.primary,
-                    strokeWidth = 2.dp,
+                    contentDescriptionText = "গুগলে সংযুক্ত হচ্ছে",
                 )
             } else {
                 Icon(
@@ -224,6 +234,46 @@ internal fun GoogleContinueButton(
                 style = typography.labelLarge,
                 color = colors.foreground,
             )
+        }
+    }
+}
+
+/**
+ * Resets a pending Google Sign-In loading state when the user leaves to the browser/Custom Tab
+ * and returns (`ON_RESUME`) without an incoming deep-link callback.
+ */
+@Composable
+internal fun GoogleAuthResumeEffect(
+    isGoogleLoading: Boolean,
+    onResumedWithoutCallback: () -> Unit,
+) {
+    val lifecycleOwner = LocalLifecycleOwner.current
+    val currentIsGoogleLoading by rememberUpdatedState(isGoogleLoading)
+    val currentOnResumed by rememberUpdatedState(onResumedWithoutCallback)
+    var pausedDuringGoogleAuth by rememberSaveable { mutableStateOf(false) }
+
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_PAUSE -> {
+                    if (currentIsGoogleLoading) {
+                        pausedDuringGoogleAuth = true
+                    }
+                }
+
+                Lifecycle.Event.ON_RESUME -> {
+                    if (pausedDuringGoogleAuth) {
+                        pausedDuringGoogleAuth = false
+                        currentOnResumed()
+                    }
+                }
+
+                else -> Unit
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
         }
     }
 }

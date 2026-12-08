@@ -15,6 +15,7 @@ import com.mouzamappro.feature.surveyor.domain.SurveyorServicePricingInput
 import com.mouzamappro.feature.surveyor.domain.SurveyorValidator
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -39,6 +40,8 @@ data class SurveyorOnboardingUiState(
     val existingApplication: SurveyorApplication? = null,
     val districts: List<DistrictOption> = emptyList(),
     val services: List<ServiceCategory> = emptyList(),
+    val isLoadingMetadata: Boolean = false,
+    val metadataErrorBn: String? = null,
     val headline: String = "",
     val bio: String = "",
     val experienceYearsText: String = "",
@@ -105,6 +108,8 @@ class SurveyorOnboardingViewModel @Inject constructor(
                 mode = SurveyorFormMode.APPLY,
                 districts = it.districts,
                 services = it.services,
+                isLoadingMetadata = it.isLoadingMetadata,
+                metadataErrorBn = it.metadataErrorBn,
             )
         }
     }
@@ -172,8 +177,26 @@ class SurveyorOnboardingViewModel @Inject constructor(
     fun refreshMetadata() {
         metadataRefreshJob?.cancel()
         metadataRefreshJob = viewModelScope.launch {
-            repository.refreshDistricts()
-            repository.refreshServices()
+            _uiState.update {
+                it.copy(
+                    isLoadingMetadata = true,
+                    metadataErrorBn = null,
+                )
+            }
+            val districtsDeferred = async { repository.refreshDistricts() }
+            val servicesDeferred = async { repository.refreshServices() }
+            val districtsResult = districtsDeferred.await()
+            val servicesResult = servicesDeferred.await()
+
+            val errorMessage = (districtsResult as? AppResult.Error)?.error?.let(::extractErrorMessage)
+                ?: (servicesResult as? AppResult.Error)?.error?.let(::extractErrorMessage)
+
+            _uiState.update {
+                it.copy(
+                    isLoadingMetadata = false,
+                    metadataErrorBn = errorMessage,
+                )
+            }
         }
     }
 
@@ -450,7 +473,11 @@ class SurveyorOnboardingViewModel @Inject constructor(
 
     private fun submit(isUpdate: Boolean) {
         val current = _uiState.value
-        if (current.isSubmitting || current.isUploadingCertificate || current.isDeletingCertificate) {
+        if (current.isLoadingProfile ||
+            current.isSubmitting ||
+            current.isUploadingCertificate ||
+            current.isDeletingCertificate
+        ) {
             return
         }
 

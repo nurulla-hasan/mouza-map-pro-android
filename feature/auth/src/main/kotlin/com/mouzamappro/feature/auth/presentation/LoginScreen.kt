@@ -2,18 +2,21 @@ package com.mouzamappro.feature.auth.presentation
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -60,14 +63,26 @@ fun LoginScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val context = LocalContext.current
+    var latchedBannerMessage by remember { mutableStateOf<String?>(null) }
+
+    GoogleAuthResumeEffect(
+        isGoogleLoading = uiState.isGoogleLoading,
+        onResumedWithoutCallback = { viewModel.onAction(LoginAction.GoogleAuthResumed) },
+    )
 
     LaunchedEffect(initialBannerMessage) {
         if (!initialBannerMessage.isNullOrBlank()) {
-            snackbarHostState.showAppSnackbar(
-                message = initialBannerMessage,
-                tone = SnackbarTone.Success,
-            )
+            latchedBannerMessage = initialBannerMessage
         }
+    }
+
+    LaunchedEffect(latchedBannerMessage) {
+        val message = latchedBannerMessage ?: return@LaunchedEffect
+        snackbarHostState.showAppSnackbar(
+            message = message,
+            tone = SnackbarTone.Success,
+        )
+        latchedBannerMessage = null
     }
 
     LaunchedEffect(viewModel) {
@@ -182,20 +197,25 @@ internal fun LoginContent(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.End,
                 ) {
-                    Text(
-                        text = "পাসওয়ার্ড ভুলে গেছেন?",
-                        style = typography.labelMedium,
-                        fontWeight = FontWeight.Medium,
-                        color = colors.primary,
+                    Box(
                         modifier = Modifier
+                            .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
                             .clip(MmpRadius.shapeSm)
                             .clickable(
                                 enabled = !uiState.isBusy,
                                 role = Role.Button,
                                 onClick = onNavigateToForgotPassword,
                             )
-                            .padding(horizontal = MmpSpacing.xs, vertical = 4.dp),
-                    )
+                            .padding(horizontal = MmpSpacing.xs, vertical = MmpSpacing.xs),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            text = "পাসওয়ার্ড ভুলে গেছেন?",
+                            style = typography.labelMedium,
+                            fontWeight = FontWeight.Medium,
+                            color = colors.primary,
+                        )
+                    }
                 }
 
                 Button(
@@ -211,7 +231,7 @@ internal fun LoginContent(
 
                 AuthDividerWithLabel(
                     label = "অথবা",
-                    modifier = Modifier.padding(vertical = 2.dp),
+                    modifier = Modifier.padding(vertical = MmpSpacing.xs),
                 )
 
                 GoogleContinueButton(
@@ -234,20 +254,25 @@ internal fun LoginContent(
                 style = typography.bodyMedium,
                 color = colors.mutedForeground,
             )
-            Text(
-                text = "নতুন অ্যাকাউন্ট তৈরি করুন",
-                style = typography.labelLarge,
-                fontWeight = FontWeight.SemiBold,
-                color = colors.primary,
+            Box(
                 modifier = Modifier
+                    .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
                     .clip(MmpRadius.shapeSm)
                     .clickable(
                         enabled = !uiState.isBusy,
                         role = Role.Button,
                         onClick = onNavigateToRegister,
                     )
-                    .padding(horizontal = MmpSpacing.xs, vertical = 4.dp),
-            )
+                    .padding(horizontal = MmpSpacing.xs, vertical = MmpSpacing.xs),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = "নতুন অ্যাকাউন্ট তৈরি করুন",
+                    style = typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    color = colors.primary,
+                )
+            }
         }
     }
 }

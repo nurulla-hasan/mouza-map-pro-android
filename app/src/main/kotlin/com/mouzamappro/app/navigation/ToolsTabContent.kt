@@ -5,11 +5,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -20,6 +19,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -50,12 +50,13 @@ private data class HubToolItem(
     val showOfflineBadge: Boolean = false,
 )
 
-/** Compact, multi-accent 2-column Bengali Tools Hub matching `new/web` tools catalog 1:1. */
+/** Clean, spacious 2-column Bengali Tools Hub matching `new/web` tools catalog. */
 @Composable
 fun ToolsTabContent(
-    @Suppress("UNUSED_PARAMETER") isPro: Boolean,
+    isPro: Boolean,
     onOpenUnitConverter: () -> Unit,
     onOpenAllMouzaMaps: () -> Unit,
+    onProToolBlocked: (String) -> Unit = {},
     onComingSoonClick: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -63,126 +64,130 @@ fun ToolsTabContent(
     val typography = MmpTheme.typography
     val highlightAccent = if (colors.isDark) colors.highlight else colors.highlightForeground
 
-    val studioTools = listOf(
-        HubToolItem(
-            id = "land-measurement",
-            title = "ডিজিটাল দাগ পরিমাপ ও স্টুডিও",
-            subtitle = "পলিগন আঁকা ও শতক হিসাব",
-            icon = MmpIcons.Ruler,
-            accentColor = colors.primary,
-            isActive = false,
-            isProOnly = true,
-        ),
-        HubToolItem(
-            id = "demarcation-sheet",
-            title = "ডিমার্কেশন ও নকশা শিট মেকার",
-            subtitle = "A4 প্রিন্ট ও সার্ভে শিট",
-            icon = MmpIcons.FileText,
-            accentColor = colors.primary,
-            isActive = false,
-            isProOnly = true,
-        ),
-        HubToolItem(
-            id = "mouza-geo-studio",
-            title = "জিও স্টুডিও ও কেএমজেড মেকার",
-            subtitle = "জিওরেফারেন্স ও KMZ তৈরি",
-            icon = MmpIcons.MapPinned,
-            accentColor = colors.clay,
-            isActive = false,
-            isProOnly = true,
-        ),
-        HubToolItem(
-            id = "kmz-viewer",
-            title = "কেএমজেড ও স্যাটেলাইট ভিউয়ার",
-            subtitle = "স্যাটেলাইট ম্যাপে বাউন্ডারি",
-            icon = MmpIcons.MapPin,
-            accentColor = highlightAccent,
-            isActive = false,
-            isProOnly = false,
-        ),
-        HubToolItem(
-            id = "pantagraph",
-            title = "ডিজিটাল প্যান্টাগ্রাফ (CS ও RS)",
-            subtitle = "CS ও RS ম্যাপ তুলনা",
-            icon = MmpIcons.Layers,
-            accentColor = colors.plum,
-            isActive = false,
-            isProOnly = true,
-        ),
-        HubToolItem(
-            id = "map-joint",
-            title = "মৌজা ম্যাপ জয়েন্ট",
-            subtitle = "একাধিক মৌজা সিট জোড়া",
-            icon = MmpIcons.Grid2x2Plus,
-            accentColor = colors.primary,
-            isActive = false,
-            isProOnly = true,
-        ),
-        HubToolItem(
-            id = "tracer",
-            title = "ডিজিটাল ম্যাপ ট্রেসার",
-            subtitle = "ভেক্টর ট্রেসিং ও নকশা",
-            icon = MmpIcons.Compass,
-            accentColor = colors.blueprint,
-            isActive = false,
-            isProOnly = true,
-        ),
-        HubToolItem(
-            id = "sarjomin-maap",
-            title = "সরেজমিন মাপ স্টুডিও",
-            subtitle = "মাঠের ফিতা ও ত্রিভুজ মাপ",
-            icon = MmpIcons.Ruler,
-            accentColor = colors.primary,
-            isActive = false,
-            isProOnly = false,
-        ),
-    )
+    val studioTools = remember(colors, highlightAccent) {
+        listOf(
+            HubToolItem(
+                id = "land-measurement",
+                title = "ডিজিটাল দাগ পরিমাপ ও স্টুডিও",
+                subtitle = "পলিগন আঁকা ও শতক হিসাব",
+                icon = MmpIcons.Ruler,
+                accentColor = colors.primary,
+                isActive = false,
+                isProOnly = true,
+            ),
+            HubToolItem(
+                id = "demarcation-sheet",
+                title = "ডিমার্কেশন ও নকশা শিট মেকার",
+                subtitle = "A4 প্রিন্ট ও সার্ভে শিট",
+                icon = MmpIcons.FileText,
+                accentColor = colors.primary,
+                isActive = false,
+                isProOnly = true,
+            ),
+            HubToolItem(
+                id = "mouza-geo-studio",
+                title = "জিও স্টুডিও ও কেএমজেড মেকার",
+                subtitle = "জিওরেফারেন্স ও KMZ তৈরি",
+                icon = MmpIcons.MapPinned,
+                accentColor = colors.clay,
+                isActive = false,
+                isProOnly = true,
+            ),
+            HubToolItem(
+                id = "kmz-viewer",
+                title = "কেএমজেড ও স্যাটেলাইট ভিউয়ার",
+                subtitle = "স্যাটেলাইট ম্যাপে বাউন্ডারি",
+                icon = MmpIcons.MapPin,
+                accentColor = highlightAccent,
+                isActive = false,
+                isProOnly = false,
+            ),
+            HubToolItem(
+                id = "pantagraph",
+                title = "ডিজিটাল প্যান্টাগ্রাফ (CS ও RS)",
+                subtitle = "CS ও RS ম্যাপ তুলনা",
+                icon = MmpIcons.Layers,
+                accentColor = colors.plum,
+                isActive = false,
+                isProOnly = true,
+            ),
+            HubToolItem(
+                id = "map-joint",
+                title = "মৌজা ম্যাপ জয়েন্ট",
+                subtitle = "একাধিক মৌজা সিট জোড়া",
+                icon = MmpIcons.Grid2x2Plus,
+                accentColor = colors.primary,
+                isActive = false,
+                isProOnly = true,
+            ),
+            HubToolItem(
+                id = "tracer",
+                title = "ডিজিটাল ম্যাপ ট্রেসার",
+                subtitle = "ভেক্টর ট্রেসিং ও নকশা",
+                icon = MmpIcons.Compass,
+                accentColor = colors.blueprint,
+                isActive = false,
+                isProOnly = true,
+            ),
+            HubToolItem(
+                id = "sarjomin-maap",
+                title = "সরেজমিন মাপ স্টুডিও",
+                subtitle = "মাঠের ফিতা ও ত্রিভুজ মাপ",
+                icon = MmpIcons.Ruler,
+                accentColor = colors.primary,
+                isActive = false,
+                isProOnly = false,
+            ),
+        )
+    }
 
-    val utilityTools = listOf(
-        HubToolItem(
-            id = "unit-converter",
-            title = "জমি একক রূপান্তর",
-            subtitle = "শতক, কাঠা ও বিঘা রূপান্তর",
-            icon = MmpIcons.ArrowLeftRight,
-            accentColor = colors.primary,
-            isActive = true,
-            isProOnly = false,
-            showOfflineBadge = true,
-        ),
-        HubToolItem(
-            id = "inheritance-calculator",
-            title = "উত্তরাধিকার ও ফারায়েজ ক্যালকুলেটর",
-            subtitle = "মুসলিম ফারায়েজ বণ্টন",
-            icon = MmpIcons.Scale,
-            accentColor = colors.plum,
-            isActive = false,
-            isProOnly = false,
-        ),
-        HubToolItem(
-            id = "bontok",
-            title = "জমি বণ্টক ও চিঠা শিট",
-            subtitle = "অংশ বণ্টন ও চিঠা শিট",
-            icon = MmpIcons.Grid2x2Plus,
-            accentColor = colors.clay,
-            isActive = false,
-            isProOnly = false,
-        ),
-        HubToolItem(
-            id = "scale-guide",
-            title = "মৌজা স্কেল ও পরিমাপ গাইড",
-            subtitle = "১৬ ইঞ্চি ও গুনিয়া সূত্র",
-            icon = MmpIcons.Scale,
-            accentColor = highlightAccent,
-            isActive = false,
-            isProOnly = false,
-        ),
-    )
+    val utilityTools = remember(colors, highlightAccent) {
+        listOf(
+            HubToolItem(
+                id = "unit-converter",
+                title = "জমি একক রূপান্তর",
+                subtitle = "শতক, কাঠা ও বিঘা রূপান্তর",
+                icon = MmpIcons.ArrowLeftRight,
+                accentColor = colors.primary,
+                isActive = true,
+                isProOnly = false,
+                showOfflineBadge = true,
+            ),
+            HubToolItem(
+                id = "inheritance-calculator",
+                title = "উত্তরাধিকার ও ফারায়েজ ক্যালকুলেটর",
+                subtitle = "মুসলিম ফারায়েজ বণ্টন",
+                icon = MmpIcons.Scale,
+                accentColor = colors.plum,
+                isActive = false,
+                isProOnly = false,
+            ),
+            HubToolItem(
+                id = "bontok",
+                title = "জমি বণ্টক ও চিঠা শিট",
+                subtitle = "অংশ বণ্টন ও চিঠা শিট",
+                icon = MmpIcons.Grid2x2Plus,
+                accentColor = colors.clay,
+                isActive = false,
+                isProOnly = false,
+            ),
+            HubToolItem(
+                id = "scale-guide",
+                title = "মৌজা স্কেল ও পরিমাপ গাইড",
+                subtitle = "১৬ ইঞ্চি ও গুনিয়া সূত্র",
+                icon = MmpIcons.Scale,
+                accentColor = highlightAccent,
+                isActive = false,
+                isProOnly = false,
+            ),
+        )
+    }
 
     val onToolSelected: (HubToolItem) -> Unit = { item ->
-        if (item.isActive && item.id == "unit-converter") {
-            onOpenUnitConverter()
-        } else {
-            onComingSoonClick(item.title)
+        when {
+            item.isActive && item.id == "unit-converter" -> onOpenUnitConverter()
+            item.isProOnly && !isPro -> onProToolBlocked(item.title)
+            else -> onComingSoonClick(item.title)
         }
     }
 
@@ -190,33 +195,35 @@ fun ToolsTabContent(
         modifier = modifier.fillMaxSize(),
         padding = PagePadding.Compact,
         scrollable = true,
-        sectionSpacing = MmpSpacing.lg,
+        sectionSpacing = MmpSpacing.xl,
     ) {
         val mapBannerBackground = colors.blueprint
-            .copy(alpha = if (colors.isDark) 0.14f else 0.07f)
+            .copy(alpha = if (colors.isDark) 0.08f else 0.04f)
             .compositeOver(colors.card)
 
         Surface(
             onClick = onOpenAllMouzaMaps,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp),
             shape = MmpRadius.shapeLg,
             color = mapBannerBackground,
             contentColor = colors.cardForeground,
-            border = BorderStroke(1.dp, colors.blueprint.copy(alpha = 0.30f)),
+            border = BorderStroke(1.dp, colors.blueprint.copy(alpha = 0.25f)),
             shadowElevation = if (colors.isDark) 0.dp else 1.dp,
         ) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = MmpSpacing.md, vertical = MmpSpacing.sm),
-                horizontalArrangement = Arrangement.spacedBy(MmpSpacing.sm),
+                    .padding(MmpSpacing.md),
+                horizontalArrangement = Arrangement.spacedBy(MmpSpacing.md),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Box(
                     modifier = Modifier
                         .size(40.dp)
                         .clip(MmpRadius.shapeMd)
-                        .background(colors.blueprint.copy(alpha = 0.16f)),
+                        .background(colors.blueprint.copy(alpha = if (colors.isDark) 0.16f else 0.10f)),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
@@ -229,11 +236,11 @@ fun ToolsTabContent(
 
                 Column(
                     modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                    verticalArrangement = Arrangement.spacedBy(MmpSpacing.xs),
                 ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(MmpSpacing.xs),
                     ) {
                         Text(
                             text = "সারা দেশের মৌজা ম্যাপ",
@@ -302,7 +309,7 @@ private fun ToolsGroupSection(
 
     Column(
         modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(MmpSpacing.sm),
+        verticalArrangement = Arrangement.spacedBy(MmpSpacing.md),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -312,7 +319,7 @@ private fun ToolsGroupSection(
             Row(
                 modifier = Modifier.weight(1f),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                horizontalArrangement = Arrangement.spacedBy(MmpSpacing.xs),
             ) {
                 Icon(
                     imageVector = groupIcon,
@@ -331,21 +338,21 @@ private fun ToolsGroupSection(
             }
             Text(
                 text = countLabel,
-                style = typography.labelMedium.merge(typography.monoValue),
+                style = typography.labelMedium,
                 color = colors.mutedForeground,
             )
         }
 
         Column(
             modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(MmpSpacing.sm),
+            verticalArrangement = Arrangement.spacedBy(MmpSpacing.md),
         ) {
             tools.chunked(2).forEach { rowTools ->
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(IntrinsicSize.Max),
-                    horizontalArrangement = Arrangement.spacedBy(MmpSpacing.sm),
+                    horizontalArrangement = Arrangement.spacedBy(MmpSpacing.md),
                 ) {
                     rowTools.forEach { tool ->
                         ToolHubGridCard(
@@ -365,7 +372,6 @@ private fun ToolsGroupSection(
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ToolHubGridCard(
     tool: HubToolItem,
@@ -375,31 +381,34 @@ private fun ToolHubGridCard(
     val colors = MmpTheme.colors
     val typography = MmpTheme.typography
 
-    val cardBackground = tool.accentColor
-        .copy(alpha = if (colors.isDark) 0.12f else 0.065f)
-        .compositeOver(colors.card)
+    val cardBackground = if (tool.isActive) {
+        tool.accentColor
+            .copy(alpha = if (colors.isDark) 0.10f else 0.05f)
+            .compositeOver(colors.card)
+    } else {
+        colors.card
+    }
+
+    val borderColor = if (tool.isActive) {
+        tool.accentColor.copy(alpha = 0.40f)
+    } else {
+        colors.border.copy(alpha = 0.65f)
+    }
 
     Surface(
         onClick = onClick,
-        modifier = modifier,
+        modifier = modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp),
         shape = MmpRadius.shapeLg,
         color = cardBackground,
         contentColor = colors.cardForeground,
-        border = BorderStroke(
-            width = 1.dp,
-            color = if (tool.isActive) {
-                tool.accentColor.copy(alpha = 0.45f)
-            } else {
-                tool.accentColor.copy(alpha = 0.22f)
-            },
-        ),
+        border = BorderStroke(width = 1.dp, color = borderColor),
         shadowElevation = if (colors.isDark) 0.dp else 1.dp,
     ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(MmpSpacing.sm),
-            verticalArrangement = Arrangement.spacedBy(MmpSpacing.sm),
+                .padding(MmpSpacing.md),
+            verticalArrangement = Arrangement.spacedBy(MmpSpacing.md),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -408,9 +417,11 @@ private fun ToolHubGridCard(
             ) {
                 Box(
                     modifier = Modifier
-                        .size(36.dp)
+                        .size(38.dp)
                         .clip(MmpRadius.shapeMd)
-                        .background(tool.accentColor.copy(alpha = if (tool.isActive) 0.16f else 0.10f)),
+                        .background(
+                            tool.accentColor.copy(alpha = if (colors.isDark) 0.16f else 0.10f),
+                        ),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
@@ -421,33 +432,33 @@ private fun ToolHubGridCard(
                     )
                 }
 
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.End),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    Badge(
-                        text = if (tool.isProOnly) "PRO" else "ফ্রি",
-                        variant = if (tool.isProOnly) BadgeVariant.Pro else BadgeVariant.Free,
-                        size = BadgeSize.Sm,
-                    )
-                    if (tool.isActive && tool.showOfflineBadge) {
+                when {
+                    tool.isActive && tool.showOfflineBadge -> {
                         Badge(
                             text = "অফলাইন",
                             variant = BadgeVariant.Blueprint,
-                            size = BadgeSize.Sm,
+                            size = BadgeSize.Xs,
                         )
-                    } else if (!tool.isActive) {
+                    }
+                    tool.isProOnly -> {
+                        Badge(
+                            text = "PRO",
+                            variant = BadgeVariant.Pro,
+                            size = BadgeSize.Xs,
+                        )
+                    }
+                    else -> {
                         Badge(
                             text = "শীঘ্রই",
                             variant = BadgeVariant.Secondary,
-                            size = BadgeSize.Sm,
+                            size = BadgeSize.Xs,
                         )
                     }
                 }
             }
 
             Column(
-                verticalArrangement = Arrangement.spacedBy(2.dp),
+                verticalArrangement = Arrangement.spacedBy(MmpSpacing.xs),
             ) {
                 Text(
                     text = tool.title,

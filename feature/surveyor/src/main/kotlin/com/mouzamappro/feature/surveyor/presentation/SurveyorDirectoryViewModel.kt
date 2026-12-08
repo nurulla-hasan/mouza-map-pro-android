@@ -13,6 +13,7 @@ import com.mouzamappro.feature.surveyor.domain.SurveyorSortBy
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -33,6 +34,8 @@ data class SurveyorDirectoryUiState(
     val isRefreshing: Boolean = false,
     val hasCompletedInitialLoad: Boolean = false,
     val errorMessageBn: String? = null,
+    val isMetadataLoading: Boolean = false,
+    val metadataErrorMessageBn: String? = null,
 ) {
     val activeFilterCount: Int
         get() = listOfNotNull(
@@ -51,6 +54,8 @@ private data class DirectoryRefreshState(
     val isRefreshing: Boolean = false,
     val hasCompletedInitialLoad: Boolean = false,
     val errorMessageBn: String? = null,
+    val isMetadataLoading: Boolean = false,
+    val metadataErrorMessageBn: String? = null,
 )
 
 /**
@@ -84,6 +89,8 @@ class SurveyorDirectoryViewModel @Inject constructor(
             isRefreshing = refreshState.isRefreshing,
             hasCompletedInitialLoad = refreshState.hasCompletedInitialLoad,
             errorMessageBn = refreshState.errorMessageBn,
+            isMetadataLoading = refreshState.isMetadataLoading,
+            metadataErrorMessageBn = refreshState.metadataErrorMessageBn,
         )
     }.stateIn(
         scope = viewModelScope,
@@ -121,12 +128,6 @@ class SurveyorDirectoryViewModel @Inject constructor(
         scheduleDirectoryRefresh(updated, debounceMs = 0L)
     }
 
-    fun onSortSelected(sortBy: SurveyorSortBy) {
-        val updated = _filter.value.copy(sortBy = sortBy, page = 1)
-        _filter.value = updated
-        scheduleDirectoryRefresh(updated, debounceMs = 0L)
-    }
-
     fun applyFilters(
         district: String?,
         service: String?,
@@ -155,8 +156,8 @@ class SurveyorDirectoryViewModel @Inject constructor(
         refreshMetadata()
     }
 
-    fun dismissError() {
-        _refreshState.update { it.copy(errorMessageBn = null) }
+    fun retryMetadata() {
+        refreshMetadata(force = true)
     }
 
     private fun scheduleDirectoryRefresh(
@@ -192,11 +193,32 @@ class SurveyorDirectoryViewModel @Inject constructor(
         }
     }
 
-    private fun refreshMetadata() {
-        if (metadataRefreshJob?.isActive == true) return
+    private fun refreshMetadata(force: Boolean = false) {
+        if (!force && metadataRefreshJob?.isActive == true) return
+        if (force) {
+            metadataRefreshJob?.cancel()
+        }
         metadataRefreshJob = viewModelScope.launch {
-            launch { repository.refreshDistricts() }
-            launch { repository.refreshServices() }
+            _refreshState.update {
+                it.copy(
+                    isMetadataLoading = true,
+                    metadataErrorMessageBn = null,
+                )
+            }
+            val districtsDeferred = async { repository.refreshDistricts() }
+            val servicesDeferred = async { repository.refreshServices() }
+            val districtsResult = districtsDeferred.await()
+            val servicesResult = servicesDeferred.await()
+
+            val errorMessage = (districtsResult as? AppResult.Error)?.error?.toBengaliMessage()
+                ?: (servicesResult as? AppResult.Error)?.error?.toBengaliMessage()
+
+            _refreshState.update {
+                it.copy(
+                    isMetadataLoading = false,
+                    metadataErrorMessageBn = errorMessage,
+                )
+            }
         }
     }
 

@@ -19,6 +19,7 @@ import com.mouzamappro.feature.subscription.domain.SubscriptionPlan
 import com.mouzamappro.feature.subscription.domain.SubscriptionRepository
 import com.mouzamappro.feature.subscription.domain.SubscriptionStatus
 import com.mouzamappro.feature.subscription.domain.UserSubscription
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -29,6 +30,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
@@ -323,6 +325,60 @@ class PricingViewModelTest {
                 assertThat(snackbarEffect.messageBn).isEqualTo("নম্বর কপি করা হয়েছে!")
                 cancelAndIgnoreRemainingEvents()
             }
+
+            job.cancel()
+        }
+
+    @Test
+    fun `dismiss and payment method change are blocked while manual checkout is submitting`() =
+        runTest(testDispatcher) {
+            val plan = samplePlan()
+            val submitGate = CompletableDeferred<Unit>()
+            val pending = sampleSubscription(status = SubscriptionStatus.PENDING, plan = plan)
+            val repo = FakeSubscriptionRepository().apply {
+                plansFlow.value = listOf(plan)
+            }
+            val sessionStore = FakeSessionStore(SessionData(accessToken = "token-1", userId = "user-1"))
+            val networkMonitor = FakeNetworkMonitor(initialOnline = true)
+
+            val viewModel = PricingViewModel(
+                subscriptionRepository = object : SubscriptionRepository by repo {
+                    override suspend fun submitManualCheckout(
+                        planId: String,
+                        method: PaymentMethod,
+                        senderPhone: String,
+                        transactionId: String,
+                    ): AppResult<UserSubscription> {
+                        submitGate.await()
+                        return AppResult.Success(pending)
+                    }
+                },
+                sessionStore = sessionStore,
+                networkMonitor = networkMonitor,
+            )
+
+            val job = backgroundScope.launch { viewModel.uiState.collect() }
+            advanceUntilIdle()
+
+            viewModel.onSelectPlan(plan)
+            viewModel.onSelectPaymentMethod(PaymentMethod.BKASH)
+            viewModel.onSenderPhoneChanged("01750974716")
+            viewModel.onTransactionIdChanged("BL92XK8291")
+            viewModel.onSubmitManualCheckout()
+            runCurrent()
+
+            assertThat(viewModel.uiState.value.isSubmitting).isTrue()
+
+            viewModel.onDismissCheckoutSheet()
+            viewModel.onSelectPaymentMethod(PaymentMethod.NAGAD)
+
+            assertThat(viewModel.uiState.value.selectedPlan).isEqualTo(plan)
+            assertThat(viewModel.uiState.value.selectedMethod).isEqualTo(PaymentMethod.BKASH)
+
+            submitGate.complete(Unit)
+            advanceUntilIdle()
+            assertThat(viewModel.uiState.value.isSubmitting).isFalse()
+            assertThat(viewModel.uiState.value.selectedPlan).isNull()
 
             job.cancel()
         }

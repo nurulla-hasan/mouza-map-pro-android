@@ -23,6 +23,7 @@ import com.mouzamappro.feature.calculation.domain.PlotPoint
 import com.mouzamappro.feature.calculation.domain.PlotRecord
 import com.mouzamappro.feature.calculation.domain.ShareUser
 import com.mouzamappro.feature.calculation.domain.UpdateCalculationInput
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -148,6 +149,67 @@ class CalculationsViewModelTest {
 
             job.cancel()
             effectsJob.cancel()
+        }
+
+    @Test
+    fun `openDetail cancels previous detailJob and dismissDetail clears loading state`() =
+        runTest(testDispatcher) {
+            val gate1 = CompletableDeferred<AppResult<CalculationRecord>>()
+            val gate2 = CompletableDeferred<AppResult<CalculationRecord>>()
+            val record1 = sampleRecord("o1", name = "প্রথম হিসাব")
+            val record2 = sampleRecord("o2", name = "দ্বিতীয় হিসাব")
+            val record2Enriched = record2.copy(mapName = "এনরিচড_ম্যাপ.jpg")
+
+            val repo = FakeCalculationRepository(initialOwned = listOf(record1, record2))
+            repo.detailGates["o1"] = gate1
+            repo.detailGates["o2"] = gate2
+
+            val vm = createViewModel(repo = repo, initialOnline = true)
+            val job = backgroundScope.launch { vm.uiState.collect() }
+            advanceUntilIdle()
+
+            // Open first detail (suspends on gate1)
+            vm.openDetail(record1)
+            advanceUntilIdle()
+            assertThat(vm.uiState.value.detailCalculation).isEqualTo(record1)
+            assertThat(vm.uiState.value.isLoadingDetail).isTrue()
+
+            // Open second detail before first completes: cancels gate1 job, keeps loading true for o2
+            vm.openDetail(record2)
+            advanceUntilIdle()
+            assertThat(vm.uiState.value.detailCalculation).isEqualTo(record2)
+            assertThat(vm.uiState.value.isLoadingDetail).isTrue()
+
+            // Stale error on gate1 must not clear o2's loading flag
+            gate1.complete(AppResult.Error(AppError.NetworkError()))
+            advanceUntilIdle()
+            assertThat(vm.uiState.value.detailCalculation).isEqualTo(record2)
+            assertThat(vm.uiState.value.isLoadingDetail).isTrue()
+
+            // Complete o2 detail
+            gate2.complete(AppResult.Success(record2Enriched))
+            advanceUntilIdle()
+            assertThat(vm.uiState.value.detailCalculation).isEqualTo(record2Enriched)
+            assertThat(vm.uiState.value.isLoadingDetail).isFalse()
+
+            // Dismissing while loading cancels detailJob and clears state
+            val gate3 = CompletableDeferred<AppResult<CalculationRecord>>()
+            repo.detailGates["o1"] = gate3
+            vm.openDetail(record1)
+            advanceUntilIdle()
+            assertThat(vm.uiState.value.isLoadingDetail).isTrue()
+
+            vm.dismissDetail()
+            advanceUntilIdle()
+            assertThat(vm.uiState.value.detailCalculation).isNull()
+            assertThat(vm.uiState.value.isLoadingDetail).isFalse()
+
+            gate3.complete(AppResult.Success(record1))
+            advanceUntilIdle()
+            assertThat(vm.uiState.value.detailCalculation).isNull()
+            assertThat(vm.uiState.value.isLoadingDetail).isFalse()
+
+            job.cancel()
         }
 
     @Test
@@ -402,6 +464,7 @@ private class FakeCalculationRepository(
     var nextRefreshOwnedResult: AppResult<Unit> = AppResult.Success(Unit)
     var nextUpdateResult: AppResult<CalculationRecord>? = null
     var nextDeleteResult: AppResult<Unit> = AppResult.Success(Unit)
+    val detailGates = mutableMapOf<String, CompletableDeferred<AppResult<CalculationRecord>>>()
 
     override fun observeOwnedCalculations(filter: CalculationFilter): Flow<List<CalculationRecord>> =
         ownedFlow.map { items ->
@@ -462,6 +525,7 @@ private class FakeCalculationRepository(
         error("Unused in CalculationsViewModelTest")
 
     override suspend fun getCalculationDetail(localOrServerId: String): AppResult<CalculationRecord> {
+        detailGates[localOrServerId]?.let { return it.await() }
         val match = (ownedFlow.value + sharedFlow.value).firstOrNull {
             it.localId == localOrServerId || it.serverId == localOrServerId
         }

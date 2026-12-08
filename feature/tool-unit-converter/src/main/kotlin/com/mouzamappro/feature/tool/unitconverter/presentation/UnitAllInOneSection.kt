@@ -6,6 +6,7 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -15,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
@@ -194,7 +196,7 @@ internal fun UnitAllInOneSection(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(MmpSpacing.xs),
             ) {
-                results.forEachIndexed { index, item ->
+                results.forEach { item ->
                     val isSourceUnit = item.unit.key == selectedUnit
                     val categoryVariant = when (item.unit.category) {
                         AreaUnitCategory.STANDARD -> BadgeVariant.Primary
@@ -206,7 +208,8 @@ internal fun UnitAllInOneSection(
                     Surface(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clickable { onUnitChange(item.unit.key) },
+                            .defaultMinSize(minHeight = 48.dp)
+                            .clickable(role = Role.Button) { onUnitChange(item.unit.key) },
                         shape = MmpRadius.shapeSm,
                         color = if (isSourceUnit) {
                             colors.primary.copy(alpha = 0.08f)
@@ -222,17 +225,17 @@ internal fun UnitAllInOneSection(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = MmpSpacing.sm, vertical = 8.dp),
+                                .padding(horizontal = MmpSpacing.sm, vertical = MmpSpacing.sm),
                             horizontalArrangement = Arrangement.spacedBy(MmpSpacing.sm),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Column(
                                 modifier = Modifier.weight(1f),
-                                verticalArrangement = Arrangement.spacedBy(2.dp),
+                                verticalArrangement = Arrangement.spacedBy(MmpSpacing.xs / 2),
                             ) {
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(MmpSpacing.xs),
                                 ) {
                                     Text(
                                         text = item.unit.labelBn,
@@ -264,6 +267,7 @@ internal fun UnitAllInOneSection(
                                 color = if (isSourceUnit) colors.primary else colors.foreground,
                                 fontWeight = FontWeight.SemiBold,
                                 maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
                             )
 
                             CompactCopyIconButton(
@@ -272,9 +276,6 @@ internal fun UnitAllInOneSection(
                                 tint = if (isSourceUnit) colors.primary else colors.mutedForeground,
                             )
                         }
-                    }
-                    if (index < results.lastIndex && !isSourceUnit) {
-                        // Subtle spacing via arrangement
                     }
                 }
             }

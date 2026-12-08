@@ -15,6 +15,7 @@ import com.mouzamappro.feature.calculation.domain.CreateCalculationInput
 import com.mouzamappro.feature.calculation.domain.MeasurementStats
 import com.mouzamappro.feature.calculation.domain.ShareUser
 import com.mouzamappro.feature.calculation.domain.UpdateCalculationInput
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -103,6 +104,66 @@ class ShareCalculationViewModelTest {
 
             assertThat(repo.searchCalls).isEmpty()
             assertThat(vm.uiState.value.showShortQueryHint).isFalse()
+
+            job.cancel()
+        }
+
+    @Test
+    fun `dismiss and openForCalculation cancel in-flight share and revoke jobs without leaking effects`() =
+        runTest(testDispatcher) {
+            val recipient = ShareUser("u7", "নাদিয়া", "nadia@example.com")
+            val existingShare = sampleShare(shareId = "sh-7", recipient = recipient)
+            val shareGate = CompletableDeferred<AppResult<CalculationShare>>()
+            val revokeGate = CompletableDeferred<AppResult<Unit>>()
+
+            val repo = FakeShareCalculationRepository(
+                initialShares = listOf(existingShare),
+                shareGate = shareGate,
+                revokeGate = revokeGate,
+            )
+            val vm = ShareCalculationViewModel(
+                repository = repo,
+                networkMonitor = FakeShareNetworkMonitor(initialOnline = true),
+            )
+            val job = backgroundScope.launch { vm.uiState.collect() }
+
+            vm.effects.test {
+                // Start shareWith on srv-1, then switch to srv-2 before share completes
+                val candidate = ShareUser("u8", "হাসান", "hasan@example.com")
+                vm.openForCalculation(sampleRecord(localId = "loc-1", serverId = "srv-1"))
+                advanceUntilIdle()
+                vm.shareWith(candidate)
+                advanceUntilIdle()
+                assertThat(vm.uiState.value.sharingUserId).isEqualTo("u8")
+
+                vm.openForCalculation(sampleRecord(localId = "loc-2", serverId = "srv-2"))
+                advanceUntilIdle()
+                assertThat(vm.uiState.value.calculation?.serverId).isEqualTo("srv-2")
+                assertThat(vm.uiState.value.sharingUserId).isNull()
+
+                // Completing the old gate must not emit ShareCountChanged or ShowSnackbar
+                shareGate.complete(
+                    AppResult.Success(sampleShare(shareId = "sh-8", recipient = candidate)),
+                )
+                advanceUntilIdle()
+                expectNoEvents()
+
+                // Start revokeShare on srv-2, then dismiss before revoke completes
+                vm.revokeShare(existingShare)
+                advanceUntilIdle()
+                assertThat(vm.uiState.value.revokingRecipientId).isEqualTo(recipient.id)
+
+                vm.dismiss()
+                advanceUntilIdle()
+                assertThat(vm.uiState.value.calculation).isNull()
+                assertThat(vm.uiState.value.revokingRecipientId).isNull()
+
+                revokeGate.complete(AppResult.Error(AppError.ServerError(500)))
+                advanceUntilIdle()
+                expectNoEvents()
+
+                cancelAndIgnoreRemainingEvents()
+            }
 
             job.cancel()
         }
@@ -362,6 +423,8 @@ private class FakeShareCalculationRepository(
     private val nextSearchResult: AppResult<List<ShareUser>>? = null,
     private val nextShareResult: AppResult<CalculationShare>? = null,
     private val nextRevokeResult: AppResult<Unit> = AppResult.Success(Unit),
+    private val shareGate: CompletableDeferred<AppResult<CalculationShare>>? = null,
+    private val revokeGate: CompletableDeferred<AppResult<Unit>>? = null,
 ) : CalculationRepository {
 
     private var shares = initialShares
@@ -386,6 +449,7 @@ private class FakeShareCalculationRepository(
         recipientId: String,
     ): AppResult<CalculationShare> {
         shareCalls += serverId to recipientId
+        shareGate?.let { return it.await() }
         return nextShareResult ?: AppResult.Error(AppError.Unknown())
     }
 
@@ -394,6 +458,7 @@ private class FakeShareCalculationRepository(
         recipientId: String,
     ): AppResult<Unit> {
         revokeCalls += serverId to recipientId
+        revokeGate?.let { return it.await() }
         if (nextRevokeResult is AppResult.Success) {
             shares = shares.filterNot { it.recipient.id == recipientId }
         }

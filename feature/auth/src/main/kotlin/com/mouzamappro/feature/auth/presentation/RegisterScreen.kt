@@ -2,11 +2,12 @@ package com.mouzamappro.feature.auth.presentation
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -61,6 +62,11 @@ fun RegisterScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val context = LocalContext.current
+
+    GoogleAuthResumeEffect(
+        isGoogleLoading = uiState.isGoogleLoading,
+        onResumedWithoutCallback = { viewModel.onAction(RegisterAction.GoogleAuthResumed) },
+    )
 
     LaunchedEffect(viewModel) {
         viewModel.effects.collect { effect ->
@@ -200,7 +206,7 @@ internal fun RegisterContent(
 
                 AuthDividerWithLabel(
                     label = "অথবা",
-                    modifier = Modifier.padding(vertical = 2.dp),
+                    modifier = Modifier.padding(vertical = MmpSpacing.xs),
                 )
 
                 GoogleContinueButton(
@@ -223,20 +229,25 @@ internal fun RegisterContent(
                 style = typography.bodyMedium,
                 color = colors.mutedForeground,
             )
-            Text(
-                text = "সাইন ইন করুন",
-                style = typography.labelLarge,
-                fontWeight = FontWeight.SemiBold,
-                color = colors.primary,
+            Box(
                 modifier = Modifier
+                    .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
                     .clip(MmpRadius.shapeSm)
                     .clickable(
                         enabled = !uiState.isBusy,
                         role = Role.Button,
                         onClick = onNavigateToLogin,
                     )
-                    .padding(horizontal = MmpSpacing.xs, vertical = 4.dp),
-            )
+                    .padding(horizontal = MmpSpacing.xs, vertical = MmpSpacing.xs),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = "সাইন ইন করুন",
+                    style = typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    color = colors.primary,
+                )
+            }
         }
     }
 }

@@ -1,12 +1,12 @@
 package com.mouzamappro.feature.calculation.presentation
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -21,20 +21,25 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.mouzamappro.core.designsystem.common.BengaliNumberFormatter
 import com.mouzamappro.core.designsystem.icon.MmpIcons
 import com.mouzamappro.core.designsystem.theme.MmpRadius
@@ -51,9 +56,21 @@ import com.mouzamappro.feature.calculation.domain.CalculationGeometryHelper
 import com.mouzamappro.feature.calculation.domain.CalculationRecord
 import com.mouzamappro.feature.calculation.domain.PlotRecord
 
+private val BlueprintPreviewHeight = 192.dp
+private val HairlineBorderWidth = 1.dp
+private val PolygonStrokeWidth = 2.dp
+private val PolygonVertexRadius = 3.dp
+
+private data class CachedPolygonShape(
+    val path: Path,
+    val fillColor: Color,
+    val strokeColor: Color,
+    val vertices: List<Offset>,
+)
+
 /**
  * IME-safe Design System v2 bottom sheet showing calculation summary metadata,
- * a native Compose `Canvas` polygon blueprint preview, plots breakdown table,
+ * a native Compose polygon blueprint preview, plots breakdown table,
  * and Wave 2/3 & share action hooks.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -69,12 +86,14 @@ fun CalculationDetailSheet(
 ) {
     val colors = MmpTheme.colors
     val typography = MmpTheme.typography
-    val accentPalette = listOf(
-        colors.primary,
-        colors.blueprint,
-        colors.clay,
-        colors.plum,
-    )
+    val accentPalette = remember(colors.primary, colors.blueprint, colors.clay, colors.plum) {
+        listOf(
+            colors.primary,
+            colors.blueprint,
+            colors.clay,
+            colors.plum,
+        )
+    }
 
     Sheet(
         onDismissRequest = onDismiss,
@@ -92,7 +111,6 @@ fun CalculationDetailSheet(
             )
         }
 
-        // Summary metadata card
         Card(
             variant = CardVariant.Muted,
             size = CardSize.Sm,
@@ -134,14 +152,13 @@ fun CalculationDetailSheet(
             )
         }
 
-        // Native Compose Canvas Polygon Blueprint Preview
         Column(
             modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(MmpSpacing.xs),
         ) {
             Text(
                 text = "নকশা প্রিভিউ",
-                style = typography.titleMedium.copy(fontSize = 14.sp),
+                style = typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
                 color = colors.foreground,
             )
@@ -152,14 +169,13 @@ fun CalculationDetailSheet(
             )
         }
 
-        // Plots breakdown table
         Column(
             modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(MmpSpacing.xs),
         ) {
             Text(
                 text = "দাগভিত্তিক হিসাব (${BengaliNumberFormatter.formatInteger(calculation.plots.size)}টি)",
-                style = typography.titleMedium.copy(fontSize = 14.sp),
+                style = typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
                 color = colors.foreground,
             )
@@ -185,7 +201,6 @@ fun CalculationDetailSheet(
             }
         }
 
-        // Action footer
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -200,7 +215,7 @@ fun CalculationDetailSheet(
                     text = "ম্যাপে খুলুন",
                     onClick = { onOpenInMap(calculation) },
                     variant = ButtonVariant.Default,
-                    size = ButtonSize.Sm,
+                    size = ButtonSize.Default,
                     leadingIcon = MmpIcons.MapPinned,
                     modifier = Modifier.weight(1f),
                 )
@@ -208,7 +223,7 @@ fun CalculationDetailSheet(
                     text = "নকশা শিট তৈরি করুন",
                     onClick = { onCreateNakshaSheet(calculation) },
                     variant = ButtonVariant.Outline,
-                    size = ButtonSize.Sm,
+                    size = ButtonSize.Default,
                     leadingIcon = MmpIcons.FileText,
                     modifier = Modifier.weight(1f),
                 )
@@ -219,7 +234,7 @@ fun CalculationDetailSheet(
                     text = "শেয়ার",
                     onClick = { onShare(calculation) },
                     variant = ButtonVariant.Secondary,
-                    size = ButtonSize.Sm,
+                    size = ButtonSize.Default,
                     leadingIcon = Icons.Outlined.Share,
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -239,7 +254,7 @@ private fun DetailSummaryRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 2.dp),
+            .padding(vertical = MmpSpacing.xs),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -250,7 +265,7 @@ private fun DetailSummaryRow(
         )
         Text(
             text = value,
-            style = typography.bodyMedium.copy(fontSize = 13.sp),
+            style = typography.bodyMedium,
             fontWeight = FontWeight.SemiBold,
             color = colors.foreground,
             maxLines = 1,
@@ -271,17 +286,19 @@ private fun PolygonBlueprintPreview(
 ) {
     val colors = MmpTheme.colors
     val typography = MmpTheme.typography
-    val hasValidPolygons = CalculationGeometryHelper.buildNormalizedPolygons(
-        plots = plots,
-        width = 100.0,
-        height = 100.0,
-    ).isNotEmpty()
+    val hasValidPolygons = remember(plots) {
+        CalculationGeometryHelper.buildNormalizedPolygons(
+            plots = plots,
+            width = 100.0,
+            height = 100.0,
+        ).isNotEmpty()
+    }
 
     Surface(
-        modifier = modifier.height(190.dp),
+        modifier = modifier.height(BlueprintPreviewHeight),
         shape = MmpRadius.shapeMd,
         color = colors.secondary,
-        border = BorderStroke(1.dp, colors.border),
+        border = BorderStroke(HairlineBorderWidth, colors.border),
     ) {
         if (!hasValidPolygons) {
             Box(
@@ -296,72 +313,92 @@ private fun PolygonBlueprintPreview(
             }
         } else {
             val gridColor = colors.border.copy(alpha = 0.25f)
-            Canvas(modifier = Modifier.fillMaxSize()) {
-                val gridStep = 24.dp.toPx()
-                var x = gridStep
-                while (x < size.width) {
-                    drawLine(
-                        color = gridColor,
-                        start = Offset(x, 0f),
-                        end = Offset(x, size.height),
-                        strokeWidth = 1f,
-                    )
-                    x += gridStep
-                }
-                var y = gridStep
-                while (y < size.height) {
-                    drawLine(
-                        color = gridColor,
-                        start = Offset(0f, y),
-                        end = Offset(size.width, y),
-                        strokeWidth = 1f,
-                    )
-                    y += gridStep
-                }
+            val latestPlots by rememberUpdatedState(plots)
+            val latestPalette by rememberUpdatedState(accentPalette)
+            val latestGridColor by rememberUpdatedState(gridColor)
+            val previewDescription = remember(plots) {
+                "${BengaliNumberFormatter.formatInteger(plots.size)}টি দাগের নকশা পলিগন প্রিভিউ"
+            }
 
-                val shapes = CalculationGeometryHelper.buildNormalizedPolygons(
-                    plots = plots,
-                    width = size.width.toDouble(),
-                    height = size.height.toDouble(),
-                    padding = 16.dp.toPx().toDouble(),
-                )
-                val strokeWidthPx = 2.dp.toPx()
-                val vertexRadiusPx = 3.dp.toPx()
-
-                for (shape in shapes) {
-                    if (shape.points.size < 3) continue
-                    val strokeColor = accentPalette[shape.accentPaletteIndex % accentPalette.size]
-                    val path = Path().apply {
-                        val first = shape.points.first()
-                        moveTo(first.x.toFloat(), first.y.toFloat())
-                        for (i in 1 until shape.points.size) {
-                            val pt = shape.points[i]
-                            lineTo(pt.x.toFloat(), pt.y.toFloat())
-                        }
-                        close()
-                    }
-                    drawPath(
-                        path = path,
-                        color = strokeColor.copy(alpha = 0.16f),
-                    )
-                    drawPath(
-                        path = path,
-                        color = strokeColor,
-                        style = Stroke(
+            Spacer(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .semantics { contentDescription = previewDescription }
+                    .drawWithCache {
+                        val activePlots = latestPlots
+                        val activePalette = latestPalette
+                        val activeGridColor = latestGridColor
+                        val gridStep = MmpSpacing.xl.toPx()
+                        val paddingPx = MmpSpacing.lg.toPx()
+                        val strokeWidthPx = PolygonStrokeWidth.toPx()
+                        val vertexRadiusPx = PolygonVertexRadius.toPx()
+                        val strokeStyle = Stroke(
                             width = strokeWidthPx,
                             cap = StrokeCap.Round,
                             join = StrokeJoin.Round,
-                        ),
-                    )
-                    for (pt in shape.points) {
-                        drawCircle(
-                            color = strokeColor,
-                            radius = vertexRadiusPx,
-                            center = Offset(pt.x.toFloat(), pt.y.toFloat()),
                         )
-                    }
-                }
-            }
+                        val shapes = CalculationGeometryHelper.buildNormalizedPolygons(
+                            plots = activePlots,
+                            width = size.width.toDouble(),
+                            height = size.height.toDouble(),
+                            padding = paddingPx.toDouble(),
+                        )
+                        val cachedShapes = shapes.mapNotNull { shape ->
+                            if (shape.points.size < 3) return@mapNotNull null
+                            val strokeColor = activePalette[shape.accentPaletteIndex % activePalette.size]
+                            val path = Path().apply {
+                                val first = shape.points.first()
+                                moveTo(first.x.toFloat(), first.y.toFloat())
+                                for (i in 1 until shape.points.size) {
+                                    val pt = shape.points[i]
+                                    lineTo(pt.x.toFloat(), pt.y.toFloat())
+                                }
+                                close()
+                            }
+                            CachedPolygonShape(
+                                path = path,
+                                fillColor = strokeColor.copy(alpha = 0.16f),
+                                strokeColor = strokeColor,
+                                vertices = shape.points.map { Offset(it.x.toFloat(), it.y.toFloat()) },
+                            )
+                        }
+
+                        onDrawBehind {
+                            var x = gridStep
+                            while (x < size.width) {
+                                drawLine(
+                                    color = activeGridColor,
+                                    start = Offset(x, 0f),
+                                    end = Offset(x, size.height),
+                                    strokeWidth = 1f,
+                                )
+                                x += gridStep
+                            }
+                            var y = gridStep
+                            while (y < size.height) {
+                                drawLine(
+                                    color = activeGridColor,
+                                    start = Offset(0f, y),
+                                    end = Offset(size.width, y),
+                                    strokeWidth = 1f,
+                                )
+                                y += gridStep
+                            }
+
+                            for (item in cachedShapes) {
+                                drawPath(path = item.path, color = item.fillColor)
+                                drawPath(path = item.path, color = item.strokeColor, style = strokeStyle)
+                                for (vertex in item.vertices) {
+                                    drawCircle(
+                                        color = item.strokeColor,
+                                        radius = vertexRadiusPx,
+                                        center = vertex,
+                                    )
+                                }
+                            }
+                        }
+                    },
+            )
         }
     }
 }
@@ -379,20 +416,19 @@ private fun PlotsBreakdownTable(
         modifier = modifier,
         shape = MmpRadius.shapeMd,
         color = colors.card,
-        border = BorderStroke(1.dp, colors.border),
+        border = BorderStroke(HairlineBorderWidth, colors.border),
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
-            // Table header
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(colors.secondary.copy(alpha = 0.7f))
-                    .padding(horizontal = MmpSpacing.sm, vertical = 7.dp),
+                    .padding(horizontal = MmpSpacing.sm, vertical = MmpSpacing.sm),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
                     text = "দাগ নং",
-                    style = typography.labelMedium.copy(fontSize = 11.sp),
+                    style = typography.labelMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = colors.mutedForeground,
                     modifier = Modifier.weight(1.3f),
@@ -409,23 +445,23 @@ private fun PlotsBreakdownTable(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = MmpSpacing.sm, vertical = 8.dp),
+                        .padding(horizontal = MmpSpacing.sm, vertical = MmpSpacing.sm),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Row(
                         modifier = Modifier.weight(1.3f),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(5.dp),
+                        horizontalArrangement = Arrangement.spacedBy(MmpSpacing.xs),
                     ) {
                         Box(
                             modifier = Modifier
-                                .size(7.dp)
+                                .size(MmpSpacing.sm)
                                 .clip(CircleShape)
                                 .background(dotColor),
                         )
                         Text(
                             text = BengaliNumberFormatter.toBengaliDigits(plot.plotNumber),
-                            style = typography.labelMedium.copy(fontSize = 12.sp),
+                            style = typography.labelMedium,
                             fontWeight = FontWeight.SemiBold,
                             color = colors.foreground,
                             maxLines = 1,
@@ -461,7 +497,7 @@ private fun TableHeaderCell(
 ) {
     Text(
         text = text,
-        style = MmpTheme.typography.labelMedium.copy(fontSize = 11.sp),
+        style = MmpTheme.typography.labelMedium,
         fontWeight = FontWeight.SemiBold,
         color = MmpTheme.colors.mutedForeground,
         textAlign = TextAlign.End,
@@ -477,7 +513,7 @@ private fun TableValueCell(
 ) {
     Text(
         text = text,
-        style = MmpTheme.typography.monoSmall.copy(fontSize = 11.5.sp),
+        style = MmpTheme.typography.monoSmall,
         color = MmpTheme.colors.foreground,
         textAlign = TextAlign.End,
         maxLines = 1,

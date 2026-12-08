@@ -90,6 +90,8 @@ class ShareCalculationViewModel @Inject constructor(
 
     private var searchJob: Job? = null
     private var loadSharesJob: Job? = null
+    private var shareActionJob: Job? = null
+    private var revokeActionJob: Job? = null
 
     val uiState: StateFlow<ShareCalculationUiState> = combine(
         _state,
@@ -131,6 +133,8 @@ class ShareCalculationViewModel @Inject constructor(
     fun openForCalculation(record: CalculationRecord) {
         searchJob?.cancel()
         loadSharesJob?.cancel()
+        shareActionJob?.cancel()
+        revokeActionJob?.cancel()
         _state.value = ShareSheetMutableState(calculation = record)
         loadShares()
     }
@@ -138,6 +142,8 @@ class ShareCalculationViewModel @Inject constructor(
     fun dismiss() {
         searchJob?.cancel()
         loadSharesJob?.cancel()
+        shareActionJob?.cancel()
+        revokeActionJob?.cancel()
         _state.value = ShareSheetMutableState()
     }
 
@@ -248,15 +254,18 @@ class ShareCalculationViewModel @Inject constructor(
             return
         }
 
-        viewModelScope.launch {
+        shareActionJob?.cancel()
+        shareActionJob = viewModelScope.launch {
             _state.update { it.copy(sharingUserId = recipient.id) }
             when (val result = repository.shareCalculation(serverId, recipient.id)) {
                 is AppResult.Success -> {
                     var updatedCount = 0
+                    var matchesCalculation = false
                     _state.update { state ->
                         if (state.calculation?.serverId != serverId) {
-                            return@update state.copy(sharingUserId = null)
+                            return@update state
                         }
+                        matchesCalculation = true
                         val updatedShares = listOf(result.data) + state.shares.filterNot {
                             it.recipient.id == result.data.recipient.id
                         }
@@ -266,6 +275,7 @@ class ShareCalculationViewModel @Inject constructor(
                             sharingUserId = null,
                         )
                     }
+                    if (!matchesCalculation) return@launch
                     _effects.trySend(ShareCalculationEffect.ShareCountChanged(serverId, updatedCount))
                     _effects.trySend(
                         ShareCalculationEffect.ShowSnackbar(
@@ -276,7 +286,15 @@ class ShareCalculationViewModel @Inject constructor(
                 }
 
                 is AppResult.Error -> {
-                    _state.update { it.copy(sharingUserId = null) }
+                    var matchesCalculation = false
+                    _state.update { state ->
+                        if (state.calculation?.serverId != serverId) {
+                            return@update state
+                        }
+                        matchesCalculation = true
+                        state.copy(sharingUserId = null)
+                    }
+                    if (!matchesCalculation) return@launch
                     _effects.trySend(
                         ShareCalculationEffect.ShowSnackbar(
                             messageBn = result.error.toBengaliMessage(),
@@ -302,15 +320,18 @@ class ShareCalculationViewModel @Inject constructor(
             return
         }
 
-        viewModelScope.launch {
+        revokeActionJob?.cancel()
+        revokeActionJob = viewModelScope.launch {
             _state.update { it.copy(revokingRecipientId = share.recipient.id) }
             when (val result = repository.revokeCalculationShare(serverId, share.recipient.id)) {
                 is AppResult.Success -> {
                     var updatedCount = 0
+                    var matchesCalculation = false
                     _state.update { state ->
                         if (state.calculation?.serverId != serverId) {
-                            return@update state.copy(revokingRecipientId = null)
+                            return@update state
                         }
+                        matchesCalculation = true
                         val updatedShares = state.shares.filterNot {
                             it.recipient.id == share.recipient.id
                         }
@@ -320,6 +341,7 @@ class ShareCalculationViewModel @Inject constructor(
                             revokingRecipientId = null,
                         )
                     }
+                    if (!matchesCalculation) return@launch
                     _effects.trySend(ShareCalculationEffect.ShareCountChanged(serverId, updatedCount))
                     _effects.trySend(
                         ShareCalculationEffect.ShowSnackbar(
@@ -330,7 +352,15 @@ class ShareCalculationViewModel @Inject constructor(
                 }
 
                 is AppResult.Error -> {
-                    _state.update { it.copy(revokingRecipientId = null) }
+                    var matchesCalculation = false
+                    _state.update { state ->
+                        if (state.calculation?.serverId != serverId) {
+                            return@update state
+                        }
+                        matchesCalculation = true
+                        state.copy(revokingRecipientId = null)
+                    }
+                    if (!matchesCalculation) return@launch
                     _effects.trySend(
                         ShareCalculationEffect.ShowSnackbar(
                             messageBn = result.error.toBengaliMessage(),

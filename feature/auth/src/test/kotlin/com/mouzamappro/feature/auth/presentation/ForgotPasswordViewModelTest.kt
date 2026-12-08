@@ -3,6 +3,7 @@ package com.mouzamappro.feature.auth.presentation
 import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
 import com.mouzamappro.core.common.AppResult
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
@@ -65,5 +66,43 @@ class ForgotPasswordViewModelTest {
                     .isInstanceOf(ForgotPasswordEffect.PasswordResetCompleted::class.java)
                 cancelAndIgnoreRemainingEvents()
             }
+        }
+
+    @Test
+    fun `stepBack moves back across steps and is blocked while submitting`() =
+        runTest(mainDispatcherRule.testDispatcher) {
+            val gate = CompletableDeferred<Unit>()
+            val repository = FakeAuthRepository().apply {
+                verifyResetOtpHandler = { _, _ ->
+                    gate.await()
+                    AppResult.Success(Unit)
+                }
+            }
+            val viewModel = ForgotPasswordViewModel(repository)
+
+            viewModel.onAction(ForgotPasswordAction.EmailChanged("karim@mouza.bd"))
+            viewModel.onAction(ForgotPasswordAction.SubmitEmail)
+            runCurrent()
+            assertThat(viewModel.uiState.value.step).isEqualTo(ForgotPasswordStep.VerifyOtp)
+
+            // While VerifyOtp is submitting, StepBack must be ignored
+            viewModel.onAction(ForgotPasswordAction.OtpChanged("654321"))
+            viewModel.onAction(ForgotPasswordAction.VerifyOtp)
+            runCurrent()
+            assertThat(viewModel.uiState.value.isSubmitting).isTrue()
+
+            viewModel.onAction(ForgotPasswordAction.StepBack)
+            assertThat(viewModel.uiState.value.step).isEqualTo(ForgotPasswordStep.VerifyOtp)
+
+            gate.complete(Unit)
+            advanceUntilIdle()
+            assertThat(viewModel.uiState.value.step).isEqualTo(ForgotPasswordStep.ResetPassword)
+
+            // Step back 3 -> 2 -> 1 when idle
+            viewModel.onAction(ForgotPasswordAction.StepBack)
+            assertThat(viewModel.uiState.value.step).isEqualTo(ForgotPasswordStep.VerifyOtp)
+
+            viewModel.onAction(ForgotPasswordAction.StepBack)
+            assertThat(viewModel.uiState.value.step).isEqualTo(ForgotPasswordStep.RequestEmail)
         }
 }

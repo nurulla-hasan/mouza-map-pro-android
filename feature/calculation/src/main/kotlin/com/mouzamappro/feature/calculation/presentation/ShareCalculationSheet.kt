@@ -26,7 +26,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -44,7 +43,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
@@ -66,11 +64,18 @@ import com.mouzamappro.core.designsystem.ui.ButtonSize
 import com.mouzamappro.core.designsystem.ui.ButtonVariant
 import com.mouzamappro.core.designsystem.ui.Field
 import com.mouzamappro.core.designsystem.ui.FieldContent
+import com.mouzamappro.core.designsystem.ui.FieldError
 import com.mouzamappro.core.designsystem.ui.FieldLabel
 import com.mouzamappro.core.designsystem.ui.Sheet
 import com.mouzamappro.core.designsystem.ui.Skeleton
+import com.mouzamappro.core.designsystem.ui.SkeletonCircle
 import com.mouzamappro.feature.calculation.domain.CalculationShare
 import com.mouzamappro.feature.calculation.domain.ShareUser
+
+private val HairlineBorderWidth = 1.dp
+private val CandidateListMaxHeight = 216.dp
+private val ActiveShareListMaxHeight = 224.dp
+private val SkeletonActionWidth = 72.dp
 
 /**
  * IME-safe Design System v2 bottom sheet for direct read-only (`VIEW`) calculation sharing:
@@ -99,12 +104,11 @@ fun ShareCalculationSheet(
         title = "হিসাব শেয়ার করুন",
         description = "অন্য ব্যবহারকারীর সাথে শুধু দেখার অনুমতিতে শেয়ার করুন",
     ) {
-        // Header summary box
         Surface(
             modifier = Modifier.fillMaxWidth(),
             shape = MmpRadius.shapeMd,
             color = colors.secondary.copy(alpha = 0.60f),
-            border = BorderStroke(1.dp, colors.border),
+            border = BorderStroke(HairlineBorderWidth, colors.border),
         ) {
             Column(
                 modifier = Modifier
@@ -119,7 +123,7 @@ fun ShareCalculationSheet(
                 ) {
                     Text(
                         text = calculation.name,
-                        style = typography.titleMedium.copy(fontSize = 14.sp),
+                        style = typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = colors.foreground,
                         maxLines = 1,
@@ -136,14 +140,14 @@ fun ShareCalculationSheet(
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(MmpSpacing.xs),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(
                         imageVector = Icons.Outlined.Lock,
                         contentDescription = null,
                         tint = colors.clay,
-                        modifier = Modifier.size(14.dp),
+                        modifier = Modifier.size(MmpSpacing.lg),
                     )
                     Text(
                         text = buildAnnotatedString {
@@ -157,7 +161,7 @@ fun ShareCalculationSheet(
                                 append(lockedMapLabel)
                             }
                         },
-                        style = typography.labelMedium.copy(fontSize = 12.sp),
+                        style = typography.labelMedium,
                         color = colors.mutedForeground,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -166,13 +170,12 @@ fun ShareCalculationSheet(
             }
         }
 
-        // Offline guard notice
         if (!state.isOnline) {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 shape = MmpRadius.shapeMd,
                 color = colors.destructive.copy(alpha = 0.10f),
-                border = BorderStroke(1.dp, colors.destructive.copy(alpha = 0.30f)),
+                border = BorderStroke(HairlineBorderWidth, colors.destructive.copy(alpha = 0.30f)),
             ) {
                 Row(
                     modifier = Modifier
@@ -185,11 +188,11 @@ fun ShareCalculationSheet(
                         imageVector = MmpIcons.AlertCircle,
                         contentDescription = null,
                         tint = colors.destructive,
-                        modifier = Modifier.size(16.dp),
+                        modifier = Modifier.size(MmpSpacing.lg),
                     )
                     Text(
                         text = ShareCalculationViewModel.OFFLINE_NOTICE_BN,
-                        style = typography.labelMedium.copy(fontSize = 12.sp),
+                        style = typography.labelMedium,
                         color = colors.destructive,
                         modifier = Modifier.weight(1f),
                     )
@@ -197,12 +200,11 @@ fun ShareCalculationSheet(
             }
         }
 
-        // Clay warning notice card
         Surface(
             modifier = Modifier.fillMaxWidth(),
             shape = MmpRadius.shapeMd,
             color = colors.clay.copy(alpha = 0.08f),
-            border = BorderStroke(1.dp, colors.clay.copy(alpha = 0.30f)),
+            border = BorderStroke(HairlineBorderWidth, colors.clay.copy(alpha = 0.30f)),
         ) {
             Text(
                 text = buildAnnotatedString {
@@ -217,14 +219,14 @@ fun ShareCalculationSheet(
                     }
                     append(" ফাইলটি আপলোড করতে হবে।")
                 },
-                style = typography.labelMedium.copy(fontSize = 12.sp, lineHeight = 18.sp),
+                style = typography.bodyMedium,
                 color = colors.clay,
                 modifier = Modifier.padding(MmpSpacing.md),
             )
         }
 
-        // Recipient search section
-        Field {
+        val searchError = state.searchErrorBn
+        Field(isError = !searchError.isNullOrBlank()) {
             FieldLabel(
                 text = "রিসিভার খুঁজুন (নাম, ইমেইল বা ফোন নম্বর)",
                 enabled = state.isOnline,
@@ -242,23 +244,16 @@ fun ShareCalculationSheet(
                 if (state.showShortQueryHint && state.isOnline) {
                     Text(
                         text = "খুঁজতে অন্তত ২টি অক্ষর লিখুন...",
-                        style = typography.labelMedium.copy(fontSize = 11.5.sp),
+                        style = typography.labelMedium,
                         color = colors.mutedForeground,
                     )
                 }
 
-                val searchError = state.searchErrorBn
-                if (!searchError.isNullOrBlank()) {
-                    Text(
-                        text = searchError,
-                        style = typography.labelMedium.copy(fontSize = 11.5.sp),
-                        color = colors.destructive,
-                    )
-                }
+                FieldError(message = searchError)
             }
         }
 
-        if (state.isOnline && state.isSearchActive && state.searchErrorBn.isNullOrBlank()) {
+        if (state.isOnline && state.isSearchActive && searchError.isNullOrBlank()) {
             when {
                 state.isSearching && state.candidates.isEmpty() -> {
                     Column(
@@ -280,7 +275,7 @@ fun ShareCalculationSheet(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .heightIn(max = 210.dp)
+                            .heightIn(max = CandidateListMaxHeight)
                             .verticalScroll(rememberScrollState()),
                         verticalArrangement = Arrangement.spacedBy(MmpSpacing.sm),
                     ) {
@@ -301,25 +296,24 @@ fun ShareCalculationSheet(
 
         HorizontalDivider(color = colors.border)
 
-        // Active shares section
         Column(
             modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(MmpSpacing.sm),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                horizontalArrangement = Arrangement.spacedBy(MmpSpacing.xs),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(
                     imageVector = Icons.Outlined.Group,
                     contentDescription = null,
                     tint = colors.primary,
-                    modifier = Modifier.size(16.dp),
+                    modifier = Modifier.size(MmpSpacing.lg),
                 )
                 Text(
                     text = "যাদের সাথে শেয়ার করা আছে",
-                    style = typography.labelLarge.copy(fontSize = 12.5.sp),
+                    style = typography.labelLarge,
                     fontWeight = FontWeight.SemiBold,
                     color = colors.foreground,
                     modifier = Modifier.weight(1f),
@@ -348,31 +342,33 @@ fun ShareCalculationSheet(
                         modifier = Modifier.fillMaxWidth(),
                         shape = MmpRadius.shapeMd,
                         color = colors.destructive.copy(alpha = 0.08f),
-                        border = BorderStroke(1.dp, colors.destructive.copy(alpha = 0.28f)),
+                        border = BorderStroke(HairlineBorderWidth, colors.destructive.copy(alpha = 0.28f)),
                     ) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(start = MmpSpacing.md, end = MmpSpacing.xs, top = 4.dp, bottom = 4.dp),
+                                .padding(
+                                    start = MmpSpacing.md,
+                                    end = MmpSpacing.xs,
+                                    top = MmpSpacing.xs,
+                                    bottom = MmpSpacing.xs,
+                                ),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(MmpSpacing.sm),
                         ) {
                             Text(
                                 text = state.sharesErrorBn,
-                                style = typography.labelMedium.copy(fontSize = 12.sp),
+                                style = typography.labelMedium,
                                 color = colors.destructive,
                                 modifier = Modifier.weight(1f),
                             )
-                            TextButton(
+                            Button(
+                                text = "আবার চেষ্টা",
                                 onClick = onRetryLoadShares,
+                                variant = ButtonVariant.Link,
+                                size = ButtonSize.Default,
                                 enabled = state.isOnline,
-                            ) {
-                                Text(
-                                    text = "আবার চেষ্টা",
-                                    style = typography.labelLarge,
-                                    color = colors.primary,
-                                )
-                            }
+                            )
                         }
                     }
                 }
@@ -391,7 +387,7 @@ fun ShareCalculationSheet(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .heightIn(max = 220.dp)
+                            .heightIn(max = ActiveShareListMaxHeight)
                             .verticalScroll(rememberScrollState()),
                         verticalArrangement = Arrangement.spacedBy(MmpSpacing.sm),
                     ) {
@@ -425,13 +421,13 @@ private fun ShareCandidateRow(
         modifier = Modifier.fillMaxWidth(),
         shape = MmpRadius.shapeMd,
         color = colors.card,
-        border = BorderStroke(1.dp, colors.border),
+        border = BorderStroke(HairlineBorderWidth, colors.border),
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 10.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                .padding(horizontal = MmpSpacing.md, vertical = MmpSpacing.sm),
+            horizontalArrangement = Arrangement.spacedBy(MmpSpacing.md),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             ShareUserAvatar(
@@ -442,11 +438,11 @@ private fun ShareCandidateRow(
 
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(2.dp),
+                verticalArrangement = Arrangement.spacedBy(MmpSpacing.xs),
             ) {
                 Text(
                     text = user.name,
-                    style = typography.bodyMedium.copy(fontSize = 13.sp),
+                    style = typography.bodyMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = colors.foreground,
                     maxLines = 1,
@@ -454,7 +450,7 @@ private fun ShareCandidateRow(
                 )
                 Text(
                     text = user.email,
-                    style = typography.labelMedium.copy(fontSize = 11.5.sp),
+                    style = typography.labelMedium,
                     color = colors.mutedForeground,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -474,7 +470,7 @@ private fun ShareCandidateRow(
                     loadingText = "শেয়ার হচ্ছে...",
                     onClick = onShareClick,
                     variant = ButtonVariant.Highlight,
-                    size = ButtonSize.Sm,
+                    size = ButtonSize.Default,
                     leadingIcon = Icons.Outlined.PersonAdd,
                     loading = isSharing,
                     enabled = actionsEnabled,
@@ -501,13 +497,13 @@ private fun ActiveShareRow(
         modifier = Modifier.fillMaxWidth(),
         shape = MmpRadius.shapeMd,
         color = colors.card,
-        border = BorderStroke(1.dp, colors.border),
+        border = BorderStroke(HairlineBorderWidth, colors.border),
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 10.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                .padding(horizontal = MmpSpacing.md, vertical = MmpSpacing.sm),
+            horizontalArrangement = Arrangement.spacedBy(MmpSpacing.md),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             ShareUserAvatar(
@@ -518,11 +514,11 @@ private fun ActiveShareRow(
 
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(2.dp),
+                verticalArrangement = Arrangement.spacedBy(MmpSpacing.xs),
             ) {
                 Text(
                     text = share.recipient.name,
-                    style = typography.bodyMedium.copy(fontSize = 12.5.sp),
+                    style = typography.bodyMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = colors.foreground,
                     maxLines = 1,
@@ -530,7 +526,7 @@ private fun ActiveShareRow(
                 )
                 Text(
                     text = "${share.recipient.email} · $relativeTime",
-                    style = typography.labelMedium.copy(fontSize = 11.sp),
+                    style = typography.labelMedium,
                     color = colors.mutedForeground,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -542,7 +538,7 @@ private fun ActiveShareRow(
                 loadingText = "বাতিল হচ্ছে...",
                 onClick = onRevokeClick,
                 variant = ButtonVariant.Destructive,
-                size = ButtonSize.Sm,
+                size = ButtonSize.Default,
                 leadingIcon = Icons.Outlined.DeleteOutline,
                 loading = isRevoking,
                 enabled = actionsEnabled,
@@ -570,7 +566,7 @@ private fun ShareUserAvatar(
                     .data(trimmedUrl)
                     .crossfade(true)
                     .build(),
-                contentDescription = name,
+                contentDescription = null,
                 contentScale = ContentScale.Crop,
                 onError = { loadFailed = true },
                 modifier = Modifier
@@ -589,37 +585,34 @@ private fun ShareRowSkeleton() {
         modifier = Modifier.fillMaxWidth(),
         shape = MmpRadius.shapeMd,
         color = colors.card,
-        border = BorderStroke(1.dp, colors.border),
+        border = BorderStroke(HairlineBorderWidth, colors.border),
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 10.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                .padding(horizontal = MmpSpacing.md, vertical = MmpSpacing.sm),
+            horizontalArrangement = Arrangement.spacedBy(MmpSpacing.md),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Skeleton(
-                modifier = Modifier.size(32.dp),
-                shape = CircleShape,
-            )
+            SkeletonCircle(size = AvatarSize.Default.dp)
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(5.dp),
+                verticalArrangement = Arrangement.spacedBy(MmpSpacing.xs),
             ) {
                 Skeleton(
                     modifier = Modifier
                         .fillMaxWidth(0.55f)
-                        .height(12.dp),
+                        .height(MmpSpacing.md),
                 )
                 Skeleton(
                     modifier = Modifier
                         .fillMaxWidth(0.75f)
-                        .height(10.dp),
+                        .height(MmpSpacing.sm),
                 )
             }
             Skeleton(
                 modifier = Modifier
-                    .size(width = 68.dp, height = 30.dp),
+                    .size(width = SkeletonActionWidth, height = MmpSpacing.xl),
                 shape = MmpRadius.shapeSm,
             )
         }
@@ -635,7 +628,7 @@ private fun DashedEmptyNotice(text: String) {
         modifier = Modifier.fillMaxWidth(),
         shape = MmpRadius.shapeMd,
         color = colors.secondary.copy(alpha = 0.45f),
-        border = BorderStroke(1.dp, colors.border),
+        border = BorderStroke(HairlineBorderWidth, colors.border),
     ) {
         Box(
             modifier = Modifier
@@ -645,7 +638,7 @@ private fun DashedEmptyNotice(text: String) {
         ) {
             Text(
                 text = text,
-                style = typography.labelMedium.copy(fontSize = 12.sp),
+                style = typography.labelMedium,
                 color = colors.mutedForeground,
                 textAlign = TextAlign.Center,
             )

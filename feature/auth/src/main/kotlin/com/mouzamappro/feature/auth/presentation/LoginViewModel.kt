@@ -9,12 +9,13 @@ import com.mouzamappro.core.common.toBengaliMessage
 import com.mouzamappro.core.network.ApiBaseUrl
 import com.mouzamappro.feature.auth.data.GoogleAuthCallbackCoordinator
 import com.mouzamappro.feature.auth.data.GoogleAuthCallbackResult
-import com.mouzamappro.feature.auth.data.GooglePkceHelper
 import com.mouzamappro.feature.auth.domain.AuthRepository
 import com.mouzamappro.feature.auth.domain.AuthUser
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -44,7 +45,7 @@ sealed interface LoginAction {
     data object Submit : LoginAction
     data object StartGoogleLogin : LoginAction
     data object GoogleLaunchFailed : LoginAction
-    data object ClearGeneralError : LoginAction
+    data object GoogleAuthResumed : LoginAction
 }
 
 sealed interface LoginEffect {
@@ -61,11 +62,20 @@ class LoginViewModel @Inject constructor(
     private val savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(LoginUiState())
+    private val googlePkceSession = GooglePkceSession(
+        coordinator = googleAuthCallbackCoordinator,
+        savedStateHandle = savedStateHandle,
+    )
+
+    private val _uiState = MutableStateFlow(
+        LoginUiState(isGoogleLoading = googlePkceSession.hasRestoredPendingFlow),
+    )
     val uiState: StateFlow<LoginUiState> = _uiState.asStateFlow()
 
     private val _effects = Channel<LoginEffect>(Channel.BUFFERED)
     val effects: Flow<LoginEffect> = _effects.receiveAsFlow()
+
+    private var googleResumeResetJob: Job? = null
 
     init {
         observeGoogleCallbacks()
@@ -96,7 +106,8 @@ class LoginViewModel @Inject constructor(
             LoginAction.Submit -> submitLogin()
             LoginAction.StartGoogleLogin -> startGoogleLogin()
             LoginAction.GoogleLaunchFailed -> {
-                clearPendingPkceVerifier()
+                googleResumeResetJob?.cancel()
+                googlePkceSession.clearPendingFlow()
                 _uiState.update {
                     it.copy(
                         isGoogleLoading = false,
@@ -105,8 +116,16 @@ class LoginViewModel @Inject constructor(
                 }
             }
 
-            LoginAction.ClearGeneralError -> {
-                _uiState.update { it.copy(generalError = null) }
+            LoginAction.GoogleAuthResumed -> {
+                if (googlePkceSession.isPendingWithoutCallback(_uiState.value.isGoogleLoading)) {
+                    googleResumeResetJob?.cancel()
+                    googleResumeResetJob = viewModelScope.launch {
+                        delay(GOOGLE_RESUME_GRACE_MS)
+                        if (googlePkceSession.cancelIfResumedWithoutCallback(_uiState.value.isGoogleLoading)) {
+                            _uiState.update { it.copy(isGoogleLoading = false) }
+                        }
+                    }
+                }
             }
         }
     }
@@ -162,16 +181,10 @@ class LoginViewModel @Inject constructor(
 
     private fun startGoogleLogin() {
         if (_uiState.value.isBusy) return
+        googleResumeResetJob?.cancel()
 
         try {
-            val pkce = GooglePkceHelper.generatePkceChallenge()
-            val authUrl = GooglePkceHelper.buildGoogleAuthUrl(
-                apiBaseUrl = apiBaseUrl,
-                codeChallenge = pkce.codeChallenge,
-            )
-            savedStateHandle[KEY_CODE_VERIFIER] = pkce.codeVerifier
-            googleAuthCallbackCoordinator.storePendingCodeVerifier(pkce.codeVerifier)
-
+            val authUrl = googlePkceSession.beginFlow(apiBaseUrl)
             _uiState.update {
                 it.copy(
                     isGoogleLoading = true,
@@ -183,8 +196,8 @@ class LoginViewModel @Inject constructor(
             }
         } catch (ce: CancellationException) {
             throw ce
-        } catch (_: Throwable) {
-            clearPendingPkceVerifier()
+        } catch (_: Exception) {
+            googlePkceSession.clearPendingFlow()
             _uiState.update {
                 it.copy(
                     isGoogleLoading = false,
@@ -198,17 +211,23 @@ class LoginViewModel @Inject constructor(
         viewModelScope.launch {
             googleAuthCallbackCoordinator.pendingCallback
                 .filterNotNull()
-                .collect { callback ->
-                    googleAuthCallbackCoordinator.consumeCallback()
-                    handleGoogleCallback(callback)
+                .collect {
+                    val (callback, flowNonce) = googlePkceSession.tryConsumeCallback(
+                        isGoogleLoading = _uiState.value.isGoogleLoading,
+                    ) ?: return@collect
+                    googleResumeResetJob?.cancel()
+                    handleGoogleCallback(callback, flowNonce)
                 }
         }
     }
 
-    private suspend fun handleGoogleCallback(callback: GoogleAuthCallbackResult) {
+    private suspend fun handleGoogleCallback(
+        callback: GoogleAuthCallbackResult,
+        flowNonce: String,
+    ) {
         when (callback) {
             is GoogleAuthCallbackResult.Failure -> {
-                clearPendingPkceVerifier()
+                googlePkceSession.clearPendingFlow(flowNonce)
                 _uiState.update {
                     it.copy(
                         isGoogleLoading = false,
@@ -219,7 +238,7 @@ class LoginViewModel @Inject constructor(
             }
 
             is GoogleAuthCallbackResult.Success -> {
-                val verifier = consumePendingPkceVerifier()
+                val verifier = googlePkceSession.consumePendingVerifier(flowNonce)
                 if (verifier.isNullOrBlank()) {
                     _uiState.update {
                         it.copy(
@@ -253,24 +272,13 @@ class LoginViewModel @Inject constructor(
         }
     }
 
-    private fun consumePendingPkceVerifier(): String? {
-        val fromSavedState = savedStateHandle.remove<String>(KEY_CODE_VERIFIER)
-        val fromCoordinator = googleAuthCallbackCoordinator.consumePendingCodeVerifier()
-        return fromSavedState?.takeIf { it.isNotBlank() } ?: fromCoordinator
-    }
-
-    private fun clearPendingPkceVerifier() {
-        savedStateHandle.remove<String>(KEY_CODE_VERIFIER)
-        googleAuthCallbackCoordinator.clearPendingCodeVerifier()
-    }
-
     private fun resolveLoginErrorMessage(error: AppError): String = when (error) {
         is AppError.Unauthorized -> "ইমেইল বা পাসওয়ার্ড সঠিক নয়। অনুগ্রহ করে আবার চেষ্টা করুন।"
         else -> error.toBengaliMessage()
     }
 
     private companion object {
-        const val KEY_CODE_VERIFIER = "google_pkce_code_verifier"
+        const val GOOGLE_RESUME_GRACE_MS = 350L
         const val GOOGLE_AUTH_FAILED_BN =
             "গুগল সাইন-ইন সম্পন্ন করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।"
         const val GOOGLE_LAUNCH_ERROR_BN =

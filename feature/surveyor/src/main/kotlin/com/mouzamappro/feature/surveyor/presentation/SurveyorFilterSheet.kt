@@ -2,7 +2,6 @@ package com.mouzamappro.feature.surveyor.presentation
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -26,15 +25,19 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.mouzamappro.core.designsystem.theme.MmpRadius
 import com.mouzamappro.core.designsystem.theme.MmpSpacing
 import com.mouzamappro.core.designsystem.theme.MmpTheme
 import com.mouzamappro.core.designsystem.ui.Button
+import com.mouzamappro.core.designsystem.ui.ButtonSize
 import com.mouzamappro.core.designsystem.ui.ButtonVariant
 import com.mouzamappro.core.designsystem.ui.Field
 import com.mouzamappro.core.designsystem.ui.FieldLabel
@@ -42,6 +45,8 @@ import com.mouzamappro.core.designsystem.ui.Select
 import com.mouzamappro.core.designsystem.ui.SelectOption
 import com.mouzamappro.core.designsystem.ui.Sheet
 import com.mouzamappro.core.designsystem.ui.SheetFooter
+import com.mouzamappro.core.designsystem.ui.Spinner
+import com.mouzamappro.core.designsystem.ui.SpinnerSize
 import com.mouzamappro.feature.surveyor.domain.DistrictOption
 import com.mouzamappro.feature.surveyor.domain.ServiceCategory
 import com.mouzamappro.feature.surveyor.domain.SurveyorFilter
@@ -71,9 +76,11 @@ fun SurveyorFilterSheet(
     onApply: (district: String?, service: String?, minRating: Double?, sortBy: SurveyorSortBy) -> Unit,
     onClear: () -> Unit,
     onDismiss: () -> Unit,
+    isMetadataLoading: Boolean = false,
+    metadataErrorMessageBn: String? = null,
+    onRetryMetadata: () -> Unit = {},
 ) {
     val colors = MmpTheme.colors
-    val typography = MmpTheme.typography
 
     var selectedDistrict by remember(currentFilter) { mutableStateOf(currentFilter.district) }
     var selectedService by remember(currentFilter) { mutableStateOf(currentFilter.service) }
@@ -124,7 +131,7 @@ fun SurveyorFilterSheet(
                     val isSelected = selectedSort == sortOption
                     FilterSelectChip(
                         label = sortOption.toLabelBn(),
-                        selected = isSelected,
+                        isSelected = isSelected,
                         selectedContainerColor = colors.primary,
                         selectedContentColor = colors.primaryForeground,
                         onClick = { selectedSort = sortOption },
@@ -142,7 +149,7 @@ fun SurveyorFilterSheet(
                     val isSelected = selectedMinRating == option.value
                     FilterSelectChip(
                         label = option.labelBn,
-                        selected = isSelected,
+                        isSelected = isSelected,
                         selectedContainerColor = colors.highlight,
                         selectedContentColor = colors.highlightForeground,
                         onClick = { selectedMinRating = option.value },
@@ -153,10 +160,12 @@ fun SurveyorFilterSheet(
 
         FilterSection(title = "জেলা") {
             if (districts.isEmpty()) {
-                Text(
-                    text = "জেলার তালিকা লোড হচ্ছে...",
-                    style = typography.bodyMedium,
-                    color = colors.mutedForeground,
+                MetadataUnavailableRow(
+                    isLoading = isMetadataLoading,
+                    loadingText = "জেলার তালিকা লোড হচ্ছে...",
+                    fallbackText = "জেলার তালিকা পাওয়া যায়নি।",
+                    errorMessage = metadataErrorMessageBn,
+                    onRetry = onRetryMetadata,
                 )
             } else {
                 Select(
@@ -175,10 +184,12 @@ fun SurveyorFilterSheet(
 
         FilterSection(title = "সার্ভে সেবা") {
             if (services.isEmpty()) {
-                Text(
-                    text = "সেবার তালিকা লোড হচ্ছে...",
-                    style = typography.bodyMedium,
-                    color = colors.mutedForeground,
+                MetadataUnavailableRow(
+                    isLoading = isMetadataLoading,
+                    loadingText = "সেবার তালিকা লোড হচ্ছে...",
+                    fallbackText = "সেবার তালিকা পাওয়া যায়নি।",
+                    errorMessage = metadataErrorMessageBn,
+                    onRetry = onRetryMetadata,
                 )
             } else {
                 Select(
@@ -224,6 +235,52 @@ fun SurveyorFilterSheet(
 }
 
 @Composable
+private fun MetadataUnavailableRow(
+    isLoading: Boolean,
+    loadingText: String,
+    fallbackText: String,
+    errorMessage: String?,
+    onRetry: () -> Unit,
+) {
+    val colors = MmpTheme.colors
+    val typography = MmpTheme.typography
+
+    if (isLoading) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(MmpSpacing.sm),
+        ) {
+            Spinner(size = SpinnerSize.Sm, color = colors.primary)
+            Text(
+                text = loadingText,
+                style = typography.bodyMedium,
+                color = colors.mutedForeground,
+            )
+        }
+    } else {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = errorMessage ?: fallbackText,
+                style = typography.bodyMedium,
+                color = if (errorMessage != null) colors.destructive else colors.mutedForeground,
+                modifier = Modifier.weight(1f),
+            )
+            Button(
+                text = "পুনরায় লোড",
+                variant = ButtonVariant.Link,
+                size = ButtonSize.Default,
+                onClick = onRetry,
+            )
+        }
+    }
+}
+
+@Composable
 private fun FilterSection(
     title: String,
     content: @Composable () -> Unit,
@@ -237,7 +294,7 @@ private fun FilterSection(
 @Composable
 private fun FilterSelectChip(
     label: String,
-    selected: Boolean,
+    isSelected: Boolean,
     selectedContainerColor: Color,
     selectedContentColor: Color,
     onClick: () -> Unit,
@@ -249,32 +306,37 @@ private fun FilterSelectChip(
         Surface(
             onClick = onClick,
             shape = MmpRadius.shapeSm,
-            color = if (selected) selectedContainerColor else colors.card,
-            contentColor = if (selected) selectedContentColor else colors.foreground,
+            color = if (isSelected) selectedContainerColor else colors.card,
+            contentColor = if (isSelected) selectedContentColor else colors.foreground,
             border = BorderStroke(
                 width = 1.dp,
-                color = if (selected) selectedContainerColor else colors.border,
+                color = if (isSelected) selectedContainerColor else colors.border,
             ),
-            modifier = Modifier.defaultMinSize(minHeight = 32.dp),
+            modifier = Modifier
+                .defaultMinSize(minHeight = 32.dp)
+                .semantics {
+                    role = Role.RadioButton
+                    selected = isSelected
+                },
         ) {
             Row(
-                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                modifier = Modifier.padding(horizontal = MmpSpacing.md, vertical = MmpSpacing.xs),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(MmpSpacing.xs),
             ) {
-                if (selected) {
+                if (isSelected) {
                     Icon(
                         imageVector = Icons.Outlined.Check,
                         contentDescription = null,
                         tint = selectedContentColor,
-                        modifier = Modifier.size(13.dp),
+                        modifier = Modifier.size(14.dp),
                     )
                 }
                 Text(
                     text = label,
-                    style = typography.labelMedium.copy(fontSize = 12.sp),
-                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-                    color = if (selected) selectedContentColor else colors.foreground,
+                    style = typography.labelMedium,
+                    fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
+                    color = if (isSelected) selectedContentColor else colors.foreground,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )

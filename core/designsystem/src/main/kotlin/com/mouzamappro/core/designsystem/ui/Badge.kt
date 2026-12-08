@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Text
@@ -15,9 +16,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.mouzamappro.core.designsystem.theme.MmpRadius
 import com.mouzamappro.core.designsystem.theme.MmpSpacing
 import com.mouzamappro.core.designsystem.theme.MmpTheme
@@ -44,7 +47,8 @@ enum class BadgeVariant {
 }
 
 enum class BadgeSize(val horizontalPadding: Dp, val verticalPadding: Dp, val iconSize: Dp) {
-    Sm(horizontalPadding = 6.dp, verticalPadding = 2.dp, iconSize = 12.dp),
+    Xs(horizontalPadding = 5.dp, verticalPadding = 1.dp, iconSize = 10.dp),
+    Sm(horizontalPadding = 6.dp, verticalPadding = 1.5.dp, iconSize = 12.dp),
     Default(horizontalPadding = 8.dp, verticalPadding = 3.dp, iconSize = 12.dp),
     Lg(horizontalPadding = 10.dp, verticalPadding = 4.dp, iconSize = 14.dp),
     Xl(horizontalPadding = 12.dp, verticalPadding = 5.dp, iconSize = 14.dp),
@@ -95,15 +99,28 @@ fun Badge(
 ) {
     val (bgColor, fgColor, borderColor) = badgeStyle(variant)
     val padding = PaddingValues(horizontal = size.horizontalPadding, vertical = size.verticalPadding)
+    val shape = when (size) {
+        BadgeSize.Xs, BadgeSize.Sm -> RoundedCornerShape(6.dp)
+        else -> MmpRadius.shapeSm
+    }
+    val textStyle = if (size == BadgeSize.Xs) {
+        MmpTheme.typography.labelMedium.copy(
+            fontSize = 9.5.sp,
+            lineHeight = 12.sp,
+            fontWeight = FontWeight.Bold,
+        )
+    } else {
+        MmpTheme.typography.labelMedium
+    }
 
     MaterialSurface(
         modifier = modifier,
-        shape = MmpRadius.shapeSm,
+        shape = shape,
         color = bgColor,
         contentColor = fgColor,
         border = borderColor?.let { BorderStroke(1.dp, it) },
     ) {
-        ProvideTextStyle(value = MmpTheme.typography.labelMedium) {
+        ProvideTextStyle(value = textStyle) {
             Row(
                 modifier = Modifier.padding(padding),
                 verticalAlignment = Alignment.CenterVertically,

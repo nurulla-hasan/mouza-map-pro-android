@@ -12,11 +12,11 @@ import java.io.ByteArrayOutputStream
 
 internal const val MAX_CERTIFICATE_BYTES = 5 * 1024 * 1024
 private const val MAX_CERTIFICATE_IMAGE_DIMENSION = 1800
+private const val HEADER_SNIFF_BYTES = 16
+private const val STREAM_BUFFER_BYTES = 8 * 1024
 
-private val ALLOWED_CERTIFICATE_MIME_TYPES = setOf(
-    "application/pdf",
+private val ALLOWED_IMAGE_MIME_TYPES = setOf(
     "image/jpeg",
-    "image/jpg",
     "image/png",
     "image/webp",
 )
@@ -49,91 +49,117 @@ sealed interface CertificatePrepResult {
     data class Error(val messageBn: String) : CertificatePrepResult
 }
 
+private data class CertificateFileMetadata(
+    val displayName: String?,
+    val sizeBytes: Long?,
+)
+
+private sealed interface StreamReadResult {
+    data class Success(val bytes: ByteArray) : StreamReadResult
+    data object TooLarge : StreamReadResult
+    data object EmptyOrUnreadable : StreamReadResult
+}
+
 /**
- * Reads, validates, and downscales/compresses a picked surveyor certificate (image or PDF)
- * on [Dispatchers.IO] so the uploaded document stays within 5 MB and uses a backend-accepted MIME type.
+ * Validates, streams (bounded to 5 MB), and downscales/compresses a picked surveyor certificate
+ * (image or PDF) on [Dispatchers.IO] without loading unbounded files into memory.
  */
 suspend fun prepareCertificateFile(
     context: Context,
     uri: Uri,
 ): CertificatePrepResult = withContext(Dispatchers.IO) {
     try {
-        val rawBytes = context.contentResolver.openInputStream(uri)?.use { input ->
-            input.readBytes()
-        }
-        if (rawBytes == null || rawBytes.isEmpty()) {
+        val metadata = resolveFileMetadata(context, uri)
+        val headerBytes = readStreamHeader(context, uri)
+        if (headerBytes == null || headerBytes.isEmpty()) {
             return@withContext CertificatePrepResult.Error(
                 "সার্টিফিকেট ফাইল পড়া যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।",
             )
         }
 
-        val resolverMime = context.contentResolver.getType(uri)?.trim()?.lowercase().orEmpty()
-        val sniffedMime = sniffCertificateMimeType(rawBytes)
-        val resolvedMime = when {
-            sniffedMime != null -> sniffedMime
-            resolverMime in ALLOWED_CERTIFICATE_MIME_TYPES -> {
-                if (resolverMime == "image/jpg") "image/jpeg" else resolverMime
-            }
-            else -> ""
-        }
+        val sniffedMime = sniffCertificateMimeType(headerBytes)
+        val displayName = metadata.displayName
 
-        val displayName = resolveDisplayFileName(context, uri)
-
-        if (resolvedMime == "application/pdf") {
-            if (!isPdfHeader(rawBytes)) {
-                return@withContext CertificatePrepResult.Error(
-                    "বৈধ PDF ফাইল নির্বাচন করুন।",
-                )
-            }
-            if (rawBytes.size > MAX_CERTIFICATE_BYTES) {
+        if (sniffedMime == "application/pdf") {
+            if (metadata.sizeBytes != null && metadata.sizeBytes > MAX_CERTIFICATE_BYTES) {
                 return@withContext CertificatePrepResult.Error(
                     "সার্টিফিকেট PDF ফাইলের আকার সর্বোচ্চ ৫ মেগাবাইট হতে পারবে।",
                 )
             }
-            val safeName = ensureFileExtension(displayName, "certificate.pdf", ".pdf")
-            return@withContext CertificatePrepResult.Success(
-                PreparedCertificateFile(
-                    bytes = rawBytes,
-                    mimeType = "application/pdf",
-                    fileName = safeName,
-                ),
-            )
-        }
-
-        if (resolvedMime !in ALLOWED_CERTIFICATE_MIME_TYPES && sniffedMime == null) {
-            return@withContext CertificatePrepResult.Error(
-                "শুধুমাত্র PDF অথবা ছবি (JPG, PNG, WebP) ফাইল গ্রহণযোগ্য।",
-            )
-        }
-
-        if (rawBytes.size <= MAX_CERTIFICATE_BYTES && resolvedMime in ALLOWED_CERTIFICATE_MIME_TYPES) {
-            val defaultName = when (resolvedMime) {
-                "image/png" -> "certificate.png"
-                "image/webp" -> "certificate.webp"
-                else -> "certificate.jpg"
+            return@withContext when (val readResult = readStreamWithCap(context, uri, MAX_CERTIFICATE_BYTES)) {
+                StreamReadResult.TooLarge -> CertificatePrepResult.Error(
+                    "সার্টিফিকেট PDF ফাইলের আকার সর্বোচ্চ ৫ মেগাবাইট হতে পারবে।",
+                )
+                StreamReadResult.EmptyOrUnreadable -> CertificatePrepResult.Error(
+                    "সার্টিফিকেট ফাইল পড়া যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।",
+                )
+                is StreamReadResult.Success -> {
+                    if (!isPdfHeader(readResult.bytes)) {
+                        CertificatePrepResult.Error("বৈধ PDF ফাইল নির্বাচন করুন।")
+                    } else {
+                        CertificatePrepResult.Success(
+                            PreparedCertificateFile(
+                                bytes = readResult.bytes,
+                                mimeType = "application/pdf",
+                                fileName = ensureFileExtension(displayName, "certificate.pdf", ".pdf"),
+                            ),
+                        )
+                    }
+                }
             }
-            val ext = when (resolvedMime) {
-                "image/png" -> ".png"
-                "image/webp" -> ".webp"
-                else -> ".jpg"
-            }
-            return@withContext CertificatePrepResult.Success(
-                PreparedCertificateFile(
-                    bytes = rawBytes,
-                    mimeType = resolvedMime,
-                    fileName = ensureFileExtension(displayName, defaultName, ext),
-                ),
-            )
         }
 
-        val boundsOptions = BitmapFactory.Options().apply {
-            inJustDecodeBounds = true
-        }
-        BitmapFactory.decodeByteArray(rawBytes, 0, rawBytes.size, boundsOptions)
+        val boundsOptions = decodeImageBoundsFromStream(context, uri)
+            ?: return@withContext CertificatePrepResult.Error(
+                "সার্টিফিকেট ফাইল পড়া যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।",
+            )
+
         if (boundsOptions.outWidth <= 0 || boundsOptions.outHeight <= 0) {
-            return@withContext CertificatePrepResult.Error(
-                "সার্টিফিকেট ছবি প্রক্রিয়াকরণ করা যায়নি। অনুগ্রহ করে অন্য একটি ফাইল নির্বাচন করুন।",
-            )
+            return@withContext if (sniffedMime == null) {
+                CertificatePrepResult.Error(
+                    "শুধুমাত্র PDF অথবা ছবি (JPG, PNG, WebP) ফাইল গ্রহণযোগ্য।",
+                )
+            } else {
+                CertificatePrepResult.Error(
+                    "সার্টিফিকেট ছবি প্রক্রিয়াকরণ করা যায়নি। অনুগ্রহ করে অন্য একটি ফাইল নির্বাচন করুন।",
+                )
+            }
+        }
+
+        val decodedMime = boundsOptions.outMimeType
+            ?.trim()
+            ?.lowercase()
+            ?.let { if (it == "image/jpg") "image/jpeg" else it }
+        val validatedImageMime = sniffedMime?.takeIf { it in ALLOWED_IMAGE_MIME_TYPES }
+            ?: decodedMime?.takeIf { it in ALLOWED_IMAGE_MIME_TYPES }
+
+        if (validatedImageMime != null &&
+            (metadata.sizeBytes == null || metadata.sizeBytes <= MAX_CERTIFICATE_BYTES)
+        ) {
+            when (val readResult = readStreamWithCap(context, uri, MAX_CERTIFICATE_BYTES)) {
+                is StreamReadResult.Success -> {
+                    val (defaultName, ext) = when (validatedImageMime) {
+                        "image/png" -> "certificate.png" to ".png"
+                        "image/webp" -> "certificate.webp" to ".webp"
+                        else -> "certificate.jpg" to ".jpg"
+                    }
+                    return@withContext CertificatePrepResult.Success(
+                        PreparedCertificateFile(
+                            bytes = readResult.bytes,
+                            mimeType = validatedImageMime,
+                            fileName = ensureFileExtension(displayName, defaultName, ext),
+                        ),
+                    )
+                }
+                StreamReadResult.EmptyOrUnreadable -> {
+                    return@withContext CertificatePrepResult.Error(
+                        "সার্টিফিকেট ফাইল পড়া যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।",
+                    )
+                }
+                StreamReadResult.TooLarge -> {
+                    // Fall through to stream-based downscaling + JPEG compression.
+                }
+            }
         }
 
         val decodeOptions = BitmapFactory.Options().apply {
@@ -143,10 +169,11 @@ suspend fun prepareCertificateFile(
                 maxDimension = MAX_CERTIFICATE_IMAGE_DIMENSION,
             )
         }
-        val bitmap = BitmapFactory.decodeByteArray(rawBytes, 0, rawBytes.size, decodeOptions)
-            ?: return@withContext CertificatePrepResult.Error(
-                "সার্টিফিকেট ছবি প্রক্রিয়াকরণ করা যায়নি। অনুগ্রহ করে অন্য একটি ফাইল নির্বাচন করুন।",
-            )
+        val bitmap = context.contentResolver.openInputStream(uri)?.use { input ->
+            BitmapFactory.decodeStream(input, null, decodeOptions)
+        } ?: return@withContext CertificatePrepResult.Error(
+            "সার্টিফিকেট ছবি প্রক্রিয়াকরণ করা যায়নি। অনুগ্রহ করে অন্য একটি ফাইল নির্বাচন করুন।",
+        )
 
         val compressedBytes = try {
             compressBitmapToJpegLimit(bitmap)
@@ -167,32 +194,98 @@ suspend fun prepareCertificateFile(
         }
     } catch (cancelled: CancellationException) {
         throw cancelled
-    } catch (_: Throwable) {
+    } catch (_: Exception) {
         CertificatePrepResult.Error(
             "সার্টিফিকেট ফাইল প্রক্রিয়াকরণ করা যায়নি। অনুগ্রহ করে অন্য একটি ফাইল নির্বাচন করুন।",
         )
     }
 }
 
-private fun resolveDisplayFileName(context: Context, uri: Uri): String? {
+private fun resolveFileMetadata(context: Context, uri: Uri): CertificateFileMetadata {
     return try {
         context.contentResolver.query(
             uri,
-            arrayOf(OpenableColumns.DISPLAY_NAME),
+            arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE),
             null,
             null,
             null,
         )?.use { cursor ->
-            if (cursor.moveToFirst()) {
-                val index = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
-                if (index >= 0) cursor.getString(index)?.trim()?.takeIf { it.isNotEmpty() } else null
+            if (!cursor.moveToFirst()) {
+                return@use CertificateFileMetadata(displayName = null, sizeBytes = null)
+            }
+            val nameIndex = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+            val displayName = if (nameIndex >= 0) {
+                cursor.getString(nameIndex)?.trim()?.takeIf { it.isNotEmpty() }
             } else {
                 null
             }
-        }
-    } catch (_: Throwable) {
-        null
+            val sizeIndex = cursor.getColumnIndex(OpenableColumns.SIZE)
+            val sizeBytes = if (sizeIndex >= 0 && !cursor.isNull(sizeIndex)) {
+                cursor.getLong(sizeIndex).takeIf { it >= 0L }
+            } else {
+                null
+            }
+            CertificateFileMetadata(displayName = displayName, sizeBytes = sizeBytes)
+        } ?: CertificateFileMetadata(displayName = null, sizeBytes = null)
+    } catch (_: Exception) {
+        CertificateFileMetadata(displayName = null, sizeBytes = null)
     }
+}
+
+private fun readStreamHeader(context: Context, uri: Uri): ByteArray? {
+    val stream = context.contentResolver.openInputStream(uri) ?: return null
+    return stream.use { input ->
+        val buffer = ByteArray(HEADER_SNIFF_BYTES)
+        var offset = 0
+        while (offset < buffer.size) {
+            val read = input.read(buffer, offset, buffer.size - offset)
+            if (read == -1) break
+            offset += read
+        }
+        buffer.copyOf(offset)
+    }
+}
+
+private fun readStreamWithCap(
+    context: Context,
+    uri: Uri,
+    maxBytes: Int,
+): StreamReadResult {
+    val stream = context.contentResolver.openInputStream(uri) ?: return StreamReadResult.EmptyOrUnreadable
+    return stream.use { input ->
+        val out = ByteArrayOutputStream()
+        val buffer = ByteArray(STREAM_BUFFER_BYTES)
+        var totalBytes = 0
+        while (true) {
+            val read = input.read(buffer)
+            if (read == -1) break
+            totalBytes += read
+            if (totalBytes > maxBytes) {
+                return@use StreamReadResult.TooLarge
+            }
+            out.write(buffer, 0, read)
+        }
+        val bytes = out.toByteArray()
+        if (bytes.isEmpty()) {
+            StreamReadResult.EmptyOrUnreadable
+        } else {
+            StreamReadResult.Success(bytes)
+        }
+    }
+}
+
+private fun decodeImageBoundsFromStream(
+    context: Context,
+    uri: Uri,
+): BitmapFactory.Options? {
+    val options = BitmapFactory.Options().apply {
+        inJustDecodeBounds = true
+    }
+    val opened = context.contentResolver.openInputStream(uri)?.use { input ->
+        BitmapFactory.decodeStream(input, null, options)
+        true
+    } ?: false
+    return if (opened) options else null
 }
 
 private fun ensureFileExtension(

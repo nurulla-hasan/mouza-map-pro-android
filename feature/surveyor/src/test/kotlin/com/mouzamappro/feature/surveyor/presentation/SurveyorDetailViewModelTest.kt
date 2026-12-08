@@ -4,6 +4,7 @@ import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
 import com.mouzamappro.core.common.AppError
 import com.mouzamappro.core.common.AppResult
+import com.mouzamappro.core.common.toBengaliMessage
 import com.mouzamappro.feature.surveyor.domain.PublicSurveyor
 import com.mouzamappro.feature.surveyor.domain.SurveyorReview
 import kotlinx.coroutines.Dispatchers
@@ -156,6 +157,58 @@ class SurveyorDetailViewModelTest {
         assertThat(state.isWriteReviewSheetOpen).isTrue()
         assertThat(state.reviewBannerError).isEqualTo("রিভিউ জমা দেওয়া যায়নি")
         assertThat(state.reviewFieldErrors["comment"]).isEqualTo("মন্তব্য অনুপযুক্ত")
+    }
+
+    @Test
+    fun `loading a new slug clears previous surveyor`() = runTest(testDispatcher) {
+        val firstSurveyor = sampleSurveyor()
+        val notFoundError = AppError.NotFound("সার্ভেয়ার পাওয়া যায়নি")
+        repository.detailResultsBySlug["rafiqul-islam"] = AppResult.Success(firstSurveyor)
+        repository.detailResultsBySlug["unknown-slug"] = AppResult.Error(notFoundError)
+
+        val viewModel = SurveyorDetailViewModel(repository)
+        viewModel.loadSurveyor("rafiqul-islam")
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.surveyor).isEqualTo(firstSurveyor)
+
+        viewModel.loadSurveyor("unknown-slug")
+        advanceUntilIdle()
+
+        val state = viewModel.uiState.value
+        assertThat(state.slug).isEqualTo("unknown-slug")
+        assertThat(state.surveyor).isNull()
+        assertThat(state.errorMessageBn).isEqualTo(notFoundError.toBengaliMessage())
+    }
+
+    @Test
+    fun `refresh failure with existing surveyor preserves surveyor and emits error snackbar`() = runTest(testDispatcher) {
+        val surveyor = sampleSurveyor()
+        repository.detailResultsBySlug["rafiqul-islam"] = AppResult.Success(surveyor)
+
+        val viewModel = SurveyorDetailViewModel(repository)
+        viewModel.loadSurveyor("rafiqul-islam")
+        advanceUntilIdle()
+
+        val networkError = AppError.NetworkError("offline")
+        repository.detailResultsBySlug["rafiqul-islam"] = AppResult.Error(networkError)
+
+        viewModel.effects.test {
+            viewModel.refresh()
+            advanceUntilIdle()
+
+            assertThat(awaitItem()).isEqualTo(
+                SurveyorDetailEffect.ShowSnackbar(
+                    messageBn = networkError.toBengaliMessage(),
+                    isError = true,
+                ),
+            )
+            cancelAndIgnoreRemainingEvents()
+        }
+
+        val state = viewModel.uiState.value
+        assertThat(state.surveyor).isEqualTo(surveyor)
+        assertThat(state.isLoading).isFalse()
+        assertThat(state.errorMessageBn).isEqualTo(networkError.toBengaliMessage())
     }
 
     private fun sampleSurveyor() = PublicSurveyor(

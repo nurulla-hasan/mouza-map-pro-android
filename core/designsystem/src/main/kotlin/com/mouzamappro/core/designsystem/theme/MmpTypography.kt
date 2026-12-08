@@ -117,6 +117,22 @@ data class MmpTypography(
         fontFeatureSettings = TabularNumeralSettings,
         platformStyle = BengaliPlatformTextStyle,
     ),
+    val monoTitle: TextStyle = TextStyle(
+        fontFamily = GeistMonoFontFamily,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 16.sp,
+        lineHeight = 20.sp,
+        fontFeatureSettings = TabularNumeralSettings,
+        platformStyle = BengaliPlatformTextStyle,
+    ),
+    val monoHeadline: TextStyle = TextStyle(
+        fontFamily = GeistMonoFontFamily,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 19.sp,
+        lineHeight = 23.sp,
+        fontFeatureSettings = TabularNumeralSettings,
+        platformStyle = BengaliPlatformTextStyle,
+    ),
 )
 
 val DefaultMmpTypography = MmpTypography()

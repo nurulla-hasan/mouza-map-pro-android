@@ -1,9 +1,9 @@
 package com.mouzamappro.feature.auth.presentation
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
@@ -50,6 +50,10 @@ fun ForgotPasswordScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
+
+    BackHandler(enabled = uiState.step != ForgotPasswordStep.RequestEmail) {
+        viewModel.onAction(ForgotPasswordAction.StepBack)
+    }
 
     LaunchedEffect(viewModel) {
         viewModel.effects.collect { effect ->
