@@ -33,4 +33,5 @@ include(
     ":feature:subscription",
     ":feature:profile",
     ":feature:broadcast",
+    ":feature:surveyor",
 )

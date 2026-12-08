@@ -92,7 +92,7 @@
 - [x] **Slice 4.2** — `:feature:broadcast` Bengali Compose UI (`BroadcastViewModel`, `BroadcastInboxSheet`, `BroadcastBanner`), `:app` `MainViewModel` + `MmpAppShell` + `HomeTabContent` live bell badge & inbox wiring, and `BroadcastViewModelTest` — **Done & Approved**
 
 ### Wave 1 — `surveyors-directory` (`docs/specs/SPEC-surveyors-directory.md`)
-- [ ] **Slice 5.1** — `:feature:surveyor` Gradle setup, Domain Models, Pure-Kotlin `SurveyorValidator`, DTOs, `SurveyorRemoteDataSource`, `SurveyorRepositoryImpl` (Room `CachedSurveyorDao` / `CachedDistrictDao` / `CachedServiceDao`), Hilt `SurveyorModule`, and JVM Unit Tests (`SurveyorValidatorTest`, `SurveyorRepositoryImplTest`)
+- [x] **Slice 5.1** — `:feature:surveyor` Gradle setup, Domain Models, Pure-Kotlin `SurveyorValidator`, DTOs, `SurveyorRemoteDataSource`, `SurveyorRepositoryImpl` (Room `CachedSurveyorDao` / `CachedDistrictDao` / `CachedServiceDao`), Hilt `SurveyorModule`, and JVM Unit Tests (`SurveyorValidatorTest`, `SurveyorRepositoryImplTest`) — **Done & Approved**
 - [ ] **Slice 5.2** — `:feature:surveyor` Public Directory (`SurveyorDirectoryScreen` + `SurveyorFilterSheet` replacing placeholder `সার্ভেয়ার` tab), Detail (`SurveyorDetailScreen` + Call/WhatsApp + `WriteReviewSheet`), `:app` Nav3 wiring (`SurveyorRoute.Detail`), and ViewModel Tests
 - [ ] **Slice 5.3** — `:feature:surveyor` Join as Surveyor (`JoinAsSurveyorScreen` + certificate upload) & Surveyor Profile Management (`ManageSurveyorProfileScreen`), `ProfileTabContent` entry points, and `SurveyorOnboardingViewModelTest`
 
@@ -107,5 +107,5 @@
 
 ## 6. Immediate Next Actions (For Fresh Right-Hand Chat)
 
-1. Wait for Left Hand completion of **Wave 1 — `surveyors-directory` Slice 5.1**, review + verify Gradle tests/lint/assemble, and commit + push to `origin/main`.
-2. Issue **Wave 1 — `surveyors-directory` Slice 5.2** prompt to Left Hand.
+1. Wait for Left Hand completion of **Wave 1 — `surveyors-directory` Slice 5.2**, verify Gradle tests/lint/assemble, install on emulator, and commit + push to `origin/main`.
+2. Issue **Wave 1 — `surveyors-directory` Slice 5.3** prompt to Left Hand.
