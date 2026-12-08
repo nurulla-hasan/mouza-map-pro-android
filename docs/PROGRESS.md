@@ -60,6 +60,7 @@
 - `d:\PROJECTS\mouza-map-pro\app\docs\specs\SPEC-app-foundation.md` — Wave 0 Slices `0.1`–`0.4`
 - `d:\PROJECTS\mouza-map-pro\app\docs\specs\SPEC-auth-session.md` — Wave 1 `auth-session` Slices `1.1`–`1.2`
 - `d:\PROJECTS\mouza-map-pro\app\docs\specs\SPEC-subscriptions-offline.md` — Wave 1 `subscriptions-offline` Slices `2.1`–`2.2`
+- `d:\PROJECTS\mouza-map-pro\app\docs\specs\SPEC-profile-settings.md` — Wave 1 `profile-settings` Slices `3.1`–`3.2`
 
 ---
 
@@ -80,8 +81,12 @@
 - [x] **Slice 2.1** — `:core:offline` Ed25519 Signed Offline Lease Verifier (`Ed25519LeaseVerifier`), Reboot-Resilient Clock-Tamper Guard (`OfflineLeaseEvaluator`, `SystemClockProvider`), `SessionStore` lease/anchor persistence, `:feature:subscription` module scaffold + data/domain/Room cache, `MainViewModel` live `isPro` & reconnect sync, and JVM Unit Tests — **Done & Approved**
 - [x] **Slice 2.2** — `:feature:subscription` Bengali Pricing (`PricingScreen`, `PricingViewModel`), Manual bKash/Nagad/Rocket Checkout Sheet (`ManualCheckoutSheet`), Offline Lease Status Card (`OfflineLeaseStatusCard`), Pro Access Gate Dialog (`ProGateDialog`), `:app` Navigation 3 wiring, and `PricingViewModelTest` — **Done & Approved**
 
+### Wave 1 — `profile-settings` (`docs/specs/SPEC-profile-settings.md`)
+- [x] **Slice 3.1** — `:feature:profile` Gradle setup, Domain Models (`UserProfile`, `UpdateProfileInput`, `ChangePasswordInput`), Pure-Kotlin `ProfileValidator` (`bn-BD` + Bengali digit normalization), `ProfileRemoteDataSource` (`GET /auth/me`, `PATCH /auth/me`, `POST /auth/change-password`, multipart `PATCH /users/profile-image`), `ProfileRepositoryImpl` + `SessionStore` sync, Hilt `ProfileModule`, and JVM Unit Tests (`ProfileValidatorTest`, `ProfileRepositoryImplTest`) — **Done & Approved**
+- [ ] **Slice 3.2** — `:feature:profile` Bengali Compose UI (`ProfileViewModel`, `ProfileEditScreen` with Photo Picker + Coil 3, `ChangePasswordSheet`), `ProfileTabContent` + `:app` Navigation 3 wiring (`ProfileRoute.EditProfile`), and `ProfileViewModelTest`
+
 ### Upcoming Waves (per `docs/CAPABILITY_MAP.md`)
-- **Wave 1 (Core Product remaining):** `subscriptions-offline` → `profile-settings`, `broadcasts-inbox`, `surveyors-directory`, `calculations-cloud`
+- **Wave 1 (Core Product remaining):** `profile-settings` (Slice 3.2) → `broadcasts-inbox`, `surveyors-directory`, `calculations-cloud`
 - **Wave 2 (Standard Tools):** `tool-unit-converter` → `tool-inheritance` → `tool-bontok` → `tool-demarcation-sheet`
 - **Wave 3 (GIS / Drawing Tools):** `tool-land-measurement` → `tool-sarjomin-maap` → `tool-tracer` → `tool-pantagraph` → `tool-map-joint` → `tool-mouza-geo` → `tool-kmz-viewer`
 
@@ -91,5 +96,5 @@
 
 ## 6. Immediate Next Actions (For Fresh Right-Hand Chat)
 
-1. Write `d:\PROJECTS\mouza-map-pro\app\docs\specs\SPEC-profile-settings.md` grounded in `new/backend` and `new/web` parity for Wave 1 `profile-settings`.
-2. Issue **Wave 1 — `profile-settings` Slice 3.1** prompt for the Left Hand.
+1. Wait for Left Hand completion of **Wave 1 — `profile-settings` Slice 3.2**, verify Gradle tests/lint/assemble, commit + push to `origin/main`.
+2. Write `d:\PROJECTS\mouza-map-pro\app\docs\specs\SPEC-broadcasts-inbox.md` and issue **Wave 1 — `broadcasts-inbox` Slice 4.1**.

@@ -31,4 +31,5 @@ include(
     ":core:offline",
     ":feature:auth",
     ":feature:subscription",
+    ":feature:profile",
 )

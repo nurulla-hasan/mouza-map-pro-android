@@ -80,6 +80,7 @@ dependencies {
     implementation(project(":core:offline"))
     implementation(project(":feature:auth"))
     implementation(project(":feature:subscription"))
+    implementation(project(":feature:profile"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
