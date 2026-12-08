@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
 import com.mouzamappro.core.designsystem.theme.MmpSpacing
 import com.mouzamappro.core.designsystem.theme.MmpTheme
 
@@ -75,7 +76,7 @@ fun Field(
         when (orientation) {
             FieldOrientation.Vertical -> Column(
                 modifier = modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(MmpSpacing.sm),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 content()
             }

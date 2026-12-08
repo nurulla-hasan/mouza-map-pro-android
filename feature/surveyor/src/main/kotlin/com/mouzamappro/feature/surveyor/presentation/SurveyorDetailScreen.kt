@@ -10,9 +10,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -25,10 +23,12 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -39,6 +39,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -61,6 +62,9 @@ import com.mouzamappro.core.designsystem.ui.ButtonSize
 import com.mouzamappro.core.designsystem.ui.ButtonVariant
 import com.mouzamappro.core.designsystem.ui.Card
 import com.mouzamappro.core.designsystem.ui.CardVariant
+import com.mouzamappro.core.designsystem.ui.Field
+import com.mouzamappro.core.designsystem.ui.FieldError
+import com.mouzamappro.core.designsystem.ui.FieldLabel
 import com.mouzamappro.core.designsystem.ui.Sheet
 import com.mouzamappro.core.designsystem.ui.SheetFooter
 import com.mouzamappro.core.designsystem.ui.SnackbarTone
@@ -127,7 +131,7 @@ fun SurveyorDetailScreen(
     ScreenScaffold(
         modifier = modifier,
         scrollable = true,
-        verticalArrangement = Arrangement.spacedBy(MmpSpacing.md),
+        verticalArrangement = Arrangement.spacedBy(MmpSpacing.sm),
         topBar = {
             TopBar(
                 title = "সার্ভেয়ার প্রোফাইল",
@@ -216,8 +220,6 @@ fun SurveyorDetailScreen(
                     reviews = surveyor.reviews,
                     onWriteReview = onWriteReviewClick,
                 )
-
-                Spacer(modifier = Modifier.height(MmpSpacing.lg))
             }
         }
     }
@@ -255,30 +257,32 @@ private fun SurveyorHeroSummaryCard(surveyor: PublicSurveyor) {
     ) {
         Column(
             modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(MmpSpacing.md),
+            verticalArrangement = Arrangement.spacedBy(MmpSpacing.sm),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(MmpSpacing.md),
+                horizontalArrangement = Arrangement.spacedBy(MmpSpacing.sm),
             ) {
                 SurveyorAvatar(
                     name = surveyor.name,
                     imageUrl = surveyor.imageUrl,
                     isPro = surveyor.isSubscribed,
-                    size = 72.dp,
+                    size = 56.dp,
                     accentColor = colors.primary,
                 )
 
                 Column(
                     modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(MmpSpacing.xs),
+                    verticalArrangement = Arrangement.spacedBy(3.dp),
                 ) {
                     Text(
                         text = surveyor.name,
-                        style = typography.headlineMedium,
-                        fontWeight = FontWeight.Bold,
+                        style = typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
                         color = colors.cardForeground,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
 
                     FlowRow(
@@ -294,20 +298,20 @@ private fun SurveyorHeroSummaryCard(surveyor: PublicSurveyor) {
                         }
                         if (surveyor.isSubscribed) {
                             Surface(
-                                shape = MmpRadius.shapeFull,
+                                shape = MmpRadius.shapeSm,
                                 color = colors.highlight,
                                 contentColor = colors.highlightForeground,
                             ) {
                                 Row(
-                                    modifier = Modifier.padding(horizontal = MmpSpacing.sm, vertical = 2.dp),
+                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                                     verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(3.dp),
                                 ) {
                                     Icon(
                                         imageVector = MmpIcons.Crown,
                                         contentDescription = null,
                                         tint = colors.highlightForeground,
-                                        modifier = Modifier.size(12.dp),
+                                        modifier = Modifier.size(11.dp),
                                     )
                                     Text(
                                         text = "PRO",
@@ -329,12 +333,14 @@ private fun SurveyorHeroSummaryCard(surveyor: PublicSurveyor) {
                                 imageVector = MmpIcons.MapPin,
                                 contentDescription = null,
                                 tint = colors.blueprint,
-                                modifier = Modifier.size(14.dp),
+                                modifier = Modifier.size(13.dp),
                             )
                             Text(
                                 text = locationLabel,
-                                style = typography.bodyMedium,
+                                style = typography.labelMedium,
                                 color = colors.mutedForeground,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
                             )
                         }
                     }
@@ -344,14 +350,15 @@ private fun SurveyorHeroSummaryCard(surveyor: PublicSurveyor) {
             if (surveyor.headline.isNotBlank()) {
                 Text(
                     text = surveyor.headline,
-                    style = typography.titleMedium,
+                    style = typography.bodyMedium,
+                    fontWeight = FontWeight.Medium,
                     color = colors.foreground,
                 )
             }
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(MmpSpacing.sm),
+                horizontalArrangement = Arrangement.spacedBy(MmpSpacing.xs),
             ) {
                 HeroStatBox(
                     label = "গড় রেটিং",
@@ -388,19 +395,19 @@ private fun HeroStatBox(
 
     Surface(
         modifier = modifier,
-        shape = MmpRadius.shapeMd,
-        color = accentColor.copy(alpha = 0.10f),
-        border = BorderStroke(1.dp, accentColor.copy(alpha = 0.24f)),
+        shape = MmpRadius.shapeSm,
+        color = accentColor.copy(alpha = 0.08f),
+        border = BorderStroke(1.dp, accentColor.copy(alpha = 0.20f)),
     ) {
         Column(
-            modifier = Modifier.padding(horizontal = MmpSpacing.sm, vertical = MmpSpacing.sm),
+            modifier = Modifier.padding(horizontal = MmpSpacing.xs, vertical = 6.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(2.dp),
+            verticalArrangement = Arrangement.spacedBy(1.dp),
         ) {
             Text(
                 text = value,
-                style = typography.titleMedium,
-                fontWeight = FontWeight.Bold,
+                style = typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
                 color = accentColor,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -431,54 +438,56 @@ private fun SurveyorActionRow(
 
     Column(
         modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(MmpSpacing.sm),
+        verticalArrangement = Arrangement.spacedBy(MmpSpacing.xs),
     ) {
         if (dialPhone != null || whatsAppUrl != null) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(MmpSpacing.sm),
-            ) {
-                if (dialPhone != null) {
-                    Surface(
-                        onClick = onCall,
-                        shape = MmpRadius.shapeMd,
-                        color = colors.highlight,
-                        contentColor = colors.highlightForeground,
-                        modifier = Modifier
-                            .weight(1f)
-                            .defaultMinSize(minHeight = 46.dp),
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = MmpSpacing.md, vertical = 10.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.Center,
+            CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(MmpSpacing.sm),
+                ) {
+                    if (dialPhone != null) {
+                        Surface(
+                            onClick = onCall,
+                            shape = MmpRadius.shapeMd,
+                            color = colors.highlight,
+                            contentColor = colors.highlightForeground,
+                            modifier = Modifier
+                                .weight(1f)
+                                .defaultMinSize(minHeight = 38.dp),
                         ) {
-                            Icon(
-                                imageVector = Icons.Outlined.Phone,
-                                contentDescription = null,
-                                tint = colors.highlightForeground,
-                                modifier = Modifier.size(18.dp),
-                            )
-                            Spacer(modifier = Modifier.size(MmpSpacing.xs))
-                            Text(
-                                text = "সরাসরি কল",
-                                style = typography.labelLarge,
-                                fontWeight = FontWeight.Bold,
-                                color = colors.highlightForeground,
-                            )
+                            Row(
+                                modifier = Modifier.padding(horizontal = MmpSpacing.md, vertical = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.Center,
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.Phone,
+                                    contentDescription = null,
+                                    tint = colors.highlightForeground,
+                                    modifier = Modifier.size(16.dp),
+                                )
+                                Spacer(modifier = Modifier.size(MmpSpacing.xs))
+                                Text(
+                                    text = "সরাসরি কল",
+                                    style = typography.labelLarge,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = colors.highlightForeground,
+                                )
+                            }
                         }
                     }
-                }
 
-                if (whatsAppUrl != null) {
-                    Button(
-                        text = "হোয়াটসঅ্যাপ",
-                        variant = ButtonVariant.Default,
-                        size = ButtonSize.Lg,
-                        leadingIcon = Icons.Outlined.ChatBubbleOutline,
-                        onClick = onWhatsApp,
-                        modifier = Modifier.weight(1f),
-                    )
+                    if (whatsAppUrl != null) {
+                        Button(
+                            text = "হোয়াটসঅ্যাপ",
+                            variant = ButtonVariant.Default,
+                            size = ButtonSize.Default,
+                            leadingIcon = Icons.Outlined.ChatBubbleOutline,
+                            onClick = onWhatsApp,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
                 }
             }
         }
@@ -486,7 +495,7 @@ private fun SurveyorActionRow(
         Button(
             text = "রিভিউ লিখুন",
             variant = ButtonVariant.Outline,
-            size = ButtonSize.Lg,
+            size = ButtonSize.Default,
             leadingIcon = Icons.Outlined.RateReview,
             onClick = onWriteReview,
             modifier = Modifier.fillMaxWidth(),
@@ -503,11 +512,11 @@ private fun AboutSectionCard(bio: String) {
         variant = CardVariant.Outlined,
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(MmpSpacing.sm)) {
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(
                 text = "পরিচিতি",
-                style = typography.titleMedium,
-                fontWeight = FontWeight.Bold,
+                style = typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
                 color = colors.cardForeground,
             )
             Text(
@@ -532,13 +541,13 @@ private fun ServiceAreasSectionCard(areas: List<SurveyorServiceArea>) {
         Column(verticalArrangement = Arrangement.spacedBy(MmpSpacing.sm)) {
             Text(
                 text = "সেবার এলাকা",
-                style = typography.titleMedium,
-                fontWeight = FontWeight.Bold,
+                style = typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
                 color = colors.cardForeground,
             )
 
             areas.forEach { area ->
-                Column(verticalArrangement = Arrangement.spacedBy(MmpSpacing.xs)) {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(MmpSpacing.xs),
@@ -547,11 +556,11 @@ private fun ServiceAreasSectionCard(areas: List<SurveyorServiceArea>) {
                             imageVector = MmpIcons.MapPin,
                             contentDescription = null,
                             tint = colors.blueprint,
-                            modifier = Modifier.size(15.dp),
+                            modifier = Modifier.size(14.dp),
                         )
                         Text(
                             text = area.district,
-                            style = typography.titleMedium,
+                            style = typography.bodyMedium,
                             fontWeight = FontWeight.SemiBold,
                             color = colors.blueprint,
                         )
@@ -559,12 +568,12 @@ private fun ServiceAreasSectionCard(areas: List<SurveyorServiceArea>) {
 
                     if (area.upazilas.isNotEmpty()) {
                         FlowRow(
-                            horizontalArrangement = Arrangement.spacedBy(MmpSpacing.xs),
-                            verticalArrangement = Arrangement.spacedBy(MmpSpacing.xs),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp),
                         ) {
                             area.upazilas.forEach { upazila ->
                                 Surface(
-                                    shape = MmpRadius.shapeFull,
+                                    shape = MmpRadius.shapeSm,
                                     color = colors.muted,
                                     border = BorderStroke(1.dp, colors.border),
                                 ) {
@@ -573,8 +582,8 @@ private fun ServiceAreasSectionCard(areas: List<SurveyorServiceArea>) {
                                         style = typography.labelMedium,
                                         color = colors.foreground,
                                         modifier = Modifier.padding(
-                                            horizontal = MmpSpacing.sm,
-                                            vertical = 4.dp,
+                                            horizontal = 8.dp,
+                                            vertical = 3.dp,
                                         ),
                                     )
                                 }
@@ -596,11 +605,11 @@ private fun ServicesPricingSectionCard(services: List<SurveyorServiceItem>) {
         variant = CardVariant.Outlined,
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(MmpSpacing.sm)) {
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(
                 text = "সেবা ও প্রারম্ভিক ফি",
-                style = typography.titleMedium,
-                fontWeight = FontWeight.Bold,
+                style = typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
                 color = colors.cardForeground,
             )
 
@@ -608,7 +617,7 @@ private fun ServicesPricingSectionCard(services: List<SurveyorServiceItem>) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(vertical = MmpSpacing.xs),
+                        .padding(vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
@@ -616,11 +625,11 @@ private fun ServicesPricingSectionCard(services: List<SurveyorServiceItem>) {
                         modifier = Modifier
                             .weight(1f)
                             .padding(end = MmpSpacing.sm),
-                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                        verticalArrangement = Arrangement.spacedBy(1.dp),
                     ) {
                         Text(
                             text = item.serviceName,
-                            style = typography.bodyLarge,
+                            style = typography.bodyMedium,
                             fontWeight = FontWeight.Medium,
                             color = colors.cardForeground,
                         )
@@ -634,16 +643,16 @@ private fun ServicesPricingSectionCard(services: List<SurveyorServiceItem>) {
                     }
 
                     Surface(
-                        shape = MmpRadius.shapeMd,
-                        color = colors.primary.copy(alpha = 0.12f),
-                        border = BorderStroke(1.dp, colors.primary.copy(alpha = 0.28f)),
+                        shape = MmpRadius.shapeSm,
+                        color = colors.primary.copy(alpha = 0.10f),
+                        border = BorderStroke(1.dp, colors.primary.copy(alpha = 0.24f)),
                     ) {
                         Text(
                             text = "${formatFeeBn(item.startingPrice)} থেকে",
-                            style = typography.labelLarge,
-                            fontWeight = FontWeight.Bold,
+                            style = typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold,
                             color = colors.primary,
-                            modifier = Modifier.padding(horizontal = MmpSpacing.sm, vertical = 4.dp),
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
                         )
                     }
                 }
@@ -665,7 +674,7 @@ private fun ReviewsSection(
 
     Column(
         modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(MmpSpacing.sm),
+        verticalArrangement = Arrangement.spacedBy(MmpSpacing.xs),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -674,13 +683,14 @@ private fun ReviewsSection(
         ) {
             Text(
                 text = "গ্রাহক রিভিউ (${BengaliNumberFormatter.formatInteger(reviews.size)})",
-                style = typography.titleLarge,
-                fontWeight = FontWeight.Bold,
+                style = typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
                 color = colors.foreground,
             )
             Button(
                 text = "রিভিউ লিখুন",
-                variant = ButtonVariant.Ghost,
+                variant = ButtonVariant.Outline,
+                size = ButtonSize.Sm,
                 onClick = onWriteReview,
             )
         }
@@ -702,7 +712,7 @@ private fun ReviewsSection(
                     variant = CardVariant.Outlined,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(MmpSpacing.sm)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically,
@@ -710,14 +720,14 @@ private fun ReviewsSection(
                         ) {
                             Box(
                                 modifier = Modifier
-                                    .size(34.dp)
+                                    .size(30.dp)
                                     .clip(CircleShape)
                                     .background(colors.blueprint.copy(alpha = 0.14f)),
                                 contentAlignment = Alignment.Center,
                             ) {
                                 Text(
                                     text = surveyorInitial(review.reviewerName),
-                                    style = typography.labelLarge,
+                                    style = typography.labelMedium,
                                     fontWeight = FontWeight.Bold,
                                     color = colors.blueprint,
                                 )
@@ -725,11 +735,11 @@ private fun ReviewsSection(
 
                             Column(
                                 modifier = Modifier.weight(1f),
-                                verticalArrangement = Arrangement.spacedBy(2.dp),
+                                verticalArrangement = Arrangement.spacedBy(1.dp),
                             ) {
                                 Text(
                                     text = review.reviewerName,
-                                    style = typography.titleMedium,
+                                    style = typography.labelLarge,
                                     fontWeight = FontWeight.SemiBold,
                                     color = colors.cardForeground,
                                     maxLines = 1,
@@ -737,7 +747,7 @@ private fun ReviewsSection(
                                 )
                                 StarRating(
                                     rating = review.rating.toFloat(),
-                                    starSize = 15.dp,
+                                    starSize = 14.dp,
                                 )
                             }
 
@@ -802,57 +812,45 @@ private fun WriteReviewSheet(
             }
         }
 
-        Column(verticalArrangement = Arrangement.spacedBy(MmpSpacing.xs)) {
-            Text(
-                text = "রেটিং দিন",
-                style = typography.labelMedium,
-                color = colors.foreground,
-            )
+        Field(isError = fieldErrors.containsKey("rating")) {
+            FieldLabel(text = "রেটিং দিন")
             StarRating(
                 rating = rating.toFloat(),
                 onRate = onRatingChange,
                 showNumericValue = true,
             )
-            fieldErrors["rating"]?.let { err ->
-                Text(
-                    text = err,
-                    style = typography.labelMedium,
-                    color = colors.destructive,
-                )
-            }
+            FieldError(message = fieldErrors["rating"])
         }
 
         if (suggestedServices.isNotEmpty()) {
-            Column(verticalArrangement = Arrangement.spacedBy(MmpSpacing.xs)) {
-                Text(
-                    text = "কোন সেবা নিয়েছেন? (ঐচ্ছিক)",
-                    style = typography.labelMedium,
-                    color = colors.mutedForeground,
-                )
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(MmpSpacing.xs),
-                    verticalArrangement = Arrangement.spacedBy(MmpSpacing.xs),
-                ) {
-                    suggestedServices.forEach { suggestion ->
-                        val selected = serviceName.equals(suggestion, ignoreCase = true)
-                        Surface(
-                            onClick = {
-                                onServiceNameChange(if (selected) "" else suggestion)
-                            },
-                            shape = MmpRadius.shapeFull,
-                            color = if (selected) colors.primary else colors.muted,
-                            contentColor = if (selected) colors.primaryForeground else colors.foreground,
-                            border = BorderStroke(
-                                1.dp,
-                                if (selected) colors.primary else colors.border,
-                            ),
-                        ) {
-                            Text(
-                                text = suggestion,
-                                style = typography.labelMedium,
-                                color = if (selected) colors.primaryForeground else colors.foreground,
-                                modifier = Modifier.padding(horizontal = MmpSpacing.sm, vertical = 4.dp),
-                            )
+            Field {
+                FieldLabel(text = "কোন সেবা নিয়েছেন? (ঐচ্ছিক)")
+                CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        suggestedServices.forEach { suggestion ->
+                            val selected = serviceName.equals(suggestion, ignoreCase = true)
+                            Surface(
+                                onClick = {
+                                    onServiceNameChange(if (selected) "" else suggestion)
+                                },
+                                shape = MmpRadius.shapeSm,
+                                color = if (selected) colors.primary else colors.muted,
+                                contentColor = if (selected) colors.primaryForeground else colors.foreground,
+                                border = BorderStroke(
+                                    1.dp,
+                                    if (selected) colors.primary else colors.border,
+                                ),
+                            ) {
+                                Text(
+                                    text = suggestion,
+                                    style = typography.labelMedium,
+                                    color = if (selected) colors.primaryForeground else colors.foreground,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                                )
+                            }
                         }
                     }
                 }

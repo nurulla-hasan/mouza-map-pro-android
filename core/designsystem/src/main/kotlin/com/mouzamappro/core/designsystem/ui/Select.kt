@@ -18,8 +18,10 @@ import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -29,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.mouzamappro.core.designsystem.theme.MmpRadius
 import com.mouzamappro.core.designsystem.theme.MmpSpacing
@@ -72,41 +75,43 @@ fun <T> Select(
         else -> MmpTheme.colors.card
     }
 
-    MaterialSurface(
-        onClick = { if (enabled) open = true },
-        enabled = enabled,
-        modifier = modifier
-            .fillMaxWidth()
-            .defaultMinSize(minHeight = 40.dp),
-        shape = MmpRadius.shapeMd,
-        color = containerColor,
-        border = BorderStroke(1.dp, borderColor),
-    ) {
-        Row(
-            modifier = Modifier
+    CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
+        MaterialSurface(
+            onClick = { if (enabled) open = true },
+            enabled = enabled,
+            modifier = modifier
                 .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
+                .defaultMinSize(minHeight = 40.dp),
+            shape = MmpRadius.shapeMd,
+            color = containerColor,
+            border = BorderStroke(1.dp, borderColor),
         ) {
-            Text(
-                text = selectedOption?.label ?: placeholder,
-                style = MmpTheme.typography.bodyMedium,
-                color = if (selectedOption != null) {
-                    MmpTheme.colors.foreground
-                } else {
-                    MmpTheme.colors.mutedForeground
-                },
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f),
-            )
-            Icon(
-                imageVector = Icons.Rounded.KeyboardArrowDown,
-                contentDescription = "তালিকা খুলুন",
-                tint = MmpTheme.colors.mutedForeground,
-                modifier = Modifier.size(20.dp),
-            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Text(
+                    text = selectedOption?.label ?: placeholder,
+                    style = MmpTheme.typography.bodyMedium,
+                    color = if (selectedOption != null) {
+                        MmpTheme.colors.foreground
+                    } else {
+                        MmpTheme.colors.mutedForeground
+                    },
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+                Icon(
+                    imageVector = Icons.Rounded.KeyboardArrowDown,
+                    contentDescription = "তালিকা খুলুন",
+                    tint = MmpTheme.colors.mutedForeground,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
         }
     }
 
@@ -160,7 +165,7 @@ fun <T> Select(
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .defaultMinSize(minHeight = 48.dp)
+                                    .defaultMinSize(minHeight = 42.dp)
                                     .clip(MmpRadius.shapeMd)
                                     .clickable(enabled = option.enabled) {
                                         onSelect(option.value)
@@ -168,7 +173,7 @@ fun <T> Select(
                                     }
                                     .padding(
                                         horizontal = MmpSpacing.md,
-                                        vertical = MmpSpacing.sm,
+                                        vertical = 8.dp,
                                     ),
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -179,7 +184,7 @@ fun <T> Select(
                                 ) {
                                     Text(
                                         text = option.label,
-                                        style = MmpTheme.typography.bodyLarge,
+                                        style = MmpTheme.typography.bodyMedium,
                                         color = when {
                                             !option.enabled -> MmpTheme.colors.mutedForeground.copy(alpha = 0.50f)
                                             isSelected -> MmpTheme.colors.primary

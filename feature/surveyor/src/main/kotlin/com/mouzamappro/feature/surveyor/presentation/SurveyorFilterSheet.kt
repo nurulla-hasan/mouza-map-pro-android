@@ -36,6 +36,8 @@ import com.mouzamappro.core.designsystem.theme.MmpSpacing
 import com.mouzamappro.core.designsystem.theme.MmpTheme
 import com.mouzamappro.core.designsystem.ui.Button
 import com.mouzamappro.core.designsystem.ui.ButtonVariant
+import com.mouzamappro.core.designsystem.ui.Field
+import com.mouzamappro.core.designsystem.ui.FieldLabel
 import com.mouzamappro.core.designsystem.ui.Select
 import com.mouzamappro.core.designsystem.ui.SelectOption
 import com.mouzamappro.core.designsystem.ui.Sheet
@@ -226,19 +228,8 @@ private fun FilterSection(
     title: String,
     content: @Composable () -> Unit,
 ) {
-    val colors = MmpTheme.colors
-    val typography = MmpTheme.typography
-
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(MmpSpacing.sm),
-    ) {
-        Text(
-            text = title,
-            style = typography.labelLarge.copy(fontSize = 14.sp),
-            fontWeight = FontWeight.SemiBold,
-            color = colors.foreground,
-        )
+    Field {
+        FieldLabel(text = title)
         content()
     }
 }
