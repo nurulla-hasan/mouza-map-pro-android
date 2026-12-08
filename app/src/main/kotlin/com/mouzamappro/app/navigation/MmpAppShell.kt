@@ -724,7 +724,7 @@ private fun ShellTopBarBrand(
 
         Column(
             modifier = Modifier.widthIn(max = 200.dp),
-            verticalArrangement = Arrangement.Center,
+            verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
         ) {
             Text(
                 text = if (isHome) "মৌজা ম্যাপ প্রো" else currentTab.labelBn,
@@ -737,7 +737,7 @@ private fun ShellTopBarBrand(
             if (isHome) {
                 Text(
                     text = "ডিজিটাল ল্যান্ড প্ল্যাটফর্ম",
-                    style = typography.labelMedium.copy(fontSize = 11.sp),
+                    style = typography.labelMedium,
                     color = colors.mutedForeground,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
