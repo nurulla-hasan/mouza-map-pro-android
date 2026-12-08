@@ -50,11 +50,21 @@ sealed interface SubscriptionRoute : NavKey {
     data object Pricing : SubscriptionRoute
 }
 
+/** Type-safe Navigation 3 keys for profile & account management routes. */
+@Serializable
+sealed interface ProfileRoute : NavKey {
+
+    @Serializable
+    data object EditProfile : ProfileRoute
+}
+
 fun NavKey?.isAuthRoute(): Boolean = this is AuthRoute
 
 fun NavKey?.isSubscriptionRoute(): Boolean = this is SubscriptionRoute
 
-fun NavKey?.isSubRoute(): Boolean = isAuthRoute() || isSubscriptionRoute()
+fun NavKey?.isProfileRoute(): Boolean = this is ProfileRoute
+
+fun NavKey?.isSubRoute(): Boolean = isAuthRoute() || isSubscriptionRoute() || isProfileRoute()
 
 /** Bottom navigation tab metadata in Bengali. */
 enum class MmpBottomTab(

@@ -5,7 +5,6 @@ import android.content.Intent
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -44,7 +43,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
@@ -52,6 +50,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
@@ -74,7 +74,6 @@ import com.mouzamappro.core.designsystem.component.MmpSnackbarTone
 import com.mouzamappro.core.designsystem.component.MmpTopBar
 import com.mouzamappro.core.designsystem.component.showMmpSnackbar
 import com.mouzamappro.core.designsystem.icon.MmpIcons
-import com.mouzamappro.core.designsystem.theme.MmpRadius
 import com.mouzamappro.core.designsystem.theme.MmpSpacing
 import com.mouzamappro.core.designsystem.theme.MmpTheme
 import com.mouzamappro.core.designsystem.theme.MmpThemeMode
@@ -83,6 +82,11 @@ import com.mouzamappro.feature.auth.presentation.LoginScreen
 import com.mouzamappro.feature.auth.presentation.RegisterScreen
 import com.mouzamappro.feature.auth.presentation.SafeLogoutDialog
 import com.mouzamappro.feature.auth.presentation.VerifyOtpScreen
+import com.mouzamappro.feature.profile.presentation.ChangePasswordSheet
+import com.mouzamappro.feature.profile.presentation.ProfileAvatar
+import com.mouzamappro.feature.profile.presentation.ProfileEditScreen
+import com.mouzamappro.feature.profile.presentation.ProfileEffect
+import com.mouzamappro.feature.profile.presentation.ProfileViewModel
 import com.mouzamappro.feature.subscription.presentation.PricingScreen
 import com.mouzamappro.feature.subscription.presentation.ProGateDialog
 import kotlinx.coroutines.flow.Flow
@@ -97,6 +101,7 @@ fun MmpAppShell(
     onDismissOptionalUpdate: () -> Unit,
     onTriggerSync: () -> Unit,
     onRefreshSubscription: () -> Unit,
+    onRefreshProfileSilently: () -> Unit = {},
     onLogoutClick: () -> Unit,
     onSyncAndLogout: () -> Unit,
     onForceLogout: () -> Unit,
@@ -133,6 +138,12 @@ fun MmpAppShell(
     val navigateToPricing: () -> Unit = {
         if (backStack.lastOrNull() != SubscriptionRoute.Pricing) {
             backStack.add(SubscriptionRoute.Pricing)
+        }
+    }
+
+    val navigateToEditProfile: () -> Unit = {
+        if (backStack.lastOrNull() != ProfileRoute.EditProfile) {
+            backStack.add(ProfileRoute.EditProfile)
         }
     }
 
@@ -194,46 +205,29 @@ fun MmpAppShell(
             null
         } else {
             {
-                if (currentTab == MmpBottomTab.Home) {
-                    MmpTopBar(
-                        title = "",
-                        leadingContent = {
-                            HomeTopBarGreeting(
-                                userName = uiState.userName,
-                                isPro = uiState.isPro,
-                                onClick = { selectTab(MmpBottomTab.Profile) },
-                            )
-                        },
-                        actions = {
-                            TopBarProPillButton(
-                                isPro = uiState.isPro,
-                                onClick = navigateToPricing,
-                            )
-                            TopBarNotificationButton(
-                                unreadCount = 0,
-                                onClick = showNoAnnouncements,
-                            )
-                        },
-                    )
-                } else {
-                    MmpTopBar(
-                        title = "",
-                        leadingContent = {
-                            TabTopBarHeader(tab = currentTab)
-                        },
-                        actions = {
-                            TopBarNotificationButton(
-                                unreadCount = 0,
-                                onClick = showNoAnnouncements,
-                            )
-                            TopBarAvatarButton(
-                                userName = uiState.userName,
-                                isPro = uiState.isPro,
-                                onClick = { selectTab(MmpBottomTab.Profile) },
-                            )
-                        },
-                    )
-                }
+                MmpTopBar(
+                    title = "",
+                    showBottomDivider = false,
+                    leadingContent = {
+                        ShellTopBarGreeting(
+                            currentTab = currentTab,
+                            userName = uiState.userName,
+                            imageUrl = uiState.userProfile?.imageUrl,
+                            isPro = uiState.isPro,
+                            onClick = { selectTab(MmpBottomTab.Profile) },
+                        )
+                    },
+                    actions = {
+                        TopBarProPillButton(
+                            isPro = uiState.isPro,
+                            onClick = navigateToPricing,
+                        )
+                        TopBarNotificationButton(
+                            unreadCount = 0,
+                            onClick = showNoAnnouncements,
+                        )
+                    },
+                )
             }
         },
         offlineBanner = if (isSubRoute) {
@@ -305,15 +299,77 @@ fun MmpAppShell(
                     )
                 }
                 entry<AppTabRoute.ProfileTab> {
+                    val profileViewModel: ProfileViewModel = hiltViewModel()
+                    val profileUiState by profileViewModel.uiState.collectAsStateWithLifecycle()
+
+                    LaunchedEffect(profileViewModel) {
+                        profileViewModel.effects.collect { effect ->
+                            when (effect) {
+                                is ProfileEffect.ShowSnackbar -> {
+                                    snackbarHostState.showMmpSnackbar(
+                                        message = effect.messageBn,
+                                        tone = if (effect.isError) {
+                                            MmpSnackbarTone.Error
+                                        } else {
+                                            MmpSnackbarTone.Success
+                                        },
+                                    )
+                                }
+
+                                ProfileEffect.ProfileSaved -> Unit
+                            }
+                        }
+                    }
+
                     ProfileTabContent(
                         uiState = uiState,
                         onThemeModeSelected = onThemeModeSelected,
                         onOpenLogin = navigateToLogin,
                         onOpenRegister = { backStack.add(AuthRoute.Register) },
                         onOpenPricing = navigateToPricing,
+                        onOpenEditProfile = navigateToEditProfile,
+                        onOpenChangePassword = profileViewModel::openChangePasswordSheet,
                         onRefreshSubscription = onRefreshSubscription,
+                        onRefreshProfile = onRefreshProfileSilently,
                         onTriggerSync = onTriggerSync,
                         onLogoutClick = onLogoutClick,
+                    )
+
+                    if (profileUiState.isChangePasswordSheetOpen) {
+                        ChangePasswordSheet(
+                            oldPassword = profileUiState.oldPassword,
+                            newPassword = profileUiState.newPassword,
+                            confirmPassword = profileUiState.confirmPassword,
+                            fieldErrors = profileUiState.passwordFieldErrors,
+                            bannerError = profileUiState.passwordBannerError,
+                            isLoading = profileUiState.isChangingPassword,
+                            onOldPasswordChanged = profileViewModel::onOldPasswordChanged,
+                            onNewPasswordChanged = profileViewModel::onNewPasswordChanged,
+                            onConfirmPasswordChanged = profileViewModel::onConfirmPasswordChanged,
+                            onSubmit = profileViewModel::submitChangePassword,
+                            onDismiss = profileViewModel::dismissChangePasswordSheet,
+                        )
+                    }
+                }
+                entry<ProfileRoute.EditProfile> {
+                    ProfileEditScreen(
+                        onNavigateBack = {
+                            if (backStack.size > 1) {
+                                backStack.removeAt(backStack.lastIndex)
+                            }
+                        },
+                        onShowSnackbar = { messageBn, isError ->
+                            coroutineScope.launch {
+                                snackbarHostState.showMmpSnackbar(
+                                    message = messageBn,
+                                    tone = if (isError) {
+                                        MmpSnackbarTone.Error
+                                    } else {
+                                        MmpSnackbarTone.Success
+                                    },
+                                )
+                            }
+                        },
                     )
                 }
                 entry<SubscriptionRoute.Pricing> {
@@ -431,78 +487,18 @@ fun MmpAppShell(
 }
 
 @Composable
-private fun TabTopBarHeader(tab: MmpBottomTab) {
-    val colors = MmpTheme.colors
-    val typography = MmpTheme.typography
-    val (accent, subtitle) = when (tab) {
-        MmpBottomTab.Surveyors -> colors.plum to "সার্ভেয়ার ডিরেক্টরি"
-        MmpBottomTab.Tools -> colors.primary to "১১টি সার্ভে ও ম্যাপ টুলস"
-        MmpBottomTab.Calculations -> colors.blueprint to "সংরক্ষিত হিসাব ও সিঙ্ক"
-        MmpBottomTab.Profile -> colors.clay to "অ্যাকাউন্ট ও সেটিংস"
-        MmpBottomTab.Home -> colors.primary to "মৌজা ম্যাপ প্রো"
-    }
-
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(MmpSpacing.sm),
-    ) {
-        Box(
-            modifier = Modifier
-                .size(38.dp)
-                .clip(MmpRadius.shapeMd)
-                .background(accent.copy(alpha = 0.12f))
-                .border(1.dp, accent.copy(alpha = 0.25f), MmpRadius.shapeMd),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                imageVector = tab.selectedIcon,
-                contentDescription = null,
-                tint = accent,
-                modifier = Modifier.size(20.dp),
-            )
-        }
-        Column(
-            modifier = Modifier.widthIn(max = 200.dp),
-            verticalArrangement = Arrangement.Center,
-        ) {
-            Text(
-                text = tab.labelBn,
-                style = typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = colors.foreground,
-                maxLines = 1,
-            )
-            Text(
-                text = subtitle,
-                style = typography.labelMedium,
-                color = colors.mutedForeground,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-    }
-}
-
-@Composable
-private fun HomeTopBarGreeting(
+private fun ShellTopBarGreeting(
+    currentTab: MmpBottomTab,
     userName: String?,
+    imageUrl: String?,
     isPro: Boolean,
     onClick: () -> Unit,
 ) {
     val colors = MmpTheme.colors
     val typography = MmpTheme.typography
-    val displayName = userName?.trim()?.takeIf { it.isNotEmpty() } ?: "মৌজা ম্যাপ প্রো"
-    val initial = displayName.first().uppercase()
-    val rainbowRing = Brush.sweepGradient(
-        listOf(
-            colors.primary,
-            colors.blueprint,
-            colors.plum,
-            colors.clay,
-            colors.gold,
-            colors.primary,
-        ),
-    )
+    val trimmedName = userName?.trim()?.takeIf { it.isNotEmpty() }
+    val greetingText = if (trimmedName != null) "হাই, $trimmedName" else "আসসালামু আলাইকুম"
+    val titleText = if (currentTab == MmpBottomTab.Home) "মৌজা ম্যাপ প্রো" else currentTab.labelBn
 
     Row(
         modifier = Modifier
@@ -512,59 +508,28 @@ private fun HomeTopBarGreeting(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(MmpSpacing.sm),
     ) {
-        if (isPro) {
-            Box(
-                modifier = Modifier
-                    .size(44.dp)
-                    .clip(CircleShape)
-                    .background(rainbowRing)
-                    .padding(2.dp)
-                    .clip(CircleShape)
-                    .background(colors.card)
-                    .padding(1.5.dp)
-                    .clip(CircleShape)
-                    .background(colors.accent),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    text = initial,
-                    style = typography.titleLarge,
-                    color = colors.accentForeground,
-                    maxLines = 1,
-                )
-            }
-        } else {
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .clip(CircleShape)
-                    .background(colors.accent)
-                    .border(1.dp, colors.border, CircleShape),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    text = initial,
-                    style = typography.titleLarge,
-                    color = colors.accentForeground,
-                    maxLines = 1,
-                )
-            }
-        }
+        ProfileAvatar(
+            name = trimmedName,
+            imageUrl = imageUrl,
+            isPro = isPro,
+            size = if (isPro) 44.dp else 40.dp,
+        )
 
         Column(
             modifier = Modifier.widthIn(max = 190.dp),
             verticalArrangement = Arrangement.Center,
         ) {
             Text(
-                text = "আসসালামু আলাইকুম",
+                text = greetingText,
                 style = typography.labelMedium,
                 color = colors.mutedForeground,
                 maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
             Text(
-                text = displayName,
-                style = typography.labelLarge,
-                fontWeight = FontWeight.SemiBold,
+                text = titleText,
+                style = typography.titleLarge,
+                fontWeight = FontWeight.Bold,
                 color = colors.foreground,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -648,70 +613,6 @@ private fun TopBarNotificationButton(
                         .size(MmpSpacing.sm)
                         .clip(CircleShape)
                         .background(colors.clay),
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun TopBarAvatarButton(
-    userName: String?,
-    isPro: Boolean,
-    onClick: () -> Unit,
-) {
-    val colors = MmpTheme.colors
-    val initial = userName?.trim()?.firstOrNull()?.uppercase() ?: "ম"
-    val rainbowRing = Brush.sweepGradient(
-        listOf(
-            colors.primary,
-            colors.blueprint,
-            colors.plum,
-            colors.clay,
-            colors.gold,
-            colors.primary,
-        ),
-    )
-
-    IconButton(
-        onClick = onClick,
-        modifier = Modifier.size(48.dp),
-    ) {
-        if (isPro) {
-            Box(
-                modifier = Modifier
-                    .size(44.dp)
-                    .clip(CircleShape)
-                    .background(rainbowRing)
-                    .padding(2.dp)
-                    .clip(CircleShape)
-                    .background(colors.card)
-                    .padding(1.5.dp)
-                    .clip(CircleShape)
-                    .background(colors.accent),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    text = initial,
-                    style = MmpTheme.typography.titleLarge,
-                    color = colors.accentForeground,
-                    maxLines = 1,
-                )
-            }
-        } else {
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .clip(CircleShape)
-                    .background(colors.accent)
-                    .border(1.dp, colors.border, CircleShape),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    text = initial,
-                    style = MmpTheme.typography.titleLarge,
-                    color = colors.accentForeground,
-                    maxLines = 1,
                 )
             }
         }

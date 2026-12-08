@@ -1,6 +1,7 @@
 package com.mouzamappro.app
 
 import com.google.common.truth.Truth.assertThat
+import com.mouzamappro.core.common.AppError
 import com.mouzamappro.core.common.AppResult
 import com.mouzamappro.core.common.SessionEvent
 import com.mouzamappro.core.common.SessionEventBus
@@ -17,6 +18,7 @@ import com.mouzamappro.core.offline.SignedOfflineLease
 import com.mouzamappro.feature.auth.data.GoogleAuthCallbackCoordinator
 import com.mouzamappro.feature.auth.domain.AuthRepository
 import com.mouzamappro.feature.auth.domain.LogoutResult
+import com.mouzamappro.feature.profile.domain.ProfileRepository
 import com.mouzamappro.feature.subscription.domain.MySubscriptionState
 import com.mouzamappro.feature.subscription.domain.ProAccessState
 import com.mouzamappro.feature.subscription.domain.SubscriptionRepository
@@ -92,6 +94,9 @@ class MainViewModelLogoutTest {
             coEvery { authRepository.logout(force = true) } returns AppResult.Success(
                 LogoutResult.LoggedOut,
             )
+            val profileRepository = mockk<ProfileRepository>()
+            every { profileRepository.observeSessionProfile() } returns MutableStateFlow(null)
+            coEvery { profileRepository.getProfile() } returns AppResult.Error(AppError.NetworkError())
 
             val viewModel = MainViewModel(
                 sessionStore = sessionStore,
@@ -103,6 +108,7 @@ class MainViewModelLogoutTest {
                 authRepository = authRepository,
                 googleAuthCallbackCoordinator = GoogleAuthCallbackCoordinator(),
                 subscriptionRepository = subscriptionRepository,
+                profileRepository = profileRepository,
             )
 
             val collectJob = backgroundScope.launch {
@@ -196,6 +202,9 @@ class MainViewModelLogoutTest {
                     isSubscribed = true,
                 ),
             )
+            val profileRepository = mockk<ProfileRepository>()
+            every { profileRepository.observeSessionProfile() } returns MutableStateFlow(null)
+            coEvery { profileRepository.getProfile() } returns AppResult.Error(AppError.NetworkError())
 
             val viewModel = MainViewModel(
                 sessionStore = sessionStore,
@@ -207,6 +216,7 @@ class MainViewModelLogoutTest {
                 authRepository = authRepository,
                 googleAuthCallbackCoordinator = GoogleAuthCallbackCoordinator(),
                 subscriptionRepository = subscriptionRepository,
+                profileRepository = profileRepository,
             )
 
             val collectJob = backgroundScope.launch {

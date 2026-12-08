@@ -83,10 +83,10 @@
 
 ### Wave 1 — `profile-settings` (`docs/specs/SPEC-profile-settings.md`)
 - [x] **Slice 3.1** — `:feature:profile` Gradle setup, Domain Models (`UserProfile`, `UpdateProfileInput`, `ChangePasswordInput`), Pure-Kotlin `ProfileValidator` (`bn-BD` + Bengali digit normalization), `ProfileRemoteDataSource` (`GET /auth/me`, `PATCH /auth/me`, `POST /auth/change-password`, multipart `PATCH /users/profile-image`), `ProfileRepositoryImpl` + `SessionStore` sync, Hilt `ProfileModule`, and JVM Unit Tests (`ProfileValidatorTest`, `ProfileRepositoryImplTest`) — **Done & Approved**
-- [ ] **Slice 3.2** — `:feature:profile` Bengali Compose UI (`ProfileViewModel`, `ProfileEditScreen` with Photo Picker + Coil 3, `ChangePasswordSheet`), `ProfileTabContent` + `:app` Navigation 3 wiring (`ProfileRoute.EditProfile`), and `ProfileViewModelTest`
+- [x] **Slice 3.2** — `:feature:profile` Bengali Compose UI (`ProfileViewModel`, `ProfileEditScreen` with Photo Picker + Coil 3 + <= 5 MB compression, `ChangePasswordSheet`), `ProfileTabContent`, unified dynamic TopBar (`ShellTopBarGreeting` across all 5 tabs) + `:app` Navigation 3 wiring (`ProfileRoute.EditProfile`), and `ProfileViewModelTest` — **Done & Approved**
 
 ### Upcoming Waves (per `docs/CAPABILITY_MAP.md`)
-- **Wave 1 (Core Product remaining):** `profile-settings` (Slice 3.2) → `broadcasts-inbox`, `surveyors-directory`, `calculations-cloud`
+- **Wave 1 (Core Product remaining):** `broadcasts-inbox` → `surveyors-directory` → `calculations-cloud`
 - **Wave 2 (Standard Tools):** `tool-unit-converter` → `tool-inheritance` → `tool-bontok` → `tool-demarcation-sheet`
 - **Wave 3 (GIS / Drawing Tools):** `tool-land-measurement` → `tool-sarjomin-maap` → `tool-tracer` → `tool-pantagraph` → `tool-map-joint` → `tool-mouza-geo` → `tool-kmz-viewer`
 
@@ -96,5 +96,4 @@
 
 ## 6. Immediate Next Actions (For Fresh Right-Hand Chat)
 
-1. Wait for Left Hand completion of **Wave 1 — `profile-settings` Slice 3.2**, verify Gradle tests/lint/assemble, commit + push to `origin/main`.
-2. Write `d:\PROJECTS\mouza-map-pro\app\docs\specs\SPEC-broadcasts-inbox.md` and issue **Wave 1 — `broadcasts-inbox` Slice 4.1**.
+1. Write `d:\PROJECTS\mouza-map-pro\app\docs\specs\SPEC-broadcasts-inbox.md` and issue **Wave 1 — `broadcasts-inbox` Slice 4.1**.

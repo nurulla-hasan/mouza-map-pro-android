@@ -1,14 +1,13 @@
 package com.mouzamappro.app.navigation
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -17,14 +16,17 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Login
 import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material.icons.outlined.CloudSync
+import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.PersonAdd
+import androidx.compose.material.icons.outlined.Phone
 import androidx.compose.material.icons.outlined.WorkspacePremium
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -44,6 +46,7 @@ import com.mouzamappro.core.designsystem.theme.MmpSpacing
 import com.mouzamappro.core.designsystem.theme.MmpTheme
 import com.mouzamappro.core.designsystem.theme.MmpThemeMode
 import com.mouzamappro.core.offline.ProAccessStatus
+import com.mouzamappro.feature.profile.presentation.ProfileAvatar
 import com.mouzamappro.feature.subscription.presentation.OfflineLeaseStatusCard
 
 @Composable
@@ -53,11 +56,20 @@ internal fun ProfileTabContent(
     onOpenLogin: () -> Unit,
     onOpenRegister: () -> Unit,
     onOpenPricing: () -> Unit,
+    onOpenEditProfile: () -> Unit,
+    onOpenChangePassword: () -> Unit,
     onRefreshSubscription: () -> Unit,
+    onRefreshProfile: () -> Unit,
     onTriggerSync: () -> Unit,
     onLogoutClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    LaunchedEffect(uiState.isAuthenticated, uiState.isOnline) {
+        if (uiState.isAuthenticated && uiState.isOnline) {
+            onRefreshProfile()
+        }
+    }
+
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -67,6 +79,8 @@ internal fun ProfileTabContent(
         if (uiState.isAuthenticated) {
             AuthenticatedProfileCard(
                 uiState = uiState,
+                onOpenEditProfile = onOpenEditProfile,
+                onOpenChangePassword = onOpenChangePassword,
                 onTriggerSync = onTriggerSync,
             )
         } else {
@@ -198,21 +212,34 @@ private fun GuestAuthCard(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun AuthenticatedProfileCard(
     uiState: MainUiState,
+    onOpenEditProfile: () -> Unit,
+    onOpenChangePassword: () -> Unit,
     onTriggerSync: () -> Unit,
 ) {
     val colors = MmpTheme.colors
     val typography = MmpTheme.typography
-    val displayName = uiState.userName?.takeIf { it.isNotBlank() } ?: "ব্যবহারকারী"
-    val initial = displayName.trim().firstOrNull()?.uppercase() ?: "ম"
+    val profile = uiState.userProfile
+    val displayName = profile?.name?.takeIf { it.isNotBlank() }
+        ?: uiState.userName?.takeIf { it.isNotBlank() }
+        ?: "ব্যবহারকারী"
+    val displayEmail = profile?.email?.takeIf { it.isNotBlank() } ?: uiState.userEmail
+    val displayRole = profile?.role?.takeIf { it.isNotBlank() } ?: uiState.userRole
 
-    val roleLabel = when (uiState.userRole?.trim()?.uppercase()) {
+    val roleLabel = when (displayRole?.trim()?.uppercase()) {
         "SURVEYOR" -> "সার্ভেয়ার"
         "ADMIN" -> "অ্যাডমিন"
+        "SUPER_ADMIN" -> "সুপার অ্যাডমিন"
         else -> "ব্যবহারকারী"
     }
+
+    val locationText = listOfNotNull(
+        profile?.upazila?.trim()?.takeIf { it.isNotEmpty() },
+        profile?.district?.trim()?.takeIf { it.isNotEmpty() },
+    ).joinToString(", ")
 
     MmpCard(
         variant = MmpCardVariant.Elevated,
@@ -228,8 +255,13 @@ private fun AuthenticatedProfileCard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 ProfileAvatar(
-                    initial = initial,
+                    name = displayName,
+                    imageUrl = profile?.imageUrl,
                     isPro = uiState.isPro,
+                    size = MmpSpacing.xxl + MmpSpacing.lg,
+                    modifier = Modifier
+                        .clip(CircleShape)
+                        .clickable(onClick = onOpenEditProfile),
                 )
 
                 Column(
@@ -243,18 +275,18 @@ private fun AuthenticatedProfileCard(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
-                    if (!uiState.userEmail.isNullOrBlank()) {
+                    if (!displayEmail.isNullOrBlank()) {
                         Text(
-                            text = uiState.userEmail,
+                            text = displayEmail,
                             style = typography.bodyMedium,
                             color = colors.mutedForeground,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
                     }
-                    Row(
+                    FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(MmpSpacing.xs),
-                        verticalAlignment = Alignment.CenterVertically,
+                        verticalArrangement = Arrangement.spacedBy(MmpSpacing.xs),
                     ) {
                         MmpBadge(
                             text = if (uiState.isPro) "PRO সদস্য" else "ফ্রি অ্যাকাউন্ট",
@@ -265,8 +297,88 @@ private fun AuthenticatedProfileCard(
                             text = roleLabel,
                             variant = MmpBadgeVariant.Neutral,
                         )
+                        if (profile != null) {
+                            MmpBadge(
+                                text = if (profile.emailVerified) "যাচাইকৃত" else "অযাচাইকৃত",
+                                variant = if (profile.emailVerified) {
+                                    MmpBadgeVariant.Pro
+                                } else {
+                                    MmpBadgeVariant.Pending
+                                },
+                                leadingIcon = if (profile.emailVerified) MmpIcons.BadgeCheck else null,
+                            )
+                        }
                     }
                 }
+            }
+
+            val phoneText = profile?.phone?.trim()?.takeIf { it.isNotEmpty() }
+            if (phoneText != null || locationText.isNotEmpty()) {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(MmpSpacing.xs),
+                ) {
+                    if (phoneText != null) {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(MmpSpacing.sm),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.Phone,
+                                contentDescription = null,
+                                tint = colors.mutedForeground,
+                                modifier = Modifier.size(16.dp),
+                            )
+                            Text(
+                                text = BengaliNumberFormatter.toBengaliDigits(phoneText),
+                                style = typography.bodyMedium,
+                                color = colors.cardForeground,
+                            )
+                        }
+                    }
+                    if (locationText.isNotEmpty()) {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(MmpSpacing.sm),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Icon(
+                                imageVector = MmpIcons.MapPin,
+                                contentDescription = null,
+                                tint = colors.mutedForeground,
+                                modifier = Modifier.size(16.dp),
+                            )
+                            Text(
+                                text = locationText,
+                                style = typography.bodyMedium,
+                                color = colors.cardForeground,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    }
+                }
+            }
+
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(MmpSpacing.sm),
+            ) {
+                MmpButton(
+                    text = "প্রোফাইল এডিট করুন",
+                    variant = MmpButtonVariant.Primary,
+                    size = MmpButtonSize.Default,
+                    leadingIcon = Icons.Outlined.Edit,
+                    modifier = Modifier.fillMaxWidth(),
+                    onClick = onOpenEditProfile,
+                )
+                MmpButton(
+                    text = "পাসওয়ার্ড পরিবর্তন করুন",
+                    variant = MmpButtonVariant.Outline,
+                    size = MmpButtonSize.Default,
+                    leadingIcon = MmpIcons.KeyRound,
+                    modifier = Modifier.fillMaxWidth(),
+                    onClick = onOpenChangePassword,
+                )
             }
 
             if (uiState.pendingSyncCount > 0) {
@@ -306,63 +418,6 @@ private fun AuthenticatedProfileCard(
                     }
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun ProfileAvatar(
-    initial: String,
-    isPro: Boolean,
-) {
-    val colors = MmpTheme.colors
-    val avatarSize = MmpSpacing.xxl + MmpSpacing.lg
-    val rainbowRing = Brush.sweepGradient(
-        listOf(
-            colors.primary,
-            colors.blueprint,
-            colors.plum,
-            colors.clay,
-            colors.gold,
-            colors.primary,
-        ),
-    )
-
-    if (isPro) {
-        Box(
-            modifier = Modifier
-                .size(avatarSize)
-                .clip(CircleShape)
-                .background(rainbowRing)
-                .padding(MmpSpacing.xs)
-                .clip(CircleShape)
-                .background(colors.accent),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                text = initial,
-                style = MmpTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
-                color = colors.accentForeground,
-                maxLines = 1,
-            )
-        }
-    } else {
-        Box(
-            modifier = Modifier
-                .size(avatarSize)
-                .clip(CircleShape)
-                .background(colors.accent)
-                .border(1.dp, colors.border, CircleShape),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                text = initial,
-                style = MmpTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
-                color = colors.accentForeground,
-                maxLines = 1,
-            )
         }
     }
 }

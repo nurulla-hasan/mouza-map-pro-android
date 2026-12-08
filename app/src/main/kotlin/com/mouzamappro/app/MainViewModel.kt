@@ -19,6 +19,8 @@ import com.mouzamappro.core.offline.SessionStore
 import com.mouzamappro.feature.auth.data.GoogleAuthCallbackCoordinator
 import com.mouzamappro.feature.auth.domain.AuthRepository
 import com.mouzamappro.feature.auth.domain.LogoutResult
+import com.mouzamappro.feature.profile.domain.ProfileRepository
+import com.mouzamappro.feature.profile.domain.UserProfile
 import com.mouzamappro.feature.subscription.domain.ProAccessState
 import com.mouzamappro.feature.subscription.domain.SubscriptionRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -48,6 +50,7 @@ data class MainUiState(
     val userName: String? = null,
     val userEmail: String? = null,
     val userRole: String? = null,
+    val userProfile: UserProfile? = null,
     val subscriptionEndDate: String? = null,
     val isLoggingOut: Boolean = false,
     val logoutPendingCount: Int? = null,
@@ -71,6 +74,7 @@ class MainViewModel @Inject constructor(
     private val authRepository: AuthRepository,
     private val googleAuthCallbackCoordinator: GoogleAuthCallbackCoordinator,
     private val subscriptionRepository: SubscriptionRepository,
+    private val profileRepository: ProfileRepository,
 ) : ViewModel() {
 
     private val _updateState = MutableStateFlow<AppUpdateState>(AppUpdateState.None)
@@ -90,6 +94,7 @@ class MainViewModel @Inject constructor(
         _logoutPendingCount,
         subscriptionRepository.observeProAccess(),
         _isRefreshingSubscription,
+        profileRepository.observeSessionProfile(),
     ) { values ->
         val session = values[0] as SessionData
         val isOnline = values[1] as Boolean
@@ -99,6 +104,7 @@ class MainViewModel @Inject constructor(
         val logoutPendingCount = values[5] as Int?
         val proAccess = values[6] as ProAccessState
         val isRefreshingSubscription = values[7] as Boolean
+        val userProfile = values[8] as UserProfile?
 
         MainUiState(
             themeMode = session.themeMode.toMmpThemeMode(),
@@ -109,9 +115,10 @@ class MainViewModel @Inject constructor(
             isPro = proAccess.isPro,
             proAccessState = proAccess,
             isRefreshingSubscription = isRefreshingSubscription,
-            userName = session.userName,
-            userEmail = session.userEmail,
-            userRole = session.userRole,
+            userName = userProfile?.name?.takeIf { it.isNotBlank() } ?: session.userName,
+            userEmail = userProfile?.email?.takeIf { it.isNotBlank() } ?: session.userEmail,
+            userRole = userProfile?.role?.takeIf { it.isNotBlank() } ?: session.userRole,
+            userProfile = userProfile,
             subscriptionEndDate = session.subscriptionEndDate,
             isLoggingOut = isLoggingOut,
             logoutPendingCount = logoutPendingCount,
@@ -153,6 +160,14 @@ class MainViewModel @Inject constructor(
 
     fun onTriggerSync() {
         offlineSyncScheduler.enqueueImmediateSync()
+    }
+
+    fun onRefreshProfileSilently() {
+        viewModelScope.launch {
+            if (sessionStore.currentSession().isAuthenticated && networkMonitor.isOnline.value) {
+                profileRepository.getProfile()
+            }
+        }
     }
 
     fun onRefreshSubscription() {
@@ -324,7 +339,8 @@ class MainViewModel @Inject constructor(
                 .distinctUntilChanged()
                 .collect { canRefresh ->
                     if (canRefresh) {
-                        subscriptionRepository.refreshMySubscription()
+                        launch { subscriptionRepository.refreshMySubscription() }
+                        launch { profileRepository.getProfile() }
                     }
                 }
         }

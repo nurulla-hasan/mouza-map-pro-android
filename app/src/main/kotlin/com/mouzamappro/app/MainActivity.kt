@@ -40,6 +40,7 @@ class MainActivity : ComponentActivity() {
                     onDismissOptionalUpdate = mainViewModel::onDismissOptionalUpdate,
                     onTriggerSync = mainViewModel::onTriggerSync,
                     onRefreshSubscription = mainViewModel::onRefreshSubscription,
+                    onRefreshProfileSilently = mainViewModel::onRefreshProfileSilently,
                     onLogoutClick = mainViewModel::onLogoutRequested,
                     onSyncAndLogout = mainViewModel::onSyncAndLogout,
                     onForceLogout = mainViewModel::onForceLogout,
