@@ -61,6 +61,7 @@
 - `d:\PROJECTS\mouza-map-pro\app\docs\specs\SPEC-auth-session.md` — Wave 1 `auth-session` Slices `1.1`–`1.2`
 - `d:\PROJECTS\mouza-map-pro\app\docs\specs\SPEC-subscriptions-offline.md` — Wave 1 `subscriptions-offline` Slices `2.1`–`2.2`
 - `d:\PROJECTS\mouza-map-pro\app\docs\specs\SPEC-profile-settings.md` — Wave 1 `profile-settings` Slices `3.1`–`3.2`
+- `d:\PROJECTS\mouza-map-pro\app\docs\specs\SPEC-broadcasts-inbox.md` — Wave 1 `broadcasts-inbox` Slices `4.1`–`4.2`
 
 ---
 
@@ -85,6 +86,10 @@
 - [x] **Slice 3.1** — `:feature:profile` Gradle setup, Domain Models (`UserProfile`, `UpdateProfileInput`, `ChangePasswordInput`), Pure-Kotlin `ProfileValidator` (`bn-BD` + Bengali digit normalization), `ProfileRemoteDataSource` (`GET /auth/me`, `PATCH /auth/me`, `POST /auth/change-password`, multipart `PATCH /users/profile-image`), `ProfileRepositoryImpl` + `SessionStore` sync, Hilt `ProfileModule`, and JVM Unit Tests (`ProfileValidatorTest`, `ProfileRepositoryImplTest`) — **Done & Approved**
 - [x] **Slice 3.2** — `:feature:profile` Bengali Compose UI (`ProfileViewModel`, `ProfileEditScreen` with Photo Picker + Coil 3 + <= 5 MB compression, `ChangePasswordSheet`), `ProfileTabContent`, unified dynamic TopBar (`ShellTopBarGreeting` across all 5 tabs) + `:app` Navigation 3 wiring (`ProfileRoute.EditProfile`), and `ProfileViewModelTest` — **Done & Approved**
 
+### Wave 1 — `broadcasts-inbox` (`docs/specs/SPEC-broadcasts-inbox.md`)
+- [ ] **Slice 4.1** — `:feature:broadcast` Gradle setup, Domain Models, `BroadcastRemoteDataSource` (`GET /broadcasts/active`), `BroadcastRepositoryImpl` (Room `CachedBroadcastDao` flag preservation & expiry pruning), `BroadcastPollWorker` (`@HiltWorker` + 4h schedule + `mmp_broadcasts` local notification), Hilt `BroadcastModule`, and `BroadcastRepositoryImplTest`
+- [ ] **Slice 4.2** — `:feature:broadcast` Bengali Compose UI (`BroadcastViewModel`, `BroadcastInboxSheet`, `BroadcastBanner`), `:app` `MainViewModel` + `MmpAppShell` live bell badge & inbox wiring, and `BroadcastViewModelTest`
+
 ### Upcoming Waves (per `docs/CAPABILITY_MAP.md`)
 - **Wave 1 (Core Product remaining):** `broadcasts-inbox` → `surveyors-directory` → `calculations-cloud`
 - **Wave 2 (Standard Tools):** `tool-unit-converter` → `tool-inheritance` → `tool-bontok` → `tool-demarcation-sheet`
@@ -96,4 +101,5 @@
 
 ## 6. Immediate Next Actions (For Fresh Right-Hand Chat)
 
-1. Write `d:\PROJECTS\mouza-map-pro\app\docs\specs\SPEC-broadcasts-inbox.md` and issue **Wave 1 — `broadcasts-inbox` Slice 4.1**.
+1. Wait for Left Hand completion of **Wave 1 — `broadcasts-inbox` Slice 4.1**, review + verify Gradle tests/lint/assemble, and commit + push to `origin/main`.
+2. Issue **Wave 1 — `broadcasts-inbox` Slice 4.2** prompt to Left Hand.

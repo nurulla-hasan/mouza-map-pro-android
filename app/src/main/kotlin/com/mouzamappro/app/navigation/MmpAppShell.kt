@@ -211,7 +211,7 @@ fun MmpAppShell(
                     leadingContent = {
                         ShellTopBarGreeting(
                             currentTab = currentTab,
-                            userName = uiState.userName,
+                            userName = uiState.userProfile?.name?.takeIf { it.isNotBlank() } ?: uiState.userName,
                             imageUrl = uiState.userProfile?.imageUrl,
                             isPro = uiState.isPro,
                             onClick = { selectTab(MmpBottomTab.Profile) },
