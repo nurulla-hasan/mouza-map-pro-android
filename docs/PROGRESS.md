@@ -36,7 +36,7 @@
 
 - **Workspace:** `d:\PROJECTS\mouza-map-pro\app\`
 - **JDK:** `JAVA_HOME=C:\Users\golap\.jdks\jbr-21.0.11`
-- **ADB Preview:** `C:\Users\golap\AppData\Local\Android\Sdk\platform-tools\adb.exe` (Wi-Fi device `192.168.0.105:41391`)
+- **ADB Preview:** `C:\Users\golap\AppData\Local\Android\Sdk\platform-tools\adb.exe` (Wi-Fi device `192.168.0.105:41311`)
 - **Gradle Wrapper:** Gradle `9.6.0` (`.\gradlew.bat`; `gradle.properties` includes `ksp.incremental=false` to prevent AGP 9.5.3 + KSP 2.3.15 stale incremental cache retries)
 - **Stack (`app/gradle/libs.versions.toml`):**
   - AGP `9.5.3` (built-in Kotlin `2.4.21` — NO `kotlin-android`, NO `kapt`)
@@ -109,6 +109,7 @@
 - [x] **Slice B** — `:core:designsystem` `common/` package (28 app-specific composites built strictly on `ui/` + `MmpTheme` tokens, `PageWrapper`, `SectionWrapper`, `SectionHeading`, `ScreenScaffold`, `TopBar`, `ImageCropDialog`, `BengaliNumberFormatter`, JVM unit tests) — **Done & Approved**
 - [x] **Slice C + Home Redesign** — Migrated all 27 consumer files across `:app` & `:feature:*` to `ui.*` and `common.*`, deleted legacy `core/designsystem/component/Mmp*.kt`, updated `DESIGN_SYSTEM.md` & `AGENTS.md`, and polished Home dashboard (`HomeTabContent.kt`, `HomeHeroSlider.kt`, `PageWrapper.kt` `sectionSpacing = MmpSpacing.xl`) with compact horizontal tool tiles, dashed unauthenticated projects callout, multicolor surveyor cards, and tight section rhythm — **Done & Approved**
 - [x] **Home Live Wiring, Surveyor Redesign & Compact Density Polish** — Wired live Home dashboard (`HomeViewModel`, `HomeTabContent`, `MmpAppShell`, `HomeViewModelTest`), redesigned Surveyor directory/filter sheet & onboarding chips (`SurveyorDirectoryScreen`, `SurveyorFilterSheet`, `SurveyorOnboardingFormComponents`), and applied global compact mobile density polish across `:core:designsystem` (`MmpTypography`, `Button`, `Card`, `Input`, `Select`, `Sheet`, `Switch`, `SearchInput`, `ProfileAvatarUpload`) + `ProfileTabContent` / `ProfileEditScreen` — **Done & Verified**
+- [x] **Pre-Wave-2 UI Polish & Skeleton Parity Pass** — Updated TopBar defaults (`TopBar.kt`), switched center `টুলস` FAB to `colors.highlight` (`MmpAppShell.kt`), removed duplicate bottom review button & added `SurveyorDetailSkeleton` (`SurveyorDetailScreen.kt`) and `ManageSurveyorProfileSkeleton` (`ManageSurveyorProfileScreen.kt`), compacted Calculations top filters into inline stats + single-row search/sort (`CalculationsScreen.kt`), and tightened Pricing screen density (`PricingScreen.kt`) — **Done & Verified**
 
 ### Upcoming Waves (per `docs/CAPABILITY_MAP.md`)
 - **Wave 2 (Standard Tools):** `tool-unit-converter` → `tool-inheritance` → `tool-bontok` → `tool-demarcation-sheet`

@@ -17,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -46,7 +47,7 @@ fun TopBar(
     leadingContent: (@Composable () -> Unit)? = null,
     variant: TopBarVariant = TopBarVariant.Solid,
     containerColor: Color? = null,
-    shadowElevation: Dp = 0.dp,
+    shadowElevation: Dp = 2.dp,
     applySystemBarInsets: Boolean = true,
     showBottomDivider: Boolean = false,
     actions: @Composable RowScope.() -> Unit = {},
@@ -55,7 +56,7 @@ fun TopBar(
     val t = MmpTheme.typography
 
     val resolvedContainerColor = containerColor ?: when (variant) {
-        TopBarVariant.Solid -> c.background
+        TopBarVariant.Solid -> c.card
         TopBarVariant.Floating -> c.popover.copy(alpha = 0.94f)
     }
 
@@ -118,7 +119,8 @@ fun TopBar(
                     if (title.isNotBlank()) {
                         Text(
                             text = title,
-                            style = t.titleLarge,
+                            style = t.titleMedium,
+                            fontWeight = FontWeight.SemiBold,
                             color = c.foreground,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,

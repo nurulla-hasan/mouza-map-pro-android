@@ -983,7 +983,7 @@ private fun RowScope.ToolsTabItem(
     val colors = MmpTheme.colors
     val typography = MmpTheme.typography
     val labelColor by animateColorAsState(
-        targetValue = if (isSelected) colors.primary else colors.foreground,
+        targetValue = if (isSelected) colors.primary else colors.mutedForeground,
         label = "toolsTabLabelColor",
     )
 
@@ -1006,20 +1006,20 @@ private fun RowScope.ToolsTabItem(
                     elevation = 6.dp,
                     shape = CircleShape,
                     clip = false,
-                    ambientColor = colors.primary,
-                    spotColor = colors.primary,
+                    ambientColor = colors.highlight,
+                    spotColor = colors.highlight,
                 )
                 .clip(CircleShape)
                 .background(colors.card)
                 .padding(3.dp)
                 .clip(CircleShape)
-                .background(colors.primary),
+                .background(colors.highlight),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
                 imageVector = MmpIcons.Ruler,
                 contentDescription = tab.labelBn,
-                tint = colors.primaryForeground,
+                tint = colors.highlightForeground,
                 modifier = Modifier.size(23.dp),
             )
         }

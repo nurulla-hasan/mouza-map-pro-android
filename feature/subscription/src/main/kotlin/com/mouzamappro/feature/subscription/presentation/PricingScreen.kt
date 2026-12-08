@@ -53,6 +53,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mouzamappro.core.designsystem.common.BengaliNumberFormatter
@@ -66,6 +67,7 @@ import com.mouzamappro.core.designsystem.theme.MmpSpacing
 import com.mouzamappro.core.designsystem.theme.MmpTheme
 import com.mouzamappro.core.designsystem.ui.AppSnackbarHost
 import com.mouzamappro.core.designsystem.ui.Badge
+import com.mouzamappro.core.designsystem.ui.BadgeSize
 import com.mouzamappro.core.designsystem.ui.BadgeVariant
 import com.mouzamappro.core.designsystem.ui.Button
 import com.mouzamappro.core.designsystem.ui.ButtonSize
@@ -116,11 +118,11 @@ fun PricingScreen(
         scrollable = true,
         contentPadding = PaddingValues(
             start = MmpSpacing.lg,
-            top = MmpSpacing.sm,
+            top = MmpSpacing.md,
             end = MmpSpacing.lg,
             bottom = MmpSpacing.xl,
         ),
-        verticalArrangement = Arrangement.spacedBy(MmpSpacing.md),
+        verticalArrangement = Arrangement.spacedBy(MmpSpacing.sm),
         topBar = {
             TopBar(
                 title = "প্রো মেম্বারশিপ",
@@ -130,7 +132,7 @@ fun PricingScreen(
                     IconButton(
                         onClick = viewModel::onRefresh,
                         enabled = !uiState.isRefreshing,
-                        modifier = Modifier.size(48.dp),
+                        modifier = Modifier.size(42.dp),
                     ) {
                         if (uiState.isRefreshing) {
                             CircularProgressIndicator(
@@ -233,19 +235,22 @@ private fun PricingHeroHeader(isOnline: Boolean) {
                 Badge(
                     text = "প্রাইসিং ও প্রো প্ল্যান",
                     variant = BadgeVariant.Pro,
+                    size = BadgeSize.Sm,
                     leadingIcon = MmpIcons.Crown,
                 )
                 if (!isOnline) {
                     Badge(
                         text = "অফলাইন ক্যাশ",
                         variant = BadgeVariant.Pending,
+                        size = BadgeSize.Sm,
                         leadingIcon = Icons.Outlined.WifiOff,
                     )
                 }
             }
             Text(
                 text = "ডিজিটাল জরিপ ও মৌজা ম্যাপের পূর্ণাঙ্গ শক্তি",
-                style = typography.titleLarge,
+                style = typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
                 color = colors.accentForeground,
             )
             Text(
@@ -278,17 +283,17 @@ private fun ActiveSubscriptionBanner(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(MmpSpacing.md),
-            verticalArrangement = Arrangement.spacedBy(MmpSpacing.sm),
+                .padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(MmpSpacing.xs),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(MmpSpacing.md),
+                horizontalArrangement = Arrangement.spacedBy(MmpSpacing.sm),
             ) {
                 Box(
                     modifier = Modifier
-                        .size(40.dp)
+                        .size(34.dp)
                         .clip(MmpRadius.shapeMd)
                         .background(colors.primary),
                     contentAlignment = Alignment.Center,
@@ -297,7 +302,7 @@ private fun ActiveSubscriptionBanner(
                         imageVector = Icons.Outlined.CheckCircle,
                         contentDescription = null,
                         tint = colors.primaryForeground,
-                        modifier = Modifier.size(22.dp),
+                        modifier = Modifier.size(18.dp),
                     )
                 }
 
@@ -312,7 +317,7 @@ private fun ActiveSubscriptionBanner(
                         Text(
                             text = "সক্রিয় প্ল্যান: $planName",
                             style = typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
+                            fontWeight = FontWeight.SemiBold,
                             color = colors.foreground,
                             modifier = Modifier.weight(1f, fill = false),
                             maxLines = 1,
@@ -321,11 +326,12 @@ private fun ActiveSubscriptionBanner(
                         Badge(
                             text = "সক্রিয়",
                             variant = BadgeVariant.Pro,
+                            size = BadgeSize.Sm,
                         )
                     }
                     Text(
                         text = "মেয়াদ শেষ: $endDateLabel • সকল প্রো টুল আনলকড",
-                        style = typography.bodyMedium,
+                        style = typography.labelMedium,
                         color = colors.mutedForeground,
                     )
                 }
@@ -362,13 +368,13 @@ private fun PendingApprovalBanner(pendingSubscription: UserSubscription) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(MmpSpacing.md),
+                .padding(12.dp),
             verticalAlignment = Alignment.Top,
-            horizontalArrangement = Arrangement.spacedBy(MmpSpacing.md),
+            horizontalArrangement = Arrangement.spacedBy(MmpSpacing.sm),
         ) {
             Box(
                 modifier = Modifier
-                    .size(40.dp)
+                    .size(34.dp)
                     .clip(MmpRadius.shapeMd)
                     .background(colors.clay.copy(alpha = 0.18f)),
                 contentAlignment = Alignment.Center,
@@ -377,7 +383,7 @@ private fun PendingApprovalBanner(pendingSubscription: UserSubscription) {
                     imageVector = Icons.Outlined.Schedule,
                     contentDescription = null,
                     tint = colors.clay,
-                    modifier = Modifier.size(22.dp),
+                    modifier = Modifier.size(18.dp),
                 )
             }
 
@@ -392,7 +398,7 @@ private fun PendingApprovalBanner(pendingSubscription: UserSubscription) {
                     Text(
                         text = "পেমেন্ট যাচাই চলছে: $planName",
                         style = typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = FontWeight.SemiBold,
                         color = colors.foreground,
                         modifier = Modifier.weight(1f, fill = false),
                         maxLines = 1,
@@ -401,6 +407,7 @@ private fun PendingApprovalBanner(pendingSubscription: UserSubscription) {
                     Badge(
                         text = "পর্যালোচনাধীন",
                         variant = BadgeVariant.BestOffer,
+                        size = BadgeSize.Sm,
                     )
                 }
 
@@ -434,12 +441,12 @@ private fun PlansSection(
     val colors = MmpTheme.colors
 
     if (uiState.isLoadingPlans && uiState.plans.isEmpty()) {
-        Column(verticalArrangement = Arrangement.spacedBy(MmpSpacing.md)) {
+        Column(verticalArrangement = Arrangement.spacedBy(MmpSpacing.sm)) {
             repeat(2) {
                 Skeleton(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(190.dp),
+                        .height(160.dp),
                     shape = MmpRadius.shapeLg,
                 )
             }
@@ -475,7 +482,7 @@ private fun PlansSection(
     }
     val activeDays = currentPlan?.durationDays ?: 0
 
-    Column(verticalArrangement = Arrangement.spacedBy(MmpSpacing.md)) {
+    Column(verticalArrangement = Arrangement.spacedBy(MmpSpacing.sm)) {
         uiState.plans.forEachIndexed { index, plan ->
             val thisDays = if (plan.durationDays <= 0) Int.MAX_VALUE else plan.durationDays
             val isActivePlan = activeSub?.planId == plan.id
@@ -541,8 +548,8 @@ private fun PlanTierCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(MmpSpacing.md),
-            verticalArrangement = Arrangement.spacedBy(MmpSpacing.md),
+                .padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(MmpSpacing.sm),
         ) {
             // Header
             Row(
@@ -554,12 +561,12 @@ private fun PlanTierCard(
                     modifier = Modifier
                         .weight(1f)
                         .padding(end = MmpSpacing.sm),
-                    horizontalArrangement = Arrangement.spacedBy(MmpSpacing.md),
+                    horizontalArrangement = Arrangement.spacedBy(MmpSpacing.sm),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Box(
                         modifier = Modifier
-                            .size(40.dp)
+                            .size(34.dp)
                             .clip(MmpRadius.shapeMd)
                             .background(tierStyle.iconBg),
                         contentAlignment = Alignment.Center,
@@ -568,14 +575,15 @@ private fun PlanTierCard(
                             imageVector = tierStyle.icon,
                             contentDescription = null,
                             tint = tierStyle.iconTint,
-                            modifier = Modifier.size(20.dp),
+                            modifier = Modifier.size(18.dp),
                         )
                     }
 
-                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
                         Text(
                             text = plan.name,
-                            style = typography.titleLarge,
+                            style = typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold,
                             color = colors.cardForeground,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -592,18 +600,22 @@ private fun PlanTierCard(
                     isActivePlan -> Badge(
                         text = "বর্তমান প্ল্যান",
                         variant = BadgeVariant.Pro,
+                        size = BadgeSize.Sm,
                     )
                     isPendingPlan -> Badge(
                         text = "পেন্ডিং",
                         variant = BadgeVariant.BestOffer,
+                        size = BadgeSize.Sm,
                     )
                     isPopular -> Badge(
                         text = plan.discountBadge?.takeIf { it.isNotBlank() } ?: "সেরা পছন্দ",
                         variant = BadgeVariant.Pending,
+                        size = BadgeSize.Sm,
                     )
                     !plan.discountBadge.isNullOrBlank() -> Badge(
                         text = plan.discountBadge,
                         variant = tierStyle.badgeVariant,
+                        size = BadgeSize.Sm,
                     )
                 }
             }
@@ -623,26 +635,27 @@ private fun PlanTierCard(
             ) {
                 Text(
                     text = "৳$priceBn",
-                    style = typography.displayLarge,
+                    style = typography.titleLarge.copy(fontSize = 24.sp),
+                    fontWeight = FontWeight.Bold,
                     color = colors.foreground,
                 )
                 val original = plan.originalPriceBdt
                 if (original != null && original > plan.priceBdt) {
                     Text(
                         text = "৳${BengaliNumberFormatter.formatInteger(original)}",
-                        style = typography.titleMedium.copy(
+                        style = typography.bodyMedium.copy(
                             textDecoration = TextDecoration.LineThrough,
                         ),
                         color = colors.mutedForeground,
-                        modifier = Modifier.padding(bottom = 3.dp),
+                        modifier = Modifier.padding(bottom = 2.dp),
                     )
                 }
                 if (periodLabel.isNotBlank()) {
                     Text(
                         text = periodLabel,
-                        style = typography.bodyMedium,
+                        style = typography.labelMedium,
                         color = colors.mutedForeground,
-                        modifier = Modifier.padding(bottom = 4.dp),
+                        modifier = Modifier.padding(bottom = 3.dp),
                     )
                 }
             }
@@ -650,15 +663,16 @@ private fun PlanTierCard(
             if (isActivePlan && !activeEndDate.isNullOrBlank()) {
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = MmpRadius.shapeMd,
+                    shape = MmpRadius.shapeSm,
                     color = colors.primary.copy(alpha = 0.08f),
                     border = BorderStroke(1.dp, colors.primary.copy(alpha = 0.25f)),
                 ) {
                     Text(
                         text = "মেয়াদ শেষ: ${formatBengaliDate(activeEndDate)}",
-                        style = typography.labelLarge,
+                        style = typography.labelMedium,
+                        fontWeight = FontWeight.SemiBold,
                         color = colors.primary,
-                        modifier = Modifier.padding(horizontal = MmpSpacing.md, vertical = MmpSpacing.sm),
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
                     )
                 }
             }
@@ -674,13 +688,14 @@ private fun PlanTierCard(
                         Badge(
                             text = toolName,
                             variant = tierStyle.badgeVariant,
+                            size = BadgeSize.Sm,
                         )
                     }
                 }
             }
 
             if (plan.features.isNotEmpty()) {
-                Column(verticalArrangement = Arrangement.spacedBy(MmpSpacing.xs)) {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     plan.features.forEach { feature ->
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -690,7 +705,7 @@ private fun PlanTierCard(
                             Box(
                                 modifier = Modifier
                                     .padding(top = 2.dp)
-                                    .size(18.dp)
+                                    .size(16.dp)
                                     .clip(CircleShape)
                                     .background(tierStyle.checkBg),
                                 contentAlignment = Alignment.Center,
@@ -699,7 +714,7 @@ private fun PlanTierCard(
                                     imageVector = Icons.Outlined.Check,
                                     contentDescription = null,
                                     tint = tierStyle.checkTint,
-                                    modifier = Modifier.size(12.dp),
+                                    modifier = Modifier.size(11.dp),
                                 )
                             }
                             Text(
@@ -733,7 +748,7 @@ private fun PlanTierCard(
             Button(
                 text = ctaText,
                 variant = buttonVariant,
-                size = ButtonSize.Xl,
+                size = ButtonSize.Default,
                 enabled = !isDowngrade && !isPendingPlan,
                 modifier = Modifier.fillMaxWidth(),
                 onClick = onSelect,
@@ -764,7 +779,7 @@ private fun FreeVsProComparisonCard(plans: List<SubscriptionPlan>) {
         variant = CardVariant.Outlined,
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(MmpSpacing.md)) {
+        Column(verticalArrangement = Arrangement.spacedBy(MmpSpacing.sm)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -773,7 +788,8 @@ private fun FreeVsProComparisonCard(plans: List<SubscriptionPlan>) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = "ফ্রি বনাম প্রো সুবিধা",
-                        style = typography.titleLarge,
+                        style = typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
                         color = colors.cardForeground,
                     )
                     Text(
@@ -785,6 +801,7 @@ private fun FreeVsProComparisonCard(plans: List<SubscriptionPlan>) {
                 Badge(
                     text = "তুলনা",
                     variant = BadgeVariant.Free,
+                    size = BadgeSize.Sm,
                 )
             }
 
@@ -796,8 +813,8 @@ private fun FreeVsProComparisonCard(plans: List<SubscriptionPlan>) {
                 border = BorderStroke(1.dp, colors.border),
             ) {
                 Column(
-                    modifier = Modifier.padding(MmpSpacing.md),
-                    verticalArrangement = Arrangement.spacedBy(MmpSpacing.xs),
+                    modifier = Modifier.padding(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -806,24 +823,23 @@ private fun FreeVsProComparisonCard(plans: List<SubscriptionPlan>) {
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(MmpSpacing.sm),
+                            horizontalArrangement = Arrangement.spacedBy(MmpSpacing.xs),
                         ) {
                             Icon(
                                 imageVector = Icons.Outlined.Lock,
                                 contentDescription = null,
                                 tint = colors.blueprint,
-                                modifier = Modifier.size(18.dp),
+                                modifier = Modifier.size(16.dp),
                             )
                             Text(
                                 text = "ফ্রি অ্যাক্সেস (৳০)",
-                                style = typography.titleMedium,
+                                style = typography.labelLarge,
                                 fontWeight = FontWeight.SemiBold,
                                 color = colors.foreground,
                             )
                         }
-                        Badge(text = "ফ্রি", variant = BadgeVariant.Free)
+                        Badge(text = "ফ্রি", variant = BadgeVariant.Free, size = BadgeSize.Sm)
                     }
-                    Spacer(modifier = Modifier.height(MmpSpacing.xs))
                     freeItems.forEach { item ->
                         ComparisonFeatureRow(text = item, tint = colors.blueprint)
                     }
@@ -838,8 +854,8 @@ private fun FreeVsProComparisonCard(plans: List<SubscriptionPlan>) {
                 border = BorderStroke(1.dp, colors.primary.copy(alpha = 0.25f)),
             ) {
                 Column(
-                    modifier = Modifier.padding(MmpSpacing.md),
-                    verticalArrangement = Arrangement.spacedBy(MmpSpacing.xs),
+                    modifier = Modifier.padding(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -848,24 +864,23 @@ private fun FreeVsProComparisonCard(plans: List<SubscriptionPlan>) {
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(MmpSpacing.sm),
+                            horizontalArrangement = Arrangement.spacedBy(MmpSpacing.xs),
                         ) {
                             Icon(
                                 imageVector = Icons.Outlined.Star,
                                 contentDescription = null,
                                 tint = colors.primary,
-                                modifier = Modifier.size(18.dp),
+                                modifier = Modifier.size(16.dp),
                             )
                             Text(
                                 text = "প্রো স্টুডিও (৳$lowestPriceBn থেকে)",
-                                style = typography.titleMedium,
+                                style = typography.labelLarge,
                                 fontWeight = FontWeight.SemiBold,
                                 color = colors.foreground,
                             )
                         }
-                        Badge(text = "PRO", variant = BadgeVariant.Pro)
+                        Badge(text = "PRO", variant = BadgeVariant.Pro, size = BadgeSize.Sm)
                     }
-                    Spacer(modifier = Modifier.height(MmpSpacing.xs))
                     proItems.forEach { item ->
                         ComparisonFeatureRow(text = item, tint = colors.primary)
                     }
@@ -929,7 +944,7 @@ private fun ManualPaymentPolicyCard() {
         variant = CardVariant.Muted,
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(MmpSpacing.md)) {
+        Column(verticalArrangement = Arrangement.spacedBy(MmpSpacing.sm)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -937,12 +952,14 @@ private fun ManualPaymentPolicyCard() {
             ) {
                 Text(
                     text = "ব্যবহার ও পেমেন্ট নীতি",
-                    style = typography.titleLarge,
+                    style = typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
                     color = colors.foreground,
                 )
                 Badge(
                     text = "স্বচ্ছ নীতি",
                     variant = BadgeVariant.BestOffer,
+                    size = BadgeSize.Sm,
                 )
             }
 
@@ -955,11 +972,11 @@ private fun ManualPaymentPolicyCard() {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.Top,
-                    horizontalArrangement = Arrangement.spacedBy(MmpSpacing.md),
+                    horizontalArrangement = Arrangement.spacedBy(MmpSpacing.sm),
                 ) {
                     Box(
                         modifier = Modifier
-                            .size(34.dp)
+                            .size(30.dp)
                             .clip(MmpRadius.shapeMd)
                             .background(accent.copy(alpha = 0.14f)),
                         contentAlignment = Alignment.Center,
@@ -968,7 +985,7 @@ private fun ManualPaymentPolicyCard() {
                             imageVector = icon,
                             contentDescription = null,
                             tint = accent,
-                            modifier = Modifier.size(18.dp),
+                            modifier = Modifier.size(16.dp),
                         )
                     }
                     Column(
@@ -977,7 +994,7 @@ private fun ManualPaymentPolicyCard() {
                     ) {
                         Text(
                             text = title,
-                            style = typography.titleMedium,
+                            style = typography.labelLarge,
                             fontWeight = FontWeight.SemiBold,
                             color = colors.foreground,
                         )

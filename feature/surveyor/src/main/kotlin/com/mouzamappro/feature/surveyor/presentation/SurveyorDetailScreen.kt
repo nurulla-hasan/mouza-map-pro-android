@@ -11,14 +11,15 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.Phone
 import androidx.compose.material.icons.outlined.RateReview
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -67,6 +68,8 @@ import com.mouzamappro.core.designsystem.ui.FieldError
 import com.mouzamappro.core.designsystem.ui.FieldLabel
 import com.mouzamappro.core.designsystem.ui.Sheet
 import com.mouzamappro.core.designsystem.ui.SheetFooter
+import com.mouzamappro.core.designsystem.ui.Skeleton
+import com.mouzamappro.core.designsystem.ui.SkeletonCircle
 import com.mouzamappro.core.designsystem.ui.SnackbarTone
 import com.mouzamappro.core.designsystem.ui.showAppSnackbar
 import com.mouzamappro.feature.surveyor.domain.PublicSurveyor
@@ -160,24 +163,7 @@ fun SurveyorDetailScreen(
         val surveyor = uiState.surveyor
         when {
             uiState.isLoading && surveyor == null -> {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = MmpSpacing.xxl),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(MmpSpacing.sm),
-                    ) {
-                        CircularProgressIndicator(color = colors.primary)
-                        Text(
-                            text = "সার্ভেয়ারের তথ্য লোড হচ্ছে...",
-                            style = MmpTheme.typography.bodyMedium,
-                            color = colors.mutedForeground,
-                        )
-                    }
-                }
+                SurveyorDetailSkeleton()
             }
 
             surveyor == null -> {
@@ -216,10 +202,7 @@ fun SurveyorDetailScreen(
                     ServicesPricingSectionCard(services = surveyor.services)
                 }
 
-                ReviewsSection(
-                    reviews = surveyor.reviews,
-                    onWriteReview = onWriteReviewClick,
-                )
+                ReviewsSection(reviews = surveyor.reviews)
             }
         }
     }
@@ -665,10 +648,182 @@ private fun ServicesPricingSectionCard(services: List<SurveyorServiceItem>) {
 }
 
 @Composable
-private fun ReviewsSection(
-    reviews: List<SurveyorReview>,
-    onWriteReview: () -> Unit,
-) {
+private fun SurveyorDetailSkeleton() {
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(MmpSpacing.sm),
+    ) {
+        Card(
+            variant = CardVariant.Default,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(MmpSpacing.sm),
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(MmpSpacing.sm),
+                ) {
+                    SkeletonCircle(size = 56.dp)
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        Skeleton(
+                            modifier = Modifier
+                                .fillMaxWidth(0.6f)
+                                .height(18.dp),
+                            shape = MmpRadius.shapeSm,
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(MmpSpacing.xs)) {
+                            Skeleton(
+                                modifier = Modifier
+                                    .width(96.dp)
+                                    .height(20.dp),
+                                shape = MmpRadius.shapeSm,
+                            )
+                            Skeleton(
+                                modifier = Modifier
+                                    .width(48.dp)
+                                    .height(20.dp),
+                                shape = MmpRadius.shapeSm,
+                            )
+                        }
+                        Skeleton(
+                            modifier = Modifier
+                                .fillMaxWidth(0.45f)
+                                .height(12.dp),
+                            shape = MmpRadius.shapeSm,
+                        )
+                    }
+                }
+                Skeleton(
+                    modifier = Modifier
+                        .fillMaxWidth(0.85f)
+                        .height(14.dp),
+                    shape = MmpRadius.shapeSm,
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(MmpSpacing.xs),
+                ) {
+                    repeat(3) {
+                        Skeleton(
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(46.dp),
+                            shape = MmpRadius.shapeSm,
+                        )
+                    }
+                }
+            }
+        }
+
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(MmpSpacing.xs),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(MmpSpacing.sm),
+            ) {
+                Skeleton(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(38.dp),
+                    shape = MmpRadius.shapeMd,
+                )
+                Skeleton(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(38.dp),
+                    shape = MmpRadius.shapeMd,
+                )
+            }
+            Skeleton(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(38.dp),
+                shape = MmpRadius.shapeMd,
+            )
+        }
+
+        Card(
+            variant = CardVariant.Outlined,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(MmpSpacing.sm)) {
+                Skeleton(
+                    modifier = Modifier
+                        .fillMaxWidth(0.35f)
+                        .height(15.dp),
+                    shape = MmpRadius.shapeSm,
+                )
+                Skeleton(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(13.dp),
+                    shape = MmpRadius.shapeSm,
+                )
+                Skeleton(
+                    modifier = Modifier
+                        .fillMaxWidth(0.75f)
+                        .height(13.dp),
+                    shape = MmpRadius.shapeSm,
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    repeat(3) {
+                        Skeleton(
+                            modifier = Modifier
+                                .width(68.dp)
+                                .height(24.dp),
+                            shape = MmpRadius.shapeSm,
+                        )
+                    }
+                }
+            }
+        }
+
+        Card(
+            variant = CardVariant.Outlined,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(MmpSpacing.sm)) {
+                Skeleton(
+                    modifier = Modifier
+                        .fillMaxWidth(0.42f)
+                        .height(15.dp),
+                    shape = MmpRadius.shapeSm,
+                )
+                repeat(2) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Skeleton(
+                            modifier = Modifier
+                                .fillMaxWidth(0.5f)
+                                .height(14.dp),
+                            shape = MmpRadius.shapeSm,
+                        )
+                        Skeleton(
+                            modifier = Modifier
+                                .width(84.dp)
+                                .height(24.dp),
+                            shape = MmpRadius.shapeSm,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ReviewsSection(reviews: List<SurveyorReview>) {
     val colors = MmpTheme.colors
     val typography = MmpTheme.typography
 
@@ -676,24 +831,12 @@ private fun ReviewsSection(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(MmpSpacing.xs),
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = "গ্রাহক রিভিউ (${BengaliNumberFormatter.formatInteger(reviews.size)})",
-                style = typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = colors.foreground,
-            )
-            Button(
-                text = "রিভিউ লিখুন",
-                variant = ButtonVariant.Outline,
-                size = ButtonSize.Sm,
-                onClick = onWriteReview,
-            )
-        }
+        Text(
+            text = "গ্রাহক রিভিউ (${BengaliNumberFormatter.formatInteger(reviews.size)})",
+            style = typography.titleMedium,
+            fontWeight = FontWeight.SemiBold,
+            color = colors.foreground,
+        )
 
         if (reviews.isEmpty()) {
             Card(

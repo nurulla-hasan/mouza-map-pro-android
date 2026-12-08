@@ -14,17 +14,21 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Login
+import androidx.compose.material.icons.automirrored.outlined.Sort
+import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.Sync
 import androidx.compose.material.icons.outlined.Visibility
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -37,6 +41,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -187,7 +194,7 @@ fun CalculationsScreen(
                     ) {
                         Column(
                             modifier = Modifier.weight(1f),
-                            verticalArrangement = Arrangement.spacedBy(2.dp),
+                            verticalArrangement = Arrangement.spacedBy(3.dp),
                         ) {
                             Text(
                                 text = "সংরক্ষিত হিসাব",
@@ -197,16 +204,10 @@ fun CalculationsScreen(
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
-                            Text(
-                                text = if (uiState.scope == CalculationScope.OWNED) {
-                                    "${BengaliNumberFormatter.formatInteger(displayed.size)}টি হিসাব"
-                                } else {
-                                    "${BengaliNumberFormatter.formatInteger(displayed.size)}টি শেয়ার করা হিসাব"
-                                },
-                                style = typography.labelMedium.copy(fontSize = 11.5.sp),
-                                color = colors.mutedForeground,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
+                            InlineCalculationStatsRow(
+                                totalCalculations = uiState.totalCalculationsCount,
+                                totalPlots = uiState.totalPlotsCount,
+                                lastActivityText = formatIsoTimestampBn(uiState.stats?.lastActivityAt),
                             )
                         }
 
@@ -244,14 +245,6 @@ fun CalculationsScreen(
                     }
                 }
 
-                item(key = "stats") {
-                    CalculationStatsStrip(
-                        totalCalculations = uiState.totalCalculationsCount,
-                        totalPlots = uiState.totalPlotsCount,
-                        lastActivityText = formatIsoTimestampBn(uiState.stats?.lastActivityAt),
-                    )
-                }
-
                 item(key = "scope") {
                     CalculationScopeToggle(
                         selectedScope = uiState.scope,
@@ -261,32 +254,22 @@ fun CalculationsScreen(
                     )
                 }
 
-                item(key = "search") {
-                    SearchInput(
-                        value = uiState.filter.searchTerm,
-                        onValueChange = viewModel::onSearchChange,
-                        placeholder = "নাম বা ম্যাপ ফাইল দিয়ে খুঁজুন...",
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
-
-                item(key = "sort") {
-                    LazyRow(
+                item(key = "search_and_sort") {
+                    Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(MmpSpacing.xs),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        items(
-                            items = CalculationSortBy.entries,
-                            key = { it.name },
-                        ) { sortBy ->
-                            val selected = uiState.filter.sortBy == sortBy
-                            CompactSortChip(
-                                label = sortBy.toBengaliChipLabel(),
-                                selected = selected,
-                                onClick = { viewModel.onSortBySelected(sortBy) },
-                            )
-                        }
+                        SearchInput(
+                            value = uiState.filter.searchTerm,
+                            onValueChange = viewModel::onSearchChange,
+                            placeholder = "নাম বা ম্যাপ ফাইল দিয়ে খুঁজুন...",
+                            modifier = Modifier.weight(1f),
+                        )
+                        CompactSortTrigger(
+                            selectedSort = uiState.filter.sortBy,
+                            onSortSelected = viewModel::onSortBySelected,
+                        )
                     }
                 }
 
@@ -518,75 +501,81 @@ private fun UnauthenticatedCalculationsPrompt(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun CalculationStatsStrip(
+private fun InlineCalculationStatsRow(
     totalCalculations: Int,
     totalPlots: Int,
     lastActivityText: String,
 ) {
     val colors = MmpTheme.colors
+    val typography = MmpTheme.typography
+    val textStyle = typography.labelMedium.copy(fontSize = 11.5.sp)
 
-    Row(
+    FlowRow(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(MmpSpacing.sm),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+        itemVerticalAlignment = Alignment.CenterVertically,
     ) {
-        StatPillCell(
-            label = "মোট হিসাব",
-            value = BengaliNumberFormatter.formatInteger(totalCalculations),
+        InlineStatMetaItem(
+            icon = MmpIcons.FileText,
+            text = "মোট ${BengaliNumberFormatter.formatInteger(totalCalculations)}টি",
             accentColor = colors.primary,
-            modifier = Modifier.weight(1f),
+            fontWeight = FontWeight.SemiBold,
         )
-        StatPillCell(
-            label = "পরিমাপকৃত দাগ",
-            value = BengaliNumberFormatter.formatInteger(totalPlots),
+        Text(
+            text = "·",
+            style = textStyle,
+            color = colors.mutedForeground,
+        )
+        InlineStatMetaItem(
+            icon = MmpIcons.MapPin,
+            text = "দাগ ${BengaliNumberFormatter.formatInteger(totalPlots)}টি",
             accentColor = colors.blueprint,
-            modifier = Modifier.weight(1f),
+            fontWeight = FontWeight.SemiBold,
         )
-        StatPillCell(
-            label = "সর্বশেষ আপডেট",
-            value = lastActivityText,
+        Text(
+            text = "·",
+            style = textStyle,
+            color = colors.mutedForeground,
+        )
+        InlineStatMetaItem(
+            icon = Icons.Outlined.Schedule,
+            text = lastActivityText,
             accentColor = colors.clay,
-            modifier = Modifier.weight(1f),
+            fontWeight = FontWeight.Medium,
         )
     }
 }
 
 @Composable
-private fun StatPillCell(
-    label: String,
-    value: String,
+private fun InlineStatMetaItem(
+    icon: ImageVector,
+    text: String,
     accentColor: Color,
-    modifier: Modifier = Modifier,
+    fontWeight: FontWeight,
 ) {
-    val colors = MmpTheme.colors
     val typography = MmpTheme.typography
 
-    Surface(
-        modifier = modifier,
-        shape = MmpRadius.shapeMd,
-        color = colors.card,
-        border = BorderStroke(1.dp, accentColor.copy(alpha = 0.24f)),
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(3.dp),
     ) {
-        Column(
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
-            verticalArrangement = Arrangement.spacedBy(2.dp),
-        ) {
-            Text(
-                text = label,
-                style = typography.labelMedium.copy(fontSize = 10.5.sp),
-                color = colors.mutedForeground,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                text = value,
-                style = typography.monoSmall.copy(fontSize = 12.5.sp),
-                fontWeight = FontWeight.Bold,
-                color = accentColor,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = accentColor,
+            modifier = Modifier.size(12.dp),
+        )
+        Text(
+            text = text,
+            style = typography.labelMedium.copy(fontSize = 11.5.sp),
+            fontWeight = fontWeight,
+            color = accentColor,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 
@@ -646,7 +635,7 @@ private fun ScopeSegmentButton(
             border = if (selected) BorderStroke(1.dp, colors.border) else null,
         ) {
             Box(
-                modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
+                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
@@ -663,39 +652,99 @@ private fun ScopeSegmentButton(
 }
 
 @Composable
-private fun CompactSortChip(
-    label: String,
-    selected: Boolean,
-    onClick: () -> Unit,
+private fun CompactSortTrigger(
+    selectedSort: CalculationSortBy,
+    onSortSelected: (CalculationSortBy) -> Unit,
 ) {
     val colors = MmpTheme.colors
     val typography = MmpTheme.typography
+    var menuExpanded by remember { mutableStateOf(false) }
+    val isNonDefault = selectedSort != CalculationSortBy.NEWEST
 
-    CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
-        Surface(
-            onClick = onClick,
-            shape = MmpRadius.shapeSm,
-            color = if (selected) colors.primary.copy(alpha = 0.14f) else colors.card,
-            border = BorderStroke(
-                width = 1.dp,
-                color = if (selected) colors.primary.copy(alpha = 0.45f) else colors.border,
-            ),
-            modifier = Modifier.defaultMinSize(minHeight = 28.dp),
-        ) {
-            Box(
-                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                contentAlignment = Alignment.Center,
+    Box {
+        CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
+            Surface(
+                onClick = { menuExpanded = true },
+                shape = MmpRadius.shapeMd,
+                color = if (isNonDefault) colors.primary.copy(alpha = 0.10f) else colors.card,
+                border = BorderStroke(
+                    width = 1.dp,
+                    color = if (isNonDefault) colors.primary.copy(alpha = 0.45f) else colors.border,
+                ),
+                modifier = Modifier.height(40.dp),
             ) {
-                Text(
-                    text = label,
-                    style = typography.labelMedium.copy(fontSize = 11.5.sp),
-                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-                    color = if (selected) colors.primary else colors.mutedForeground,
-                    maxLines = 1,
+                Row(
+                    modifier = Modifier.padding(horizontal = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Outlined.Sort,
+                        contentDescription = "সাজানোর ধরন",
+                        tint = if (isNonDefault) colors.primary else colors.mutedForeground,
+                        modifier = Modifier.size(16.dp),
+                    )
+                    Text(
+                        text = selectedSort.toCompactTriggerLabel(),
+                        style = typography.labelMedium.copy(fontSize = 12.sp),
+                        fontWeight = FontWeight.SemiBold,
+                        color = if (isNonDefault) colors.primary else colors.foreground,
+                        maxLines = 1,
+                    )
+                }
+            }
+        }
+
+        DropdownMenu(
+            expanded = menuExpanded,
+            onDismissRequest = { menuExpanded = false },
+            containerColor = colors.popover,
+        ) {
+            CalculationSortBy.entries.forEach { sortBy ->
+                val isSelected = sortBy == selectedSort
+                DropdownMenuItem(
+                    text = {
+                        Text(
+                            text = sortBy.toDropdownOptionLabel(),
+                            style = typography.bodyMedium,
+                            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+                            color = if (isSelected) colors.primary else colors.popoverForeground,
+                        )
+                    },
+                    trailingIcon = if (isSelected) {
+                        {
+                            Icon(
+                                imageVector = Icons.Outlined.Check,
+                                contentDescription = null,
+                                tint = colors.primary,
+                                modifier = Modifier.size(16.dp),
+                            )
+                        }
+                    } else {
+                        null
+                    },
+                    onClick = {
+                        menuExpanded = false
+                        onSortSelected(sortBy)
+                    },
                 )
             }
         }
     }
+}
+
+private fun CalculationSortBy.toCompactTriggerLabel(): String = when (this) {
+    CalculationSortBy.NEWEST -> "নতুন"
+    CalculationSortBy.OLDEST -> "পুরনো"
+    CalculationSortBy.NAME_ASC -> "A-Z"
+    CalculationSortBy.NAME_DESC -> "Z-A"
+}
+
+private fun CalculationSortBy.toDropdownOptionLabel(): String = when (this) {
+    CalculationSortBy.NEWEST -> "নতুন প্রথম"
+    CalculationSortBy.OLDEST -> "পুরনো প্রথম"
+    CalculationSortBy.NAME_ASC -> "নাম (A-Z)"
+    CalculationSortBy.NAME_DESC -> "নাম (Z-A)"
 }
 
 @OptIn(ExperimentalLayoutApi::class)

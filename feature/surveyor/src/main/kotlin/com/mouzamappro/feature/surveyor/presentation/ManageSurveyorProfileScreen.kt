@@ -1,23 +1,19 @@
 package com.mouzamappro.feature.surveyor.presentation
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Save
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -26,12 +22,16 @@ import com.mouzamappro.core.designsystem.common.EmptyState
 import com.mouzamappro.core.designsystem.common.ScreenScaffold
 import com.mouzamappro.core.designsystem.common.TopBar
 import com.mouzamappro.core.designsystem.icon.MmpIcons
+import com.mouzamappro.core.designsystem.theme.MmpRadius
 import com.mouzamappro.core.designsystem.theme.MmpSpacing
 import com.mouzamappro.core.designsystem.theme.MmpTheme
 import com.mouzamappro.core.designsystem.ui.AppSnackbarHost
 import com.mouzamappro.core.designsystem.ui.Button
 import com.mouzamappro.core.designsystem.ui.ButtonSize
 import com.mouzamappro.core.designsystem.ui.ButtonVariant
+import com.mouzamappro.core.designsystem.ui.Card
+import com.mouzamappro.core.designsystem.ui.CardVariant
+import com.mouzamappro.core.designsystem.ui.Skeleton
 import com.mouzamappro.core.designsystem.ui.SnackbarTone
 import com.mouzamappro.core.designsystem.ui.showAppSnackbar
 
@@ -103,24 +103,7 @@ fun ManageSurveyorProfileScreen(
         val application = uiState.existingApplication
         when {
             uiState.isLoadingProfile && application == null -> {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = MmpSpacing.xxl),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(MmpSpacing.sm),
-                    ) {
-                        CircularProgressIndicator(color = colors.primary)
-                        Text(
-                            text = "সার্ভেয়ার প্রোফাইল লোড হচ্ছে...",
-                            style = MmpTheme.typography.bodyMedium,
-                            color = colors.mutedForeground,
-                        )
-                    }
-                }
+                ManageSurveyorProfileSkeleton()
             }
 
             application == null -> {
@@ -206,6 +189,53 @@ fun ManageSurveyorProfileScreen(
                     modifier = Modifier.fillMaxWidth(),
                     onClick = viewModel::submitProfileUpdate,
                 )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ManageSurveyorProfileSkeleton() {
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(MmpSpacing.md),
+    ) {
+        Skeleton(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(76.dp),
+            shape = MmpRadius.shapeLg,
+        )
+
+        repeat(3) {
+            Card(
+                variant = CardVariant.Outlined,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(MmpSpacing.sm)) {
+                    Skeleton(
+                        modifier = Modifier
+                            .fillMaxWidth(0.42f)
+                            .height(15.dp),
+                        shape = MmpRadius.shapeSm,
+                    )
+                    repeat(2) {
+                        Column(verticalArrangement = Arrangement.spacedBy(MmpSpacing.xs)) {
+                            Skeleton(
+                                modifier = Modifier
+                                    .fillMaxWidth(0.28f)
+                                    .height(12.dp),
+                                shape = MmpRadius.shapeSm,
+                            )
+                            Skeleton(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(40.dp),
+                                shape = MmpRadius.shapeMd,
+                            )
+                        }
+                    }
+                }
             }
         }
     }
