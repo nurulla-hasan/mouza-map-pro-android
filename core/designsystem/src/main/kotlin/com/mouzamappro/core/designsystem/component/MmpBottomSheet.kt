@@ -50,7 +50,7 @@ fun MmpBottomSheet(
     subtitle: String? = null,
     sheetState: SheetState = rememberBottomSheetState(
         SheetValue.Hidden,
-        setOf(SheetValue.PartiallyExpanded),
+        setOf(SheetValue.Hidden, SheetValue.Expanded),
     ),
     showCloseButton: Boolean = !title.isNullOrBlank(),
     footer: (@Composable () -> Unit)? = null,
