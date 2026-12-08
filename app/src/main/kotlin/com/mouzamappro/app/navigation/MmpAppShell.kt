@@ -31,6 +31,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.Login
 import androidx.compose.material.icons.outlined.SystemUpdate
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -56,6 +57,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -75,6 +77,9 @@ import com.mouzamappro.core.designsystem.component.MmpCardVariant
 import com.mouzamappro.core.designsystem.component.MmpConfirmationDialog
 import com.mouzamappro.core.designsystem.component.MmpDialog
 import com.mouzamappro.core.designsystem.component.MmpEmptyState
+import com.mouzamappro.core.designsystem.component.MmpLogo
+import com.mouzamappro.core.designsystem.component.MmpLogoSize
+import com.mouzamappro.core.designsystem.component.MmpLogoVariant
 import com.mouzamappro.core.designsystem.component.MmpOfflineBanner
 import com.mouzamappro.core.designsystem.component.MmpScreenScaffold
 import com.mouzamappro.core.designsystem.component.MmpSnackbarHost
@@ -82,6 +87,7 @@ import com.mouzamappro.core.designsystem.component.MmpSnackbarTone
 import com.mouzamappro.core.designsystem.component.MmpTopBar
 import com.mouzamappro.core.designsystem.component.showMmpSnackbar
 import com.mouzamappro.core.designsystem.icon.MmpIcons
+import com.mouzamappro.core.designsystem.theme.MmpRadius
 import com.mouzamappro.core.designsystem.theme.MmpSpacing
 import com.mouzamappro.core.designsystem.theme.MmpTheme
 import com.mouzamappro.core.designsystem.theme.MmpThemeMode
@@ -304,26 +310,29 @@ fun MmpAppShell(
             null
         } else {
             {
+                val colors = MmpTheme.colors
                 MmpTopBar(
                     title = "",
-                    showBottomDivider = false,
+                    containerColor = colors.card,
+                    showBottomDivider = true,
                     leadingContent = {
-                        ShellTopBarGreeting(
+                        ShellTopBarBrand(
                             currentTab = currentTab,
-                            userName = uiState.userProfile?.name?.takeIf { it.isNotBlank() } ?: uiState.userName,
-                            imageUrl = uiState.userProfile?.imageUrl,
-                            isPro = uiState.isPro,
-                            onClick = { selectTab(MmpBottomTab.Profile) },
+                            onClick = { selectTab(MmpBottomTab.Home) },
                         )
                     },
                     actions = {
-                        TopBarProPillButton(
-                            isPro = uiState.isPro,
-                            onClick = navigateToPricing,
-                        )
                         TopBarNotificationButton(
                             unreadCount = uiState.unreadBroadcastCount,
                             onClick = openBroadcastInbox,
+                        )
+                        TopBarAccountAction(
+                            isAuthenticated = uiState.isAuthenticated,
+                            userName = uiState.userProfile?.name?.takeIf { it.isNotBlank() } ?: uiState.userName,
+                            imageUrl = uiState.userProfile?.imageUrl,
+                            isPro = uiState.isPro,
+                            onLoginClick = navigateToLogin,
+                            onProfileClick = { selectTab(MmpBottomTab.Profile) },
                         )
                     },
                 )
@@ -691,96 +700,103 @@ fun MmpAppShell(
 }
 
 @Composable
-private fun ShellTopBarGreeting(
+private fun ShellTopBarBrand(
     currentTab: MmpBottomTab,
-    userName: String?,
-    imageUrl: String?,
-    isPro: Boolean,
     onClick: () -> Unit,
 ) {
     val colors = MmpTheme.colors
     val typography = MmpTheme.typography
-    val trimmedName = userName?.trim()?.takeIf { it.isNotEmpty() }
-    val greetingText = if (trimmedName != null) "হাই, $trimmedName" else "আসসালামু আলাইকুম"
-    val titleText = if (currentTab == MmpBottomTab.Home) "মৌজা ম্যাপ প্রো" else currentTab.labelBn
+    val isHome = currentTab == MmpBottomTab.Home
 
     Row(
         modifier = Modifier
-            .clip(CircleShape)
+            .clip(MmpRadius.shapeMd)
             .clickable(onClick = onClick)
-            .padding(end = MmpSpacing.xs),
+            .padding(end = MmpSpacing.xs, top = 2.dp, bottom = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(MmpSpacing.sm),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        ProfileAvatar(
-            name = trimmedName,
-            imageUrl = imageUrl,
-            isPro = isPro,
-            size = if (isPro) 44.dp else 40.dp,
+        MmpLogo(
+            variant = MmpLogoVariant.Compact,
+            size = MmpLogoSize.Small,
         )
 
         Column(
-            modifier = Modifier.widthIn(max = 190.dp),
+            modifier = Modifier.widthIn(max = 200.dp),
             verticalArrangement = Arrangement.Center,
         ) {
             Text(
-                text = greetingText,
-                style = typography.labelMedium,
-                color = colors.mutedForeground,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                text = titleText,
-                style = typography.titleLarge,
+                text = if (isHome) "মৌজা ম্যাপ প্রো" else currentTab.labelBn,
+                style = typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 color = colors.foreground,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
+            if (isHome) {
+                Text(
+                    text = "ডিজিটাল ল্যান্ড প্ল্যাটফর্ম",
+                    style = typography.labelMedium.copy(fontSize = 11.sp),
+                    color = colors.mutedForeground,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
     }
 }
 
 @Composable
-private fun TopBarProPillButton(
+private fun TopBarAccountAction(
+    isAuthenticated: Boolean,
+    userName: String?,
+    imageUrl: String?,
     isPro: Boolean,
-    onClick: () -> Unit,
+    onLoginClick: () -> Unit,
+    onProfileClick: () -> Unit,
 ) {
     val colors = MmpTheme.colors
     val typography = MmpTheme.typography
-    val containerColor = if (isPro) colors.primary.copy(alpha = 0.14f) else colors.highlight
-    val contentColor = if (isPro) colors.primary else colors.highlightForeground
-    val borderColor = if (isPro) {
-        colors.primary.copy(alpha = 0.30f)
-    } else {
-        colors.highlightForeground.copy(alpha = 0.16f)
-    }
 
-    Surface(
-        onClick = onClick,
-        shape = CircleShape,
-        color = containerColor,
-        contentColor = contentColor,
-        border = BorderStroke(1.dp, borderColor),
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(MmpSpacing.xs),
+    if (!isAuthenticated) {
+        Surface(
+            onClick = onLoginClick,
+            shape = MmpRadius.shapeMd,
+            color = colors.card,
+            contentColor = colors.foreground,
+            border = BorderStroke(1.dp, colors.border),
         ) {
-            Icon(
-                imageVector = MmpIcons.Crown,
-                contentDescription = null,
-                tint = contentColor,
-                modifier = Modifier.size(14.dp),
-            )
-            Text(
-                text = if (isPro) "PRO" else "প্রো",
-                style = typography.labelMedium,
-                fontWeight = FontWeight.Bold,
-                color = contentColor,
-                maxLines = 1,
+            Row(
+                modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(5.dp),
+            ) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Outlined.Login,
+                    contentDescription = null,
+                    tint = colors.primary,
+                    modifier = Modifier.size(16.dp),
+                )
+                Text(
+                    text = "লগইন",
+                    style = typography.labelLarge.copy(fontSize = 12.sp),
+                    fontWeight = FontWeight.SemiBold,
+                    color = colors.foreground,
+                    maxLines = 1,
+                )
+            }
+        }
+    } else {
+        Box(
+            modifier = Modifier
+                .clip(CircleShape)
+                .clickable(onClick = onProfileClick),
+        ) {
+            ProfileAvatar(
+                name = userName?.trim()?.takeIf { it.isNotEmpty() },
+                imageUrl = imageUrl,
+                isPro = isPro,
+                size = 36.dp,
             )
         }
     }
@@ -792,31 +808,46 @@ private fun TopBarNotificationButton(
     onClick: () -> Unit,
 ) {
     val colors = MmpTheme.colors
+    val typography = MmpTheme.typography
 
-    IconButton(
-        onClick = onClick,
-        modifier = Modifier.size(42.dp),
+    Box(
+        modifier = Modifier.size(40.dp),
+        contentAlignment = Alignment.Center,
     ) {
         Box(
             modifier = Modifier
-                .size(38.dp)
-                .clip(CircleShape)
-                .background(colors.muted),
+                .size(36.dp)
+                .clip(MmpRadius.shapeMd)
+                .background(colors.muted.copy(alpha = 0.7f))
+                .clickable(
+                    role = Role.Button,
+                    onClick = onClick,
+                ),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
                 imageVector = MmpIcons.Bell,
                 contentDescription = "ঘোষণা ও বিজ্ঞপ্তি",
-                tint = colors.foreground,
-                modifier = Modifier.size(20.dp),
+                tint = colors.mutedForeground,
+                modifier = Modifier.size(19.dp),
             )
-            if (unreadCount > 0) {
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .size(MmpSpacing.sm)
-                        .clip(CircleShape)
-                        .background(colors.clay),
+        }
+        if (unreadCount > 0) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .offset(x = 1.dp, y = (-1).dp)
+                    .size(17.dp)
+                    .clip(CircleShape)
+                    .background(colors.destructive),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = unreadCount.coerceAtMost(99).toString(),
+                    style = typography.labelMedium.copy(fontSize = 10.sp),
+                    fontWeight = FontWeight.Bold,
+                    color = colors.primaryForeground,
+                    maxLines = 1,
                 )
             }
         }
@@ -840,7 +871,7 @@ private fun MmpBottomNavigationBar(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(54.dp),
+                .height(58.dp),
             verticalAlignment = Alignment.Bottom,
         ) {
             MmpBottomTab.entries.forEach { tab ->
@@ -875,7 +906,7 @@ private fun RowScope.BottomTabItem(
         label = "bottomTabIconColor",
     )
     val labelColor by animateColorAsState(
-        targetValue = if (isSelected) colors.primary else colors.foreground,
+        targetValue = if (isSelected) colors.primary else colors.mutedForeground,
         label = "bottomTabLabelColor",
     )
 
@@ -900,7 +931,7 @@ private fun RowScope.BottomTabItem(
         Spacer(modifier = Modifier.height(2.dp))
         Text(
             text = tab.labelBn,
-            style = typography.labelMedium,
+            style = typography.labelMedium.copy(fontSize = 11.sp),
             fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
             color = labelColor,
             maxLines = 1,
@@ -935,8 +966,8 @@ private fun RowScope.ToolsTabItem(
         Box(
             modifier = Modifier
                 .align(Alignment.TopCenter)
-                .offset(y = (-18).dp)
-                .size(50.dp)
+                .offset(y = (-16).dp)
+                .size(52.dp)
                 .shadow(
                     elevation = 6.dp,
                     shape = CircleShape,
@@ -955,19 +986,19 @@ private fun RowScope.ToolsTabItem(
                 imageVector = MmpIcons.Ruler,
                 contentDescription = tab.labelBn,
                 tint = colors.primaryForeground,
-                modifier = Modifier.size(22.dp),
+                modifier = Modifier.size(23.dp),
             )
         }
         Text(
             text = tab.labelBn,
-            style = typography.labelMedium,
-            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
+            style = typography.labelMedium.copy(fontSize = 11.sp),
+            fontWeight = FontWeight.SemiBold,
             color = labelColor,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier
                 .align(Alignment.BottomCenter)
-                .padding(bottom = MmpSpacing.xs),
+                .padding(bottom = 5.dp),
         )
     }
 }

@@ -13,13 +13,13 @@ import androidx.compose.ui.unit.dp
  */
 @Immutable
 object MmpRadius {
-    val base = 24.dp
+    val base = 12.dp
 
-    val sm = (base - 6.dp).coerceAtLeast(6.dp)
-    val md = (base - 4.dp).coerceAtLeast(8.dp)
+    val sm = (base / 2).coerceAtLeast(6.dp)
+    val md = (base - 2.dp).coerceAtLeast(8.dp)
     val lg = base
-    val xl = base + 6.dp
-    val xxl = base + 12.dp
+    val xl = base + 3.dp
+    val xxl = base + 6.dp
     val full = 999.dp
 
     val shapeSm = RoundedCornerShape(sm)

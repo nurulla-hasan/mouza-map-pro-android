@@ -43,6 +43,7 @@ fun MmpTopBar(
     backContentDescription: String = "পেছনে যান",
     leadingContent: (@Composable () -> Unit)? = null,
     variant: MmpTopBarVariant = MmpTopBarVariant.Solid,
+    containerColor: androidx.compose.ui.graphics.Color? = null,
     applySystemBarInsets: Boolean = true,
     showBottomDivider: Boolean = false,
     actions: @Composable RowScope.() -> Unit = {},
@@ -50,7 +51,7 @@ fun MmpTopBar(
     val colors = MmpTheme.colors
     val typography = MmpTheme.typography
 
-    val containerColor = when (variant) {
+    val resolvedContainerColor = containerColor ?: when (variant) {
         MmpTopBarVariant.Solid -> colors.background
         MmpTopBarVariant.Floating -> colors.popover.copy(alpha = 0.94f)
     }
@@ -63,7 +64,7 @@ fun MmpTopBar(
 
     Surface(
         modifier = modifier.fillMaxWidth(),
-        color = containerColor,
+        color = resolvedContainerColor,
         contentColor = colors.foreground,
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {

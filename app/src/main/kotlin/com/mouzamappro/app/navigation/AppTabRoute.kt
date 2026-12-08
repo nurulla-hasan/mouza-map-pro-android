@@ -99,20 +99,20 @@ enum class MmpBottomTab(
     Surveyors(
         route = AppTabRoute.SurveyorsTab,
         labelBn = "সার্ভেয়ার",
-        icon = MmpIcons.Users,
-        selectedIcon = MmpIcons.Users,
+        icon = MmpIcons.MapPinned,
+        selectedIcon = MmpIcons.MapPinned,
     ),
     Tools(
         route = AppTabRoute.ToolsTab,
         labelBn = "টুলস",
-        icon = MmpIcons.Compass,
-        selectedIcon = MmpIcons.Compass,
+        icon = MmpIcons.Ruler,
+        selectedIcon = MmpIcons.Ruler,
     ),
     Calculations(
         route = AppTabRoute.CalculationsTab,
         labelBn = "হিসাব",
-        icon = MmpIcons.FileText,
-        selectedIcon = MmpIcons.FileText,
+        icon = MmpIcons.Layers,
+        selectedIcon = MmpIcons.Layers,
     ),
     Profile(
         route = AppTabRoute.ProfileTab,
