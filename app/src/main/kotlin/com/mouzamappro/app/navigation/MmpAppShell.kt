@@ -116,6 +116,7 @@ import com.mouzamappro.feature.surveyor.presentation.JoinAsSurveyorScreen
 import com.mouzamappro.feature.surveyor.presentation.ManageSurveyorProfileScreen
 import com.mouzamappro.feature.surveyor.presentation.SurveyorDetailScreen
 import com.mouzamappro.feature.surveyor.presentation.SurveyorDirectoryScreen
+import com.mouzamappro.feature.tool.unitconverter.presentation.UnitConverterScreen
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 
@@ -234,6 +235,12 @@ fun MmpAppShell(
             navigateToLogin()
         } else if (backStack.lastOrNull() != SurveyorRoute.ManageProfile) {
             backStack.add(SurveyorRoute.ManageProfile)
+        }
+    }
+
+    val navigateToUnitConverter: () -> Unit = {
+        if (backStack.lastOrNull() != ToolRoute.UnitConverter) {
+            backStack.add(ToolRoute.UnitConverter)
         }
     }
 
@@ -377,6 +384,7 @@ fun MmpAppShell(
                         uiState = uiState,
                         homeState = homeState,
                         onNavigateToTab = selectTab,
+                        onOpenUnitConverter = navigateToUnitConverter,
                         onRequireLogin = navigateToLogin,
                         onOpenPricing = navigateToPricing,
                         onProToolBlocked = { toolTitle -> proGateFeatureTitle = toolTitle },
@@ -405,11 +413,40 @@ fun MmpAppShell(
                     )
                 }
                 entry<AppTabRoute.ToolsTab> {
-                    TabPlaceholderContent(
-                        title = "টুলস",
-                        subtitle = "জমি পরিমাপ, সরজমিন মাপ, বণ্টক, ট্রেসার, প্যান্টাগ্রাফ ও অন্যান্য সার্ভে টুলস।",
-                        icon = MmpIcons.Compass,
-                        badgeText = "১১টি টুল",
+                    ToolsTabContent(
+                        isPro = uiState.isPro,
+                        onOpenUnitConverter = navigateToUnitConverter,
+                        onOpenAllMouzaMaps = {
+                            openExternalHttpUrl(
+                                context,
+                                "https://drive.google.com/drive/folders/1r0ryb1SyCeYV-41CM1WweokGDKT5t9RB",
+                            )
+                        },
+                        onComingSoonClick = { toolTitle ->
+                            coroutineScope.launch {
+                                snackbarHostState.showAppSnackbar(
+                                    message = "$toolTitle — শীঘ্রই আসছে",
+                                    tone = SnackbarTone.Success,
+                                )
+                            }
+                        },
+                    )
+                }
+                entry<ToolRoute.UnitConverter> {
+                    UnitConverterScreen(
+                        onNavigateBack = {
+                            if (backStack.size > 1) {
+                                backStack.removeAt(backStack.lastIndex)
+                            }
+                        },
+                        onShowSnackbar = { messageBn, isError ->
+                            coroutineScope.launch {
+                                snackbarHostState.showAppSnackbar(
+                                    message = messageBn,
+                                    tone = if (isError) SnackbarTone.Error else SnackbarTone.Success,
+                                )
+                            }
+                        },
                     )
                 }
                 entry<AppTabRoute.SurveyorsTab> {
@@ -1006,20 +1043,20 @@ private fun RowScope.ToolsTabItem(
                     elevation = 6.dp,
                     shape = CircleShape,
                     clip = false,
-                    ambientColor = colors.highlight,
-                    spotColor = colors.highlight,
+                    ambientColor = colors.primary,
+                    spotColor = colors.primary,
                 )
                 .clip(CircleShape)
                 .background(colors.card)
                 .padding(3.dp)
                 .clip(CircleShape)
-                .background(colors.highlight),
+                .background(colors.primary),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
                 imageVector = MmpIcons.Ruler,
                 contentDescription = tab.labelBn,
-                tint = colors.highlightForeground,
+                tint = colors.primaryForeground,
                 modifier = Modifier.size(23.dp),
             )
         }

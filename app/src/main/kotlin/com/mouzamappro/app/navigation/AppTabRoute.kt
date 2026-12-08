@@ -72,6 +72,14 @@ sealed interface SurveyorRoute : NavKey {
     data object ManageProfile : SurveyorRoute
 }
 
+/** Type-safe Navigation 3 keys for dedicated survey & calculator tool screens. */
+@Serializable
+sealed interface ToolRoute : NavKey {
+
+    @Serializable
+    data object UnitConverter : ToolRoute
+}
+
 fun NavKey?.isAuthRoute(): Boolean = this is AuthRoute
 
 fun NavKey?.isSubscriptionRoute(): Boolean = this is SubscriptionRoute
@@ -80,8 +88,10 @@ fun NavKey?.isProfileRoute(): Boolean = this is ProfileRoute
 
 fun NavKey?.isSurveyorRoute(): Boolean = this is SurveyorRoute
 
+fun NavKey?.isToolRoute(): Boolean = this is ToolRoute
+
 fun NavKey?.isSubRoute(): Boolean =
-    isAuthRoute() || isSubscriptionRoute() || isProfileRoute() || isSurveyorRoute()
+    isAuthRoute() || isSubscriptionRoute() || isProfileRoute() || isSurveyorRoute() || isToolRoute()
 
 /** Bottom navigation tab metadata in Bengali. */
 enum class MmpBottomTab(

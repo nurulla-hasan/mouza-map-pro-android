@@ -189,9 +189,9 @@ private fun HeroSlideCard(
                 ) {
                     Surface(
                         shape = MmpRadius.shapeSm,
-                        color = colors.highlight,
-                        contentColor = colors.highlightForeground,
-                        border = BorderStroke(1.dp, colors.highlightForeground.copy(alpha = 0.14f)),
+                        color = slide.accent.copy(alpha = if (colors.isDark) 0.22f else 0.14f),
+                        contentColor = slide.accent,
+                        border = BorderStroke(1.dp, slide.accent.copy(alpha = 0.28f)),
                     ) {
                         Row(
                             modifier = Modifier.padding(
@@ -204,14 +204,14 @@ private fun HeroSlideCard(
                             Icon(
                                 imageVector = slide.icon,
                                 contentDescription = null,
-                                tint = colors.highlightForeground,
+                                tint = slide.accent,
                                 modifier = Modifier.size(12.dp),
                             )
                             Text(
                                 text = slide.eyebrow,
                                 style = typography.labelMedium,
                                 fontWeight = FontWeight.Bold,
-                                color = colors.highlightForeground,
+                                color = slide.accent,
                                 maxLines = 1,
                             )
                         }

@@ -65,6 +65,7 @@
 - `d:\PROJECTS\mouza-map-pro\app\docs\specs\SPEC-broadcasts-inbox.md` — Wave 1 `broadcasts-inbox` Slices `4.1`–`4.2`
 - `d:\PROJECTS\mouza-map-pro\app\docs\specs\SPEC-surveyors-directory.md` — Wave 1 `surveyors-directory` Slices `5.1`–`5.3`
 - `d:\PROJECTS\mouza-map-pro\app\docs\specs\SPEC-calculations-cloud.md` — Wave 1 `calculations-cloud` Slices `6.1`–`6.3`
+- `d:\PROJECTS\mouza-map-pro\app\docs\specs\SPEC-tool-unit-converter.md` — Wave 2 `tool-unit-converter` Slices `7.1`–`7.2`
 - `d:\PROJECTS\mouza-map-pro\app\docs\specs\SPEC-design-system-v2.md` — Design System v2 (`ui/` + `common/` two-layer architecture & consumer migration) Slices `A`–`C`
 
 ---
@@ -111,6 +112,10 @@
 - [x] **Home Live Wiring, Surveyor Redesign & Compact Density Polish** — Wired live Home dashboard (`HomeViewModel`, `HomeTabContent`, `MmpAppShell`, `HomeViewModelTest`), redesigned Surveyor directory/filter sheet & onboarding chips (`SurveyorDirectoryScreen`, `SurveyorFilterSheet`, `SurveyorOnboardingFormComponents`), and applied global compact mobile density polish across `:core:designsystem` (`MmpTypography`, `Button`, `Card`, `Input`, `Select`, `Sheet`, `Switch`, `SearchInput`, `ProfileAvatarUpload`) + `ProfileTabContent` / `ProfileEditScreen` — **Done & Verified**
 - [x] **Pre-Wave-2 UI Polish & Skeleton Parity Pass** — Updated TopBar defaults (`TopBar.kt`), switched center `টুলস` FAB to `colors.highlight` (`MmpAppShell.kt`), removed duplicate bottom review button & added `SurveyorDetailSkeleton` (`SurveyorDetailScreen.kt`) and `ManageSurveyorProfileSkeleton` (`ManageSurveyorProfileScreen.kt`), compacted Calculations top filters into inline stats + single-row search/sort (`CalculationsScreen.kt`), and tightened Pricing screen density (`PricingScreen.kt`) — **Done & Verified**
 
+### Wave 2 — `tool-unit-converter` (`docs/specs/SPEC-tool-unit-converter.md`)
+- [x] **Slice 7.1** — `:feature:tool-unit-converter` Gradle setup, Pure-Kotlin Engine (`UnitConverterModels`, `UnitConverterConstants`, `UnitNumberFormatter`, `ConversionEngine`, `KhatianShareCalculator`, `SurveyorChainCalculator`, `UnitReportFormatter`) & JVM Unit Tests (20/20 passed) — **Done & Approved**
+- [x] **Slice 7.2** — `:feature:tool-unit-converter` `UnitConverterViewModel`, compact Bengali Compose UI (4 modes + Quick Presets + 4 KPI cards + 16-unit table + Cheatsheet Accordion + Clipboard/Share Sheet), 1:1 `new/web` 12-tool 2-column `ToolsTabContent` hub (multi-color card tint, neutral `colors.foreground` 1-line titles, top "সারা দেশের মৌজা ম্যাপ" Google Drive link card), green `colors.primary` center `টুলস` FAB (`MmpAppShell.kt`), uniform `MmpIcons.Ruler` icon for saved calculations (`HomeTabContent.kt`), `slide.accent` hero eyebrow pill (`HomeHeroSlider.kt`), `ToolRoute.UnitConverter`, and `UnitConverterViewModelTest` — **Done & ADB-Previewed — Pending Final Lint/Test & Commit/Push**
+
 ### Upcoming Waves (per `docs/CAPABILITY_MAP.md`)
 - **Wave 2 (Standard Tools):** `tool-unit-converter` → `tool-inheritance` → `tool-bontok` → `tool-demarcation-sheet`
 - **Wave 3 (GIS / Drawing Tools):** `tool-land-measurement` → `tool-sarjomin-maap` → `tool-tracer` → `tool-pantagraph` → `tool-map-joint` → `tool-mouza-geo` → `tool-kmz-viewer`
@@ -121,5 +126,6 @@
 
 ## 6. Immediate Next Actions (For Fresh Right-Hand Chat)
 
-1. Write `docs/specs/SPEC-tool-unit-converter.md` grounded in `new/web/src/features/unit-converter/` (`unitConverter.test.ts`).
-2. Issue **Wave 2 — `tool-unit-converter` Slice 7.1** prompt to Left Hand.
+1. Working tree currently has uncommitted Wave 2 `tool-unit-converter` (Spec + Slices 7.1–7.2 + Tools Hub & Home polish) on top of `HEAD` (`e370fc7`, synced with `origin/main`).
+2. Once user approves, run final `.\gradlew.bat :feature:tool-unit-converter:testDebugUnitTest :feature:tool-unit-converter:lintDebug :app:testDebugUnitTest :app:lintDebug`, commit cleanly (excluding `app/local.properties`), and push to `origin/main`.
+3. Next module: **Wave 2 — `tool-inheritance`** (inspect `new/web/src/features/inheritance/*` and write `docs/specs/SPEC-tool-inheritance.md` → issue Left-Hand Slice 8.1).

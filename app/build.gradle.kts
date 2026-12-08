@@ -84,6 +84,7 @@ dependencies {
     implementation(project(":feature:broadcast"))
     implementation(project(":feature:surveyor"))
     implementation(project(":feature:calculation"))
+    implementation(project(":feature:tool-unit-converter"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)

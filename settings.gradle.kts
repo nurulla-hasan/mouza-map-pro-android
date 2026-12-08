@@ -35,4 +35,5 @@ include(
     ":feature:broadcast",
     ":feature:surveyor",
     ":feature:calculation",
+    ":feature:tool-unit-converter",
 )

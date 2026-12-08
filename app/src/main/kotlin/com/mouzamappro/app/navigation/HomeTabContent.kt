@@ -93,6 +93,7 @@ fun HomeTabContent(
     uiState: MainUiState,
     homeState: HomeUiState,
     onNavigateToTab: (MmpBottomTab) -> Unit,
+    onOpenUnitConverter: () -> Unit = {},
     onRequireLogin: () -> Unit,
     onOpenPricing: () -> Unit,
     onProToolBlocked: (String) -> Unit,
@@ -157,7 +158,6 @@ fun HomeTabContent(
     )
 
     val calculationAccents = listOf(colors.primary, colors.clay, colors.blueprint)
-    val calculationIcons = listOf(MmpIcons.Ruler, MmpIcons.Layers, MmpIcons.Grid2x2Plus)
     val surveyorAccents = listOf(colors.primary, colors.plum, colors.clay)
 
     val heroSlides = listOf(
@@ -242,10 +242,11 @@ fun HomeTabContent(
                             ToolShortcutCard(
                                 tool = tool,
                                 onClick = {
-                                    if (tool.badgeVariant == BadgeVariant.Pro && !uiState.isPro) {
-                                        onProToolBlocked(tool.title)
-                                    } else {
-                                        onNavigateToTab(MmpBottomTab.Tools)
+                                    when {
+                                        tool.title == "একক রূপান্তর" -> onOpenUnitConverter()
+                                        tool.badgeVariant == BadgeVariant.Pro && !uiState.isPro ->
+                                            onProToolBlocked(tool.title)
+                                        else -> onNavigateToTab(MmpBottomTab.Tools)
                                     }
                                 },
                                 modifier = Modifier.weight(1f),
@@ -296,7 +297,7 @@ fun HomeTabContent(
                                     RecentCalculationRow(
                                         calculation = calculation,
                                         accentColor = calculationAccents[index % calculationAccents.size],
-                                        icon = calculationIcons[index % calculationIcons.size],
+                                        icon = MmpIcons.Ruler,
                                         onClick = { onNavigateToTab(MmpBottomTab.Calculations) },
                                     )
                                     if (index < homeState.recentCalculations.lastIndex) {
