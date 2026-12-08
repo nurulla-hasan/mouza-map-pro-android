@@ -8,6 +8,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.sp
 import com.mouzamappro.core.designsystem.R
 
@@ -27,6 +28,10 @@ val GeistMonoFontFamily = FontFamily(
 )
 
 private val BengaliPlatformTextStyle = PlatformTextStyle(includeFontPadding = false)
+private val CompactLineHeightStyle = LineHeightStyle(
+    alignment = LineHeightStyle.Alignment.Center,
+    trim = LineHeightStyle.Trim.Both,
+)
 private const val TabularNumeralSettings = "tnum"
 
 /** Typography tokens for Mouza Map Pro with Bengali matra safety and tabular numeric styles. */
@@ -36,56 +41,64 @@ data class MmpTypography(
         fontFamily = NotoSansBengaliFontFamily,
         fontWeight = FontWeight.Bold,
         fontSize = 28.sp,
-        lineHeight = 38.sp,
+        lineHeight = 32.sp,
+        lineHeightStyle = CompactLineHeightStyle,
         platformStyle = BengaliPlatformTextStyle,
     ),
     val headlineMedium: TextStyle = TextStyle(
         fontFamily = NotoSansBengaliFontFamily,
         fontWeight = FontWeight.SemiBold,
         fontSize = 22.sp,
-        lineHeight = 31.sp,
+        lineHeight = 26.sp,
+        lineHeightStyle = CompactLineHeightStyle,
         platformStyle = BengaliPlatformTextStyle,
     ),
     val titleLarge: TextStyle = TextStyle(
         fontFamily = NotoSansBengaliFontFamily,
         fontWeight = FontWeight.SemiBold,
         fontSize = 18.sp,
-        lineHeight = 26.sp,
+        lineHeight = 21.sp,
+        lineHeightStyle = CompactLineHeightStyle,
         platformStyle = BengaliPlatformTextStyle,
     ),
     val titleMedium: TextStyle = TextStyle(
         fontFamily = NotoSansBengaliFontFamily,
         fontWeight = FontWeight.Medium,
         fontSize = 16.sp,
-        lineHeight = 23.sp,
+        lineHeight = 19.sp,
+        lineHeightStyle = CompactLineHeightStyle,
         platformStyle = BengaliPlatformTextStyle,
     ),
     val bodyLarge: TextStyle = TextStyle(
         fontFamily = NotoSansBengaliFontFamily,
         fontWeight = FontWeight.Normal,
         fontSize = 15.sp,
-        lineHeight = 23.sp,
+        lineHeight = 20.sp,
+        lineHeightStyle = CompactLineHeightStyle,
         platformStyle = BengaliPlatformTextStyle,
     ),
     val bodyMedium: TextStyle = TextStyle(
         fontFamily = NotoSansBengaliFontFamily,
         fontWeight = FontWeight.Normal,
         fontSize = 14.sp,
-        lineHeight = 21.sp,
+        lineHeight = 18.sp,
+        lineHeightStyle = CompactLineHeightStyle,
         platformStyle = BengaliPlatformTextStyle,
     ),
     val labelLarge: TextStyle = TextStyle(
         fontFamily = NotoSansBengaliFontFamily,
         fontWeight = FontWeight.SemiBold,
         fontSize = 14.sp,
-        lineHeight = 20.sp,
+        lineHeight = 17.sp,
+        lineHeightStyle = CompactLineHeightStyle,
         platformStyle = BengaliPlatformTextStyle,
     ),
     val labelMedium: TextStyle = TextStyle(
         fontFamily = NotoSansBengaliFontFamily,
         fontWeight = FontWeight.Medium,
         fontSize = 12.sp,
-        lineHeight = 17.sp,
+        lineHeight = 14.sp,
+        lineHeightStyle = CompactLineHeightStyle,
         platformStyle = BengaliPlatformTextStyle,
     ),
     val monoValue: TextStyle = TextStyle(
