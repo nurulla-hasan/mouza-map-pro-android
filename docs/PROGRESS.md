@@ -78,7 +78,7 @@
 
 ### Wave 1 — `subscriptions-offline` (`docs/specs/SPEC-subscriptions-offline.md`)
 - [x] **Slice 2.1** — `:core:offline` Ed25519 Signed Offline Lease Verifier (`Ed25519LeaseVerifier`), Reboot-Resilient Clock-Tamper Guard (`OfflineLeaseEvaluator`, `SystemClockProvider`), `SessionStore` lease/anchor persistence, `:feature:subscription` module scaffold + data/domain/Room cache, `MainViewModel` live `isPro` & reconnect sync, and JVM Unit Tests — **Done & Approved**
-- [ ] **Slice 2.2** — `:feature:subscription` Bengali Pricing, Manual bKash/Nagad/Rocket Checkout Sheet, Offline Lease Status Card & Pro Access Gate UI + `:app` Navigation 3 wiring
+- [x] **Slice 2.2** — `:feature:subscription` Bengali Pricing (`PricingScreen`, `PricingViewModel`), Manual bKash/Nagad/Rocket Checkout Sheet (`ManualCheckoutSheet`), Offline Lease Status Card (`OfflineLeaseStatusCard`), Pro Access Gate Dialog (`ProGateDialog`), `:app` Navigation 3 wiring, and `PricingViewModelTest` — **Done & Approved**
 
 ### Upcoming Waves (per `docs/CAPABILITY_MAP.md`)
 - **Wave 1 (Core Product remaining):** `subscriptions-offline` → `profile-settings`, `broadcasts-inbox`, `surveyors-directory`, `calculations-cloud`
@@ -91,5 +91,5 @@
 
 ## 6. Immediate Next Actions (For Fresh Right-Hand Chat)
 
-1. Issue **Wave 1 — `subscriptions-offline` Slice 2.2** prompt for the Left Hand (`PricingScreen`, `PricingViewModel`, `ManualCheckoutSheet`, `OfflineLeaseStatusCard`, `ProGateDialog`, and `:app` Navigation 3 wiring from `HomeTabContent`, `ProfileTabContent`, and `MmpAppShell`).
-2. Review Slice 2.2, verify Gradle build/tests/lint, update `docs/PROGRESS.md`, commit & push, then move to `profile-settings` spec.
+1. Write `d:\PROJECTS\mouza-map-pro\app\docs\specs\SPEC-profile-settings.md` grounded in `new/backend` and `new/web` parity for Wave 1 `profile-settings`.
+2. Issue **Wave 1 — `profile-settings` Slice 3.1** prompt for the Left Hand.

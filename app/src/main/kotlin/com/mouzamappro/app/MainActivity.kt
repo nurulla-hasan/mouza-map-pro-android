@@ -39,6 +39,7 @@ class MainActivity : ComponentActivity() {
                     onThemeModeSelected = mainViewModel::onThemeModeSelected,
                     onDismissOptionalUpdate = mainViewModel::onDismissOptionalUpdate,
                     onTriggerSync = mainViewModel::onTriggerSync,
+                    onRefreshSubscription = mainViewModel::onRefreshSubscription,
                     onLogoutClick = mainViewModel::onLogoutRequested,
                     onSyncAndLogout = mainViewModel::onSyncAndLogout,
                     onForceLogout = mainViewModel::onForceLogout,

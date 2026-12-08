@@ -43,6 +43,8 @@ data class MainUiState(
     val updateState: AppUpdateState = AppUpdateState.None,
     val isAuthenticated: Boolean = false,
     val isPro: Boolean = false,
+    val proAccessState: ProAccessState = ProAccessState(),
+    val isRefreshingSubscription: Boolean = false,
     val userName: String? = null,
     val userEmail: String? = null,
     val userRole: String? = null,
@@ -74,6 +76,7 @@ class MainViewModel @Inject constructor(
     private val _updateState = MutableStateFlow<AppUpdateState>(AppUpdateState.None)
     private val _isLoggingOut = MutableStateFlow(false)
     private val _logoutPendingCount = MutableStateFlow<Int?>(null)
+    private val _isRefreshingSubscription = MutableStateFlow(false)
 
     private val _effects = Channel<MainEffect>(Channel.BUFFERED)
     val effects: Flow<MainEffect> = _effects.receiveAsFlow()
@@ -86,6 +89,7 @@ class MainViewModel @Inject constructor(
         _isLoggingOut,
         _logoutPendingCount,
         subscriptionRepository.observeProAccess(),
+        _isRefreshingSubscription,
     ) { values ->
         val session = values[0] as SessionData
         val isOnline = values[1] as Boolean
@@ -94,6 +98,7 @@ class MainViewModel @Inject constructor(
         val isLoggingOut = values[4] as Boolean
         val logoutPendingCount = values[5] as Int?
         val proAccess = values[6] as ProAccessState
+        val isRefreshingSubscription = values[7] as Boolean
 
         MainUiState(
             themeMode = session.themeMode.toMmpThemeMode(),
@@ -102,6 +107,8 @@ class MainViewModel @Inject constructor(
             updateState = updateState,
             isAuthenticated = session.isAuthenticated,
             isPro = proAccess.isPro,
+            proAccessState = proAccess,
+            isRefreshingSubscription = isRefreshingSubscription,
             userName = session.userName,
             userEmail = session.userEmail,
             userRole = session.userRole,
@@ -146,6 +153,52 @@ class MainViewModel @Inject constructor(
 
     fun onTriggerSync() {
         offlineSyncScheduler.enqueueImmediateSync()
+    }
+
+    fun onRefreshSubscription() {
+        if (_isRefreshingSubscription.value) return
+        viewModelScope.launch {
+            if (!sessionStore.currentSession().isAuthenticated) {
+                _effects.send(
+                    MainEffect.ShowSnackbar(
+                        messageBn = "সাবস্ক্রিপশন যাচাই করতে সাইন ইন করুন।",
+                        isError = true,
+                    ),
+                )
+                return@launch
+            }
+            if (!networkMonitor.isOnline.value) {
+                _effects.send(
+                    MainEffect.ShowSnackbar(
+                        messageBn = "রিফ্রেশ করতে ইন্টারনেট সংযোগ প্রয়োজন।",
+                        isError = true,
+                    ),
+                )
+                return@launch
+            }
+            _isRefreshingSubscription.value = true
+            when (val result = subscriptionRepository.refreshMySubscription()) {
+                is AppResult.Success -> {
+                    _isRefreshingSubscription.value = false
+                    _effects.send(
+                        MainEffect.ShowSnackbar(
+                            messageBn = "সাবস্ক্রিপশন স্ট্যাটাস হালনাগাদ হয়েছে।",
+                            isError = false,
+                        ),
+                    )
+                }
+
+                is AppResult.Error -> {
+                    _isRefreshingSubscription.value = false
+                    _effects.send(
+                        MainEffect.ShowSnackbar(
+                            messageBn = result.error.toBengaliMessage(),
+                            isError = true,
+                        ),
+                    )
+                }
+            }
+        }
     }
 
     fun onLogoutRequested() {

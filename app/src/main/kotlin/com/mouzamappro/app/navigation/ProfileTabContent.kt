@@ -18,6 +18,7 @@ import androidx.compose.material.icons.automirrored.outlined.Login
 import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material.icons.outlined.CloudSync
 import androidx.compose.material.icons.outlined.PersonAdd
+import androidx.compose.material.icons.outlined.WorkspacePremium
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -42,6 +43,8 @@ import com.mouzamappro.core.designsystem.icon.MmpIcons
 import com.mouzamappro.core.designsystem.theme.MmpSpacing
 import com.mouzamappro.core.designsystem.theme.MmpTheme
 import com.mouzamappro.core.designsystem.theme.MmpThemeMode
+import com.mouzamappro.core.offline.ProAccessStatus
+import com.mouzamappro.feature.subscription.presentation.OfflineLeaseStatusCard
 
 @Composable
 internal fun ProfileTabContent(
@@ -49,6 +52,8 @@ internal fun ProfileTabContent(
     onThemeModeSelected: (MmpThemeMode) -> Unit,
     onOpenLogin: () -> Unit,
     onOpenRegister: () -> Unit,
+    onOpenPricing: () -> Unit,
+    onRefreshSubscription: () -> Unit,
     onTriggerSync: () -> Unit,
     onLogoutClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -70,6 +75,12 @@ internal fun ProfileTabContent(
                 onOpenRegister = onOpenRegister,
             )
         }
+
+        ProMembershipSummaryCard(
+            uiState = uiState,
+            onOpenPricing = onOpenPricing,
+            onRefreshSubscription = onRefreshSubscription,
+        )
 
         MmpCard(
             variant = MmpCardVariant.Outlined,
@@ -351,6 +362,79 @@ private fun ProfileAvatar(
                 fontWeight = FontWeight.Bold,
                 color = colors.accentForeground,
                 maxLines = 1,
+            )
+        }
+    }
+}
+
+@Composable
+private fun ProMembershipSummaryCard(
+    uiState: MainUiState,
+    onOpenPricing: () -> Unit,
+    onRefreshSubscription: () -> Unit,
+) {
+    val colors = MmpTheme.colors
+    val typography = MmpTheme.typography
+
+    MmpCard(
+        variant = if (uiState.isPro) MmpCardVariant.Accent else MmpCardVariant.Outlined,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(MmpSpacing.md)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = "প্রো মেম্বারশিপ",
+                    style = typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = colors.cardForeground,
+                )
+                MmpBadge(
+                    text = if (uiState.isPro) "PRO সক্রিয়" else "ফ্রি প্ল্যান",
+                    variant = if (uiState.isPro) MmpBadgeVariant.Pro else MmpBadgeVariant.Free,
+                    leadingIcon = if (uiState.isPro) MmpIcons.Crown else null,
+                )
+            }
+
+            Text(
+                text = if (uiState.isPro) {
+                    val endDateBn = uiState.subscriptionEndDate
+                        ?.takeIf { it.isNotBlank() }
+                        ?.take(10)
+                        ?.let { BengaliNumberFormatter.toBengaliDigits(it) }
+                    if (endDateBn != null) {
+                        "সকল প্রো টুল ও ৭২ ঘণ্টা অফলাইন অ্যাক্সেস সক্রিয় রয়েছে (মেয়াদ: $endDateBn)।"
+                    } else {
+                        "সকল প্রো সার্ভে টুল ও ৭২ ঘণ্টা অফলাইন অ্যাক্সেস সক্রিয় রয়েছে।"
+                    }
+                } else {
+                    "ডিজিটাল দাগ পরিমাপ, প্যান্টাগ্রাফ, বণ্টক ও প্রিন্ট-রেডি পিডিএফ রিপোর্ট পেতে প্রো প্ল্যানে আপগ্রেড করুন।"
+                },
+                style = typography.bodyMedium,
+                color = colors.mutedForeground,
+            )
+
+            if (uiState.isAuthenticated && uiState.proAccessState.status !is ProAccessStatus.NoLease) {
+                OfflineLeaseStatusCard(
+                    proAccessState = uiState.proAccessState,
+                    isOnline = uiState.isOnline,
+                    compact = uiState.isPro,
+                    onRefreshClick = onRefreshSubscription,
+                    isRefreshing = uiState.isRefreshingSubscription,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+
+            MmpButton(
+                text = if (uiState.isPro) "প্রো প্ল্যান ও মেয়াদ দেখুন" else "প্রো-তে আপগ্রেড করুন",
+                variant = if (uiState.isPro) MmpButtonVariant.Outline else MmpButtonVariant.Primary,
+                size = MmpButtonSize.ExtraLarge,
+                leadingIcon = Icons.Outlined.WorkspacePremium,
+                modifier = Modifier.fillMaxWidth(),
+                onClick = onOpenPricing,
             )
         }
     }

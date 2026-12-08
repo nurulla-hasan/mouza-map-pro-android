@@ -81,6 +81,8 @@ import com.mouzamappro.feature.auth.presentation.LoginScreen
 import com.mouzamappro.feature.auth.presentation.RegisterScreen
 import com.mouzamappro.feature.auth.presentation.SafeLogoutDialog
 import com.mouzamappro.feature.auth.presentation.VerifyOtpScreen
+import com.mouzamappro.feature.subscription.presentation.PricingScreen
+import com.mouzamappro.feature.subscription.presentation.ProGateDialog
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 
@@ -92,6 +94,7 @@ fun MmpAppShell(
     onThemeModeSelected: (MmpThemeMode) -> Unit,
     onDismissOptionalUpdate: () -> Unit,
     onTriggerSync: () -> Unit,
+    onRefreshSubscription: () -> Unit,
     onLogoutClick: () -> Unit,
     onSyncAndLogout: () -> Unit,
     onForceLogout: () -> Unit,
@@ -100,12 +103,13 @@ fun MmpAppShell(
 ) {
     val backStack = rememberNavBackStack(AppTabRoute.HomeTab)
     val currentRoute = backStack.lastOrNull()
-    val isAuthRoute = currentRoute.isAuthRoute()
+    val isSubRoute = currentRoute.isSubRoute()
     val currentTab = MmpBottomTab.fromRoute(currentRoute)
     val snackbarHostState = remember { SnackbarHostState() }
     val coroutineScope = rememberCoroutineScope()
     val context = LocalContext.current
     var pendingLoginBanner by remember { mutableStateOf<String?>(null) }
+    var proGateFeatureTitle by remember { mutableStateOf<String?>(null) }
 
     val selectTab: (MmpBottomTab) -> Unit = { tab ->
         if (currentRoute != tab.route) {
@@ -121,6 +125,12 @@ fun MmpAppShell(
     val navigateToLogin: () -> Unit = {
         if (backStack.lastOrNull() != AuthRoute.Login) {
             backStack.add(AuthRoute.Login)
+        }
+    }
+
+    val navigateToPricing: () -> Unit = {
+        if (backStack.lastOrNull() != SubscriptionRoute.Pricing) {
+            backStack.add(SubscriptionRoute.Pricing)
         }
     }
 
@@ -167,9 +177,9 @@ fun MmpAppShell(
     MmpScreenScaffold(
         modifier = modifier,
         applyBottomBarNavigationPadding = false,
-        contentPadding = if (isAuthRoute) PaddingValues(0.dp) else PaddingValues(MmpSpacing.lg),
-        contentWindowInsets = if (isAuthRoute) WindowInsets(0, 0, 0, 0) else WindowInsets.safeDrawing,
-        topBar = if (isAuthRoute) {
+        contentPadding = if (isSubRoute) PaddingValues(0.dp) else PaddingValues(MmpSpacing.lg),
+        contentWindowInsets = if (isSubRoute) WindowInsets(0, 0, 0, 0) else WindowInsets.safeDrawing,
+        topBar = if (isSubRoute) {
             null
         } else {
             {
@@ -209,7 +219,7 @@ fun MmpAppShell(
                 }
             }
         },
-        offlineBanner = if (isAuthRoute) {
+        offlineBanner = if (isSubRoute) {
             null
         } else {
             {
@@ -224,7 +234,7 @@ fun MmpAppShell(
         snackbarHost = {
             MmpSnackbarHost(hostState = snackbarHostState)
         },
-        bottomBar = if (isAuthRoute) {
+        bottomBar = if (isSubRoute) {
             null
         } else {
             {
@@ -248,6 +258,9 @@ fun MmpAppShell(
                     HomeTabContent(
                         uiState = uiState,
                         onNavigateToTab = selectTab,
+                        onOpenPricing = navigateToPricing,
+                        onProToolBlocked = { toolTitle -> proGateFeatureTitle = toolTitle },
+                        onRefreshSubscription = onRefreshSubscription,
                     )
                 }
                 entry<AppTabRoute.ToolsTab> {
@@ -280,8 +293,20 @@ fun MmpAppShell(
                         onThemeModeSelected = onThemeModeSelected,
                         onOpenLogin = navigateToLogin,
                         onOpenRegister = { backStack.add(AuthRoute.Register) },
+                        onOpenPricing = navigateToPricing,
+                        onRefreshSubscription = onRefreshSubscription,
                         onTriggerSync = onTriggerSync,
                         onLogoutClick = onLogoutClick,
+                    )
+                }
+                entry<SubscriptionRoute.Pricing> {
+                    PricingScreen(
+                        onNavigateBack = {
+                            if (backStack.size > 1) {
+                                backStack.removeAt(backStack.lastIndex)
+                            }
+                        },
+                        onRequireLogin = navigateToLogin,
                     )
                 }
                 entry<AuthRoute.Login> {
@@ -371,6 +396,21 @@ fun MmpAppShell(
         onOpenDownloadUrl = { url -> openDownloadUrl(context, url) },
         onDismissOptional = onDismissOptionalUpdate,
     )
+
+    val blockedToolTitle = proGateFeatureTitle
+    if (blockedToolTitle != null) {
+        ProGateDialog(
+            proAccessState = uiState.proAccessState,
+            isAuthenticated = uiState.isAuthenticated,
+            isOnline = uiState.isOnline,
+            featureTitle = blockedToolTitle,
+            isRefreshing = uiState.isRefreshingSubscription,
+            onDismiss = { proGateFeatureTitle = null },
+            onNavigateToPricing = navigateToPricing,
+            onNavigateToLogin = navigateToLogin,
+            onRefreshAccess = onRefreshSubscription,
+        )
+    }
 }
 
 @Composable

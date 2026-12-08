@@ -42,7 +42,19 @@ sealed interface AuthRoute : NavKey {
     data object ForgotPassword : AuthRoute
 }
 
+/** Type-safe Navigation 3 keys for subscription & Pro membership routes. */
+@Serializable
+sealed interface SubscriptionRoute : NavKey {
+
+    @Serializable
+    data object Pricing : SubscriptionRoute
+}
+
 fun NavKey?.isAuthRoute(): Boolean = this is AuthRoute
+
+fun NavKey?.isSubscriptionRoute(): Boolean = this is SubscriptionRoute
+
+fun NavKey?.isSubRoute(): Boolean = isAuthRoute() || isSubscriptionRoute()
 
 /** Bottom navigation tab metadata in Bengali. */
 enum class MmpBottomTab(

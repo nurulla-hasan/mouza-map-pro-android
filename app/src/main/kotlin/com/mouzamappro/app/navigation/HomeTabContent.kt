@@ -52,6 +52,8 @@ import com.mouzamappro.core.designsystem.icon.MmpIcons
 import com.mouzamappro.core.designsystem.theme.MmpRadius
 import com.mouzamappro.core.designsystem.theme.MmpSpacing
 import com.mouzamappro.core.designsystem.theme.MmpTheme
+import com.mouzamappro.core.offline.ProAccessStatus
+import com.mouzamappro.feature.subscription.presentation.OfflineLeaseStatusCard
 
 private data class HomeToolShortcut(
     val title: String,
@@ -87,6 +89,9 @@ private data class HomeSurveyorPreview(
 fun HomeTabContent(
     uiState: MainUiState,
     onNavigateToTab: (MmpBottomTab) -> Unit,
+    onOpenPricing: () -> Unit,
+    onProToolBlocked: (String) -> Unit,
+    onRefreshSubscription: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val colors = MmpTheme.colors
@@ -223,7 +228,7 @@ fun HomeTabContent(
                 label = "প্রো প্ল্যান",
                 icon = MmpIcons.Crown,
                 accentColor = colors.clay,
-                onClick = { onNavigateToTab(MmpBottomTab.Profile) },
+                onClick = onOpenPricing,
                 modifier = Modifier.weight(1f),
             )
             QuickAccentChip(
@@ -239,6 +244,18 @@ fun HomeTabContent(
                 accentColor = colors.plum,
                 onClick = { onNavigateToTab(MmpBottomTab.Surveyors) },
                 modifier = Modifier.weight(1f),
+            )
+        }
+
+        if (uiState.isAuthenticated &&
+            !uiState.proAccessState.isPro &&
+            uiState.proAccessState.status !is ProAccessStatus.NoLease
+        ) {
+            OfflineLeaseStatusCard(
+                proAccessState = uiState.proAccessState,
+                isOnline = uiState.isOnline,
+                onRefreshClick = onRefreshSubscription,
+                isRefreshing = uiState.isRefreshingSubscription,
             )
         }
 
@@ -327,7 +344,13 @@ fun HomeTabContent(
                     rowTools.forEach { tool ->
                         ToolShortcutCard(
                             tool = tool,
-                            onClick = { onNavigateToTab(MmpBottomTab.Tools) },
+                            onClick = {
+                                if (tool.badgeVariant == MmpBadgeVariant.Pro && !uiState.isPro) {
+                                    onProToolBlocked(tool.title)
+                                } else {
+                                    onNavigateToTab(MmpBottomTab.Tools)
+                                }
+                            },
                             modifier = Modifier.weight(1f),
                         )
                     }
