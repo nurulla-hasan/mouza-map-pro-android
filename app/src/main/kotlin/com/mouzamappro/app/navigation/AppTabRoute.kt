@@ -64,6 +64,12 @@ sealed interface SurveyorRoute : NavKey {
 
     @Serializable
     data class Detail(val slug: String) : SurveyorRoute
+
+    @Serializable
+    data object JoinAsSurveyor : SurveyorRoute
+
+    @Serializable
+    data object ManageProfile : SurveyorRoute
 }
 
 fun NavKey?.isAuthRoute(): Boolean = this is AuthRoute

@@ -160,3 +160,9 @@ data class SurveyorProfileInput(
     val serviceAreas: List<SurveyorServiceArea>,
     val services: List<SurveyorServicePricingInput>,
 )
+
+/** Uploaded certificate URL and Cloudinary publicId returned on upload. */
+data class UploadedCertificate(
+    val url: String,
+    val publicId: String = "",
+)

@@ -2,6 +2,7 @@ package com.mouzamappro.feature.surveyor.presentation
 
 import com.mouzamappro.core.common.AppError
 import com.mouzamappro.core.common.AppResult
+import com.mouzamappro.core.common.map
 import com.mouzamappro.feature.surveyor.domain.DistrictOption
 import com.mouzamappro.feature.surveyor.domain.PublicSurveyor
 import com.mouzamappro.feature.surveyor.domain.ReviewSubmissionInput
@@ -12,6 +13,7 @@ import com.mouzamappro.feature.surveyor.domain.SurveyorProfileInput
 import com.mouzamappro.feature.surveyor.domain.SurveyorRepository
 import com.mouzamappro.feature.surveyor.domain.SurveyorReview
 import com.mouzamappro.feature.surveyor.domain.SurveyorSortBy
+import com.mouzamappro.feature.surveyor.domain.UploadedCertificate
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
@@ -28,11 +30,21 @@ internal class FakeSurveyorRepository : SurveyorRepository {
 
     var detailResultsBySlug: MutableMap<String, AppResult<PublicSurveyor>> = mutableMapOf()
     var submitReviewResult: AppResult<SurveyorReview> = AppResult.Error(AppError.Unknown())
+    var uploadCertificateResult: AppResult<UploadedCertificate> = AppResult.Error(AppError.Unknown())
+    var deleteCertificateResult: AppResult<Unit> = AppResult.Success(Unit)
+    var applyAsSurveyorResult: AppResult<SurveyorApplication> = AppResult.Error(AppError.Unknown())
+    var mySurveyorProfileResult: AppResult<SurveyorApplication> = AppResult.Error(AppError.Unknown())
+    var updateMySurveyorProfileResult: AppResult<SurveyorApplication> = AppResult.Error(AppError.Unknown())
 
     val observedFilters = mutableListOf<SurveyorFilter>()
     val refreshedFilters = mutableListOf<SurveyorFilter>()
     val requestedDetailSlugs = mutableListOf<String>()
     val submittedReviews = mutableListOf<ReviewSubmissionInput>()
+    val uploadedCertificates = mutableListOf<Triple<Int, String, String>>()
+    val deletedCertificatePublicIds = mutableListOf<String>()
+    val appliedProfiles = mutableListOf<SurveyorProfileInput>()
+    val updatedProfiles = mutableListOf<SurveyorProfileInput>()
+    var getMyProfileCallCount = 0
 
     override fun observeDirectory(filter: SurveyorFilter): Flow<List<PublicSurveyor>> {
         observedFilters += filter
@@ -117,17 +129,34 @@ internal class FakeSurveyorRepository : SurveyorRepository {
         bytes: ByteArray,
         mimeType: String,
         fileName: String,
-    ): AppResult<String> = AppResult.Error(AppError.Unknown())
+    ): AppResult<String> = uploadCertificateAsset(bytes, mimeType, fileName).map { it.url }
 
-    override suspend fun deleteCertificate(publicId: String): AppResult<Unit> =
-        AppResult.Error(AppError.Unknown())
+    override suspend fun uploadCertificateAsset(
+        bytes: ByteArray,
+        mimeType: String,
+        fileName: String,
+    ): AppResult<UploadedCertificate> {
+        uploadedCertificates += Triple(bytes.size, mimeType, fileName)
+        return uploadCertificateResult
+    }
 
-    override suspend fun applyAsSurveyor(input: SurveyorProfileInput): AppResult<SurveyorApplication> =
-        AppResult.Error(AppError.Unknown())
+    override suspend fun deleteCertificate(publicId: String): AppResult<Unit> {
+        deletedCertificatePublicIds += publicId
+        return deleteCertificateResult
+    }
 
-    override suspend fun getMySurveyorProfile(): AppResult<SurveyorApplication> =
-        AppResult.Error(AppError.Unknown())
+    override suspend fun applyAsSurveyor(input: SurveyorProfileInput): AppResult<SurveyorApplication> {
+        appliedProfiles += input
+        return applyAsSurveyorResult
+    }
 
-    override suspend fun updateMySurveyorProfile(input: SurveyorProfileInput): AppResult<SurveyorApplication> =
-        AppResult.Error(AppError.Unknown())
+    override suspend fun getMySurveyorProfile(): AppResult<SurveyorApplication> {
+        getMyProfileCallCount++
+        return mySurveyorProfileResult
+    }
+
+    override suspend fun updateMySurveyorProfile(input: SurveyorProfileInput): AppResult<SurveyorApplication> {
+        updatedProfiles += input
+        return updateMySurveyorProfileResult
+    }
 }

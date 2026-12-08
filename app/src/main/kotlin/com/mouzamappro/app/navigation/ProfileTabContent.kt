@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -21,6 +22,7 @@ import androidx.compose.material.icons.outlined.PersonAdd
 import androidx.compose.material.icons.outlined.Phone
 import androidx.compose.material.icons.outlined.WorkspacePremium
 import androidx.compose.material3.Icon
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -42,6 +44,7 @@ import com.mouzamappro.core.designsystem.component.MmpCard
 import com.mouzamappro.core.designsystem.component.MmpCardVariant
 import com.mouzamappro.core.designsystem.component.MmpThemeToggle
 import com.mouzamappro.core.designsystem.icon.MmpIcons
+import com.mouzamappro.core.designsystem.theme.MmpRadius
 import com.mouzamappro.core.designsystem.theme.MmpSpacing
 import com.mouzamappro.core.designsystem.theme.MmpTheme
 import com.mouzamappro.core.designsystem.theme.MmpThemeMode
@@ -58,6 +61,8 @@ internal fun ProfileTabContent(
     onOpenPricing: () -> Unit,
     onOpenEditProfile: () -> Unit,
     onOpenChangePassword: () -> Unit,
+    onJoinAsSurveyor: () -> Unit = {},
+    onManageSurveyorProfile: () -> Unit = {},
     onRefreshSubscription: () -> Unit,
     onRefreshProfile: () -> Unit,
     onTriggerSync: () -> Unit,
@@ -95,6 +100,21 @@ internal fun ProfileTabContent(
             onOpenPricing = onOpenPricing,
             onRefreshSubscription = onRefreshSubscription,
         )
+
+        val normalizedRole = (uiState.userProfile?.role?.takeIf { it.isNotBlank() } ?: uiState.userRole)
+            ?.trim()
+            ?.uppercase()
+        if (uiState.isAuthenticated && normalizedRole == "SURVEYOR") {
+            SurveyorEntryCard(
+                isSurveyor = true,
+                onClick = onManageSurveyorProfile,
+            )
+        } else if (normalizedRole != "ADMIN" && normalizedRole != "SUPER_ADMIN") {
+            SurveyorEntryCard(
+                isSurveyor = false,
+                onClick = onJoinAsSurveyor,
+            )
+        }
 
         MmpCard(
             variant = MmpCardVariant.Outlined,
@@ -490,6 +510,76 @@ private fun ProMembershipSummaryCard(
                 leadingIcon = Icons.Outlined.WorkspacePremium,
                 modifier = Modifier.fillMaxWidth(),
                 onClick = onOpenPricing,
+            )
+        }
+    }
+}
+
+@Composable
+private fun SurveyorEntryCard(
+    isSurveyor: Boolean,
+    onClick: () -> Unit,
+) {
+    val colors = MmpTheme.colors
+    val typography = MmpTheme.typography
+
+    MmpCard(
+        variant = if (isSurveyor) MmpCardVariant.Outlined else MmpCardVariant.Accent,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(MmpSpacing.md)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = if (isSurveyor) "সার্ভেয়ার প্রোফাইল" else "সার্ভেয়ার হিসেবে যোগ দিন",
+                    style = typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = if (isSurveyor) colors.cardForeground else colors.accentForeground,
+                )
+                if (isSurveyor) {
+                    MmpBadge(
+                        text = "সার্ভেয়ার",
+                        variant = MmpBadgeVariant.Pro,
+                        leadingIcon = MmpIcons.BadgeCheck,
+                    )
+                } else {
+                    Surface(
+                        shape = MmpRadius.shapeFull,
+                        color = colors.highlight,
+                        contentColor = colors.highlightForeground,
+                    ) {
+                        Text(
+                            text = "ডিরেক্টরি",
+                            style = typography.labelMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = colors.highlightForeground,
+                            modifier = Modifier.padding(horizontal = MmpSpacing.sm, vertical = 2.dp),
+                        )
+                    }
+                }
+            }
+
+            Text(
+                text = if (isSurveyor) {
+                    "আপনার পাবলিক সার্ভেয়ার প্রোফাইল, যাচাই অবস্থা, সেবার এলাকা ও প্রারম্ভিক ফি ম্যানেজ করুন।"
+                } else {
+                    "যাচাইকৃত সার্ভেয়ার ডিরেক্টরিতে যুক্ত হয়ে জমি পরিমাপের কাজের জন্য সরাসরি কল ও অনুরোধ পান।"
+                },
+                style = typography.bodyMedium,
+                color = if (isSurveyor) colors.mutedForeground else colors.accentForeground.copy(alpha = 0.85f),
+            )
+
+            MmpButton(
+                text = if (isSurveyor) "সার্ভেয়ার প্রোফাইল ম্যানেজ করুন" else "সার্ভেয়ার হিসেবে আবেদন করুন",
+                variant = if (isSurveyor) MmpButtonVariant.Blueprint else MmpButtonVariant.Primary,
+                size = MmpButtonSize.Large,
+                leadingIcon = MmpIcons.Briefcase,
+                trailingIcon = MmpIcons.ArrowUpRight,
+                modifier = Modifier.fillMaxWidth(),
+                onClick = onClick,
             )
         }
     }

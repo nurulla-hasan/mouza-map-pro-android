@@ -1,6 +1,7 @@
 package com.mouzamappro.feature.surveyor.domain
 
 import com.mouzamappro.core.common.AppResult
+import com.mouzamappro.core.common.map
 import kotlinx.coroutines.flow.Flow
 
 /**
@@ -30,6 +31,14 @@ interface SurveyorRepository {
         mimeType: String,
         fileName: String,
     ): AppResult<String>
+
+    suspend fun uploadCertificateAsset(
+        bytes: ByteArray,
+        mimeType: String,
+        fileName: String,
+    ): AppResult<UploadedCertificate> = uploadCertificate(bytes, mimeType, fileName).map { url ->
+        UploadedCertificate(url = url, publicId = "")
+    }
 
     suspend fun deleteCertificate(publicId: String): AppResult<Unit>
 

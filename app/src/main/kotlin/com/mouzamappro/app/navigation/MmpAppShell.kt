@@ -102,6 +102,8 @@ import com.mouzamappro.feature.profile.presentation.ProfileEffect
 import com.mouzamappro.feature.profile.presentation.ProfileViewModel
 import com.mouzamappro.feature.subscription.presentation.PricingScreen
 import com.mouzamappro.feature.subscription.presentation.ProGateDialog
+import com.mouzamappro.feature.surveyor.presentation.JoinAsSurveyorScreen
+import com.mouzamappro.feature.surveyor.presentation.ManageSurveyorProfileScreen
 import com.mouzamappro.feature.surveyor.presentation.SurveyorDetailScreen
 import com.mouzamappro.feature.surveyor.presentation.SurveyorDirectoryScreen
 import kotlinx.coroutines.flow.Flow
@@ -186,10 +188,42 @@ fun MmpAppShell(
         }
     }
 
+    val isSurveyorRole = (uiState.userProfile?.role?.takeIf { it.isNotBlank() } ?: uiState.userRole)
+        ?.trim()
+        ?.uppercase() == "SURVEYOR"
+
     val navigateToSurveyorDetail: (String) -> Unit = { slug ->
         val target = SurveyorRoute.Detail(slug)
         if (backStack.lastOrNull() != target) {
             backStack.add(target)
+        }
+    }
+
+    val navigateToJoinAsSurveyor: () -> Unit = {
+        if (!uiState.isAuthenticated) {
+            coroutineScope.launch {
+                snackbarHostState.showMmpSnackbar(
+                    message = "সার্ভেয়ার হিসেবে আবেদন করতে অনুগ্রহ করে সাইন ইন করুন",
+                    tone = MmpSnackbarTone.Warning,
+                )
+            }
+            navigateToLogin()
+        } else if (backStack.lastOrNull() != SurveyorRoute.JoinAsSurveyor) {
+            backStack.add(SurveyorRoute.JoinAsSurveyor)
+        }
+    }
+
+    val navigateToManageSurveyorProfile: () -> Unit = {
+        if (!uiState.isAuthenticated) {
+            coroutineScope.launch {
+                snackbarHostState.showMmpSnackbar(
+                    message = "সার্ভেয়ার প্রোফাইল ম্যানেজ করতে অনুগ্রহ করে সাইন ইন করুন",
+                    tone = MmpSnackbarTone.Warning,
+                )
+            }
+            navigateToLogin()
+        } else if (backStack.lastOrNull() != SurveyorRoute.ManageProfile) {
+            backStack.add(SurveyorRoute.ManageProfile)
         }
     }
 
@@ -363,9 +397,12 @@ fun MmpAppShell(
                 entry<AppTabRoute.SurveyorsTab> {
                     SurveyorDirectoryScreen(
                         isOnline = uiState.isOnline,
+                        isSurveyor = uiState.isAuthenticated && isSurveyorRole,
                         onSurveyorClick = navigateToSurveyorDetail,
                         onCallSurveyor = launchDialer,
                         onWhatsAppSurveyor = launchWhatsApp,
+                        onJoinAsSurveyor = navigateToJoinAsSurveyor,
+                        onManageSurveyorProfile = navigateToManageSurveyorProfile,
                     )
                 }
                 entry<SurveyorRoute.Detail> { route ->
@@ -381,6 +418,47 @@ fun MmpAppShell(
                         onCallSurveyor = launchDialer,
                         onWhatsAppSurveyor = launchWhatsApp,
                     )
+                }
+                entry<SurveyorRoute.JoinAsSurveyor> {
+                    val popBack = {
+                        if (backStack.size > 1) {
+                            backStack.removeAt(backStack.lastIndex)
+                        }
+                    }
+                    if (!uiState.isAuthenticated) {
+                        SurveyorAuthRequiredGuardScreen(
+                            title = "সার্ভেয়ার হিসেবে যোগ দিন",
+                            subtitle = "সার্ভেয়ার আবেদন জমা দেওয়ার জন্য অনুগ্রহ করে আপনার অ্যাকাউন্টে সাইন ইন করুন।",
+                            onNavigateBack = popBack,
+                            onRequireLogin = navigateToLogin,
+                        )
+                    } else {
+                        JoinAsSurveyorScreen(
+                            onNavigateBack = popBack,
+                            onApplicationSubmitted = onRefreshProfileSilently,
+                        )
+                    }
+                }
+                entry<SurveyorRoute.ManageProfile> {
+                    val popBack = {
+                        if (backStack.size > 1) {
+                            backStack.removeAt(backStack.lastIndex)
+                        }
+                    }
+                    if (!uiState.isAuthenticated) {
+                        SurveyorAuthRequiredGuardScreen(
+                            title = "সার্ভেয়ার প্রোফাইল ম্যানেজ",
+                            subtitle = "সার্ভেয়ার প্রোফাইল দেখার ও সম্পাদনার জন্য অনুগ্রহ করে সাইন ইন করুন।",
+                            onNavigateBack = popBack,
+                            onRequireLogin = navigateToLogin,
+                        )
+                    } else {
+                        ManageSurveyorProfileScreen(
+                            onNavigateBack = popBack,
+                            onViewPublicProfile = navigateToSurveyorDetail,
+                            onProfileUpdated = onRefreshProfileSilently,
+                        )
+                    }
                 }
                 entry<AppTabRoute.CalculationsTab> {
                     TabPlaceholderContent(
@@ -421,6 +499,8 @@ fun MmpAppShell(
                         onOpenPricing = navigateToPricing,
                         onOpenEditProfile = navigateToEditProfile,
                         onOpenChangePassword = profileViewModel::openChangePasswordSheet,
+                        onJoinAsSurveyor = navigateToJoinAsSurveyor,
+                        onManageSurveyorProfile = navigateToManageSurveyorProfile,
                         onRefreshSubscription = onRefreshSubscription,
                         onRefreshProfile = onRefreshProfileSilently,
                         onTriggerSync = onTriggerSync,
@@ -1046,5 +1126,36 @@ private fun openExternalUrl(
         onError()
     } catch (_: SecurityException) {
         onError()
+    }
+}
+
+@Composable
+private fun SurveyorAuthRequiredGuardScreen(
+    title: String,
+    subtitle: String,
+    onNavigateBack: () -> Unit,
+    onRequireLogin: () -> Unit,
+) {
+    MmpScreenScaffold(
+        topBar = {
+            MmpTopBar(
+                title = title,
+                showBottomDivider = false,
+                onNavigateBack = onNavigateBack,
+            )
+        },
+    ) {
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center,
+        ) {
+            MmpEmptyState(
+                title = "সাইন ইন প্রয়োজন",
+                subtitle = subtitle,
+                icon = MmpIcons.User,
+                actionText = "সাইন ইন করুন",
+                onActionClick = onRequireLogin,
+            )
+        }
     }
 }

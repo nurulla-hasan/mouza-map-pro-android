@@ -76,6 +76,9 @@ fun SurveyorDirectoryScreen(
     onCallSurveyor: (String) -> Unit,
     onWhatsAppSurveyor: (String) -> Unit,
     modifier: Modifier = Modifier,
+    isSurveyor: Boolean = false,
+    onJoinAsSurveyor: (() -> Unit)? = null,
+    onManageSurveyorProfile: (() -> Unit)? = null,
     viewModel: SurveyorDirectoryViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -326,29 +329,45 @@ fun SurveyorDirectoryScreen(
             }
 
             uiState.surveyors.isEmpty() -> {
-                Box(
+                Column(
                     modifier = Modifier
                         .fillMaxWidth()
                         .weight(1f),
-                    contentAlignment = Alignment.Center,
+                    verticalArrangement = Arrangement.spacedBy(MmpSpacing.md),
                 ) {
-                    MmpEmptyState(
-                        title = "কোনো সার্ভেয়ার পাওয়া যায়নি",
-                        subtitle = if (uiState.hasActiveFilters) {
-                            "আপনার নির্বাচিত ফিল্টার অনুযায়ী কোনো সার্ভেয়ার খুঁজে পাওয়া যায়নি।"
-                        } else {
-                            "এই মুহূর্তে ডিরেক্টরি তথ্য পাওয়া যায়নি। ইন্টারনেট সংযোগ যাচাই করে আবার চেষ্টা করুন।"
-                        },
-                        icon = MmpIcons.Users,
-                        actionText = if (uiState.hasActiveFilters) "ফিল্টার মুছুন" else "আবার চেষ্টা করুন",
-                        onActionClick = {
-                            if (uiState.hasActiveFilters) {
-                                viewModel.clearFilters()
+                    if ((isSurveyor && onManageSurveyorProfile != null) ||
+                        (!isSurveyor && onJoinAsSurveyor != null)
+                    ) {
+                        DirectoryOnboardingCtaBanner(
+                            isSurveyor = isSurveyor,
+                            onJoinAsSurveyor = onJoinAsSurveyor,
+                            onManageSurveyorProfile = onManageSurveyorProfile,
+                        )
+                    }
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        MmpEmptyState(
+                            title = "কোনো সার্ভেয়ার পাওয়া যায়নি",
+                            subtitle = if (uiState.hasActiveFilters) {
+                                "আপনার নির্বাচিত ফিল্টার অনুযায়ী কোনো সার্ভেয়ার খুঁজে পাওয়া যায়নি।"
                             } else {
-                                viewModel.refresh()
-                            }
-                        },
-                    )
+                                "এই মুহূর্তে ডিরেক্টরি তথ্য পাওয়া যায়নি। ইন্টারনেট সংযোগ যাচাই করে আবার চেষ্টা করুন।"
+                            },
+                            icon = MmpIcons.Users,
+                            actionText = if (uiState.hasActiveFilters) "ফিল্টার মুছুন" else "আবার চেষ্টা করুন",
+                            onActionClick = {
+                                if (uiState.hasActiveFilters) {
+                                    viewModel.clearFilters()
+                                } else {
+                                    viewModel.refresh()
+                                }
+                            },
+                        )
+                    }
                 }
             }
 
@@ -366,6 +385,17 @@ fun SurveyorDirectoryScreen(
                     verticalArrangement = Arrangement.spacedBy(MmpSpacing.md),
                     contentPadding = PaddingValues(bottom = MmpSpacing.xl),
                 ) {
+                    if ((isSurveyor && onManageSurveyorProfile != null) ||
+                        (!isSurveyor && onJoinAsSurveyor != null)
+                    ) {
+                        item(key = "directory_onboarding_cta") {
+                            DirectoryOnboardingCtaBanner(
+                                isSurveyor = isSurveyor,
+                                onJoinAsSurveyor = onJoinAsSurveyor,
+                                onManageSurveyorProfile = onManageSurveyorProfile,
+                            )
+                        }
+                    }
                     item(key = "directory_count_header") {
                         Text(
                             text = "মোট ${BengaliNumberFormatter.formatInteger(uiState.surveyors.size)} জন সার্ভেয়ার",
@@ -760,6 +790,106 @@ private fun MetaPill(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
+        }
+    }
+}
+
+@Composable
+private fun DirectoryOnboardingCtaBanner(
+    isSurveyor: Boolean,
+    onJoinAsSurveyor: (() -> Unit)?,
+    onManageSurveyorProfile: (() -> Unit)?,
+) {
+    val colors = MmpTheme.colors
+    val typography = MmpTheme.typography
+
+    if (isSurveyor && onManageSurveyorProfile != null) {
+        MmpCard(
+            variant = MmpCardVariant.Outlined,
+            onClick = onManageSurveyorProfile,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(MmpSpacing.md),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(MmpSpacing.xs),
+                ) {
+                    MmpBadge(
+                        text = "সার্ভেয়ার প্রোফাইল",
+                        variant = MmpBadgeVariant.Pro,
+                        leadingIcon = MmpIcons.BadgeCheck,
+                    )
+                    Text(
+                        text = "সার্ভেয়ার প্রোফাইল ম্যানেজ করুন",
+                        style = typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = colors.cardForeground,
+                    )
+                    Text(
+                        text = "সেবার এলাকা, প্রারম্ভিক ফি এবং যাচাই অবস্থা দেখুন ও হালনাগাদ করুন।",
+                        style = typography.bodyMedium,
+                        color = colors.mutedForeground,
+                    )
+                }
+                Icon(
+                    imageVector = MmpIcons.ArrowUpRight,
+                    contentDescription = null,
+                    tint = colors.primary,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+        }
+    } else if (!isSurveyor && onJoinAsSurveyor != null) {
+        MmpCard(
+            variant = MmpCardVariant.Accent,
+            onClick = onJoinAsSurveyor,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(MmpSpacing.md),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(MmpSpacing.xs),
+                ) {
+                    Surface(
+                        shape = MmpRadius.shapeFull,
+                        color = colors.highlight,
+                        contentColor = colors.highlightForeground,
+                    ) {
+                        Text(
+                            text = "সার্ভেয়ারদের জন্য",
+                            style = typography.labelMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = colors.highlightForeground,
+                            modifier = Modifier.padding(horizontal = MmpSpacing.sm, vertical = 2.dp),
+                        )
+                    }
+                    Text(
+                        text = "আপনি কি একজন সার্ভেয়ার? ডিরেক্টরিতে যোগ দিন",
+                        style = typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = colors.accentForeground,
+                    )
+                    Text(
+                        text = "যাচাইকৃত প্রোফাইল তৈরি করে সারা দেশের জমি মালিকদের সাথে যুক্ত হোন।",
+                        style = typography.bodyMedium,
+                        color = colors.accentForeground.copy(alpha = 0.85f),
+                    )
+                }
+                Icon(
+                    imageVector = MmpIcons.ArrowUpRight,
+                    contentDescription = null,
+                    tint = colors.accentForeground,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
         }
     }
 }

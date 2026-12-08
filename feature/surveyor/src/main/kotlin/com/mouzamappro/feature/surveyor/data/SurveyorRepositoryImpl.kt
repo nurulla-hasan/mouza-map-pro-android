@@ -17,6 +17,7 @@ import com.mouzamappro.feature.surveyor.domain.SurveyorRepository
 import com.mouzamappro.feature.surveyor.domain.SurveyorReview
 import com.mouzamappro.feature.surveyor.domain.SurveyorSortBy
 import com.mouzamappro.feature.surveyor.domain.SurveyorValidator
+import com.mouzamappro.feature.surveyor.domain.UploadedCertificate
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.json.Json
@@ -156,7 +157,13 @@ class SurveyorRepositoryImpl internal constructor(
         bytes: ByteArray,
         mimeType: String,
         fileName: String,
-    ): AppResult<String> {
+    ): AppResult<String> = uploadCertificateAsset(bytes, mimeType, fileName).map { it.url }
+
+    override suspend fun uploadCertificateAsset(
+        bytes: ByteArray,
+        mimeType: String,
+        fileName: String,
+    ): AppResult<UploadedCertificate> {
         if (bytes.isEmpty()) {
             return AppResult.Error(
                 AppError.ValidationError(
@@ -165,7 +172,9 @@ class SurveyorRepositoryImpl internal constructor(
                 ),
             )
         }
-        return remoteDataSource.uploadCertificate(bytes, mimeType, fileName).map { it.url }
+        return remoteDataSource.uploadCertificate(bytes, mimeType, fileName).map { dto ->
+            UploadedCertificate(url = dto.url, publicId = dto.publicId)
+        }
     }
 
     override suspend fun deleteCertificate(publicId: String): AppResult<Unit> {
