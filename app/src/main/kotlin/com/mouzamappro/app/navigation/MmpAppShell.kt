@@ -718,7 +718,7 @@ private fun ShellTopBarBrand(
     ) {
         MmpLogo(
             variant = MmpLogoVariant.Compact,
-            size = MmpLogoSize.Small,
+            size = MmpLogoSize.Medium,
         )
 
         Column(
@@ -796,7 +796,7 @@ private fun TopBarAccountAction(
                 name = userName?.trim()?.takeIf { it.isNotEmpty() },
                 imageUrl = imageUrl,
                 isPro = isPro,
-                size = 36.dp,
+                size = 40.dp,
             )
         }
     }
@@ -811,12 +811,12 @@ private fun TopBarNotificationButton(
     val typography = MmpTheme.typography
 
     Box(
-        modifier = Modifier.size(40.dp),
+        modifier = Modifier.size(36.dp),
         contentAlignment = Alignment.Center,
     ) {
         Box(
             modifier = Modifier
-                .size(36.dp)
+                .size(32.dp)
                 .clip(MmpRadius.shapeMd)
                 .background(colors.muted.copy(alpha = 0.7f))
                 .clickable(
@@ -829,7 +829,7 @@ private fun TopBarNotificationButton(
                 imageVector = MmpIcons.Bell,
                 contentDescription = "ঘোষণা ও বিজ্ঞপ্তি",
                 tint = colors.mutedForeground,
-                modifier = Modifier.size(19.dp),
+                modifier = Modifier.size(17.dp),
             )
         }
         if (unreadCount > 0) {
@@ -837,14 +837,14 @@ private fun TopBarNotificationButton(
                 modifier = Modifier
                     .align(Alignment.TopEnd)
                     .offset(x = 1.dp, y = (-1).dp)
-                    .size(17.dp)
+                    .size(15.dp)
                     .clip(CircleShape)
                     .background(colors.destructive),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
                     text = unreadCount.coerceAtMost(99).toString(),
-                    style = typography.labelMedium.copy(fontSize = 10.sp),
+                    style = typography.labelMedium.copy(fontSize = 9.sp),
                     fontWeight = FontWeight.Bold,
                     color = colors.primaryForeground,
                     maxLines = 1,

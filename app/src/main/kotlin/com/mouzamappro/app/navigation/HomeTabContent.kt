@@ -494,7 +494,7 @@ private fun ToolShortcutCard(
         shape = MmpRadius.shapeLg,
         color = colors.card,
         contentColor = colors.cardForeground,
-        border = BorderStroke(1.dp, colors.border),
+        border = BorderStroke(1.dp, tool.accentColor.copy(alpha = 0.24f)),
         shadowElevation = if (colors.isDark) 0.dp else 1.5.dp,
     ) {
         Column(modifier = Modifier.padding(MmpSpacing.md)) {
@@ -507,7 +507,11 @@ private fun ToolShortcutCard(
                     modifier = Modifier
                         .size(38.dp)
                         .clip(MmpRadius.shapeMd)
-                        .background(tool.accentColor.copy(alpha = 0.14f)),
+                        .background(tool.accentColor.copy(alpha = 0.18f))
+                        .border(
+                            BorderStroke(1.dp, tool.accentColor.copy(alpha = 0.30f)),
+                            MmpRadius.shapeMd,
+                        ),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
@@ -540,7 +544,7 @@ private fun ToolShortcutCard(
             Text(
                 text = tool.title,
                 style = typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = FontWeight.Bold,
                 color = colors.cardForeground,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -551,7 +555,7 @@ private fun ToolShortcutCard(
             Text(
                 text = tool.subtitle,
                 style = typography.labelMedium,
-                color = colors.mutedForeground,
+                color = colors.foreground.copy(alpha = 0.70f),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -581,7 +585,11 @@ private fun RecentCalculationRow(
             modifier = Modifier
                 .size(38.dp)
                 .clip(MmpRadius.shapeMd)
-                .background(calculation.accentColor.copy(alpha = 0.14f)),
+                .background(calculation.accentColor.copy(alpha = 0.18f))
+                .border(
+                    BorderStroke(1.dp, calculation.accentColor.copy(alpha = 0.28f)),
+                    MmpRadius.shapeMd,
+                ),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
@@ -599,6 +607,7 @@ private fun RecentCalculationRow(
             Text(
                 text = calculation.title,
                 style = typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
                 color = colors.cardForeground,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

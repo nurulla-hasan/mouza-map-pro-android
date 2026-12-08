@@ -58,7 +58,7 @@ internal data class HomeHeroSlide(
     val badgeVariant: MmpBadgeVariant,
 )
 
-private val HeroSlideHeight = 186.dp
+private val HeroSlideHeight = 176.dp
 private const val HeroAutoAdvanceMillis = 5_000L
 
 /**
@@ -156,11 +156,11 @@ private fun HeroSlideCard(
         modifier = modifier
             .fillMaxWidth()
             .height(HeroSlideHeight),
-        shape = MmpRadius.shapeXl,
+        shape = MmpRadius.shapeLg,
         color = colors.card,
         contentColor = colors.cardForeground,
-        border = BorderStroke(1.dp, slide.accent.copy(alpha = 0.24f)),
-        shadowElevation = if (colors.isDark) 0.dp else 3.dp,
+        border = BorderStroke(1.dp, slide.accent.copy(alpha = 0.34f)),
+        shadowElevation = if (colors.isDark) 0.dp else 2.dp,
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
             HeroSlideArtwork(accent = slide.accent)
@@ -178,7 +178,7 @@ private fun HeroSlideCard(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(MmpSpacing.lg),
+                    .padding(MmpSpacing.md),
                 verticalArrangement = Arrangement.SpaceBetween,
             ) {
                 Row(
@@ -218,6 +218,7 @@ private fun HeroSlideCard(
                     Text(
                         text = slide.title,
                         style = typography.headlineMedium,
+                        fontWeight = FontWeight.Bold,
                         color = colors.cardForeground,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -225,27 +226,35 @@ private fun HeroSlideCard(
                     Text(
                         text = slide.subtitle,
                         style = typography.bodyMedium,
-                        color = colors.mutedForeground,
+                        color = colors.foreground.copy(alpha = 0.78f),
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
                     Spacer(modifier = Modifier.height(MmpSpacing.xs))
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(MmpSpacing.xs),
+                    Surface(
+                        shape = MmpRadius.shapeMd,
+                        color = slide.accent,
+                        contentColor = colors.primaryForeground,
                     ) {
-                        Text(
-                            text = slide.ctaLabel,
-                            style = typography.labelLarge,
-                            color = slide.accent,
-                            maxLines = 1,
-                        )
-                        Icon(
-                            imageVector = MmpIcons.ArrowUpRight,
-                            contentDescription = null,
-                            tint = slide.accent,
-                            modifier = Modifier.size(16.dp),
-                        )
+                        Row(
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(MmpSpacing.xs),
+                        ) {
+                            Text(
+                                text = slide.ctaLabel,
+                                style = typography.labelLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = colors.primaryForeground,
+                                maxLines = 1,
+                            )
+                            Icon(
+                                imageVector = MmpIcons.ArrowUpRight,
+                                contentDescription = null,
+                                tint = colors.primaryForeground,
+                                modifier = Modifier.size(15.dp),
+                            )
+                        }
                     }
                 }
             }
@@ -263,9 +272,9 @@ private fun HeroSlideArtwork(accent: Color) {
             .background(
                 Brush.linearGradient(
                     colors = listOf(
-                        accent.copy(alpha = 0.22f),
-                        accent.copy(alpha = 0.04f),
-                        colors.card.copy(alpha = 0f),
+                        accent.copy(alpha = 0.28f),
+                        accent.copy(alpha = 0.12f),
+                        accent.copy(alpha = 0.03f),
                     ),
                 ),
             ),

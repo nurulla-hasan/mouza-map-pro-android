@@ -11,12 +11,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.mouzamappro.core.designsystem.R
 
-val NotoSansBengaliFontFamily = FontFamily(
-    Font(resId = R.font.noto_sans_bengali_regular, weight = FontWeight.Normal),
-    Font(resId = R.font.noto_sans_bengali_medium, weight = FontWeight.Medium),
-    Font(resId = R.font.noto_sans_bengali_semibold, weight = FontWeight.SemiBold),
-    Font(resId = R.font.noto_sans_bengali_bold, weight = FontWeight.Bold),
+val AnekBanglaFontFamily = FontFamily(
+    Font(resId = R.font.anek_bangla_regular, weight = FontWeight.Normal),
+    Font(resId = R.font.anek_bangla_medium, weight = FontWeight.Medium),
+    Font(resId = R.font.anek_bangla_semibold, weight = FontWeight.SemiBold),
+    Font(resId = R.font.anek_bangla_bold, weight = FontWeight.Bold),
 )
+
+val NotoSansBengaliFontFamily = AnekBanglaFontFamily
 
 val GeistMonoFontFamily = FontFamily(
     Font(resId = R.font.geist_mono_regular, weight = FontWeight.Normal),
