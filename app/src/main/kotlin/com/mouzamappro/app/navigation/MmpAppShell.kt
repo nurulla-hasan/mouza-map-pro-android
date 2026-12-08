@@ -54,6 +54,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -727,7 +728,10 @@ private fun ShellTopBarBrand(
         ) {
             Text(
                 text = if (isHome) "মৌজা ম্যাপ প্রো" else currentTab.labelBn,
-                style = typography.titleMedium,
+                style = typography.titleMedium.copy(
+                    lineHeight = 18.sp,
+                    platformStyle = PlatformTextStyle(includeFontPadding = false),
+                ),
                 fontWeight = FontWeight.Bold,
                 color = colors.foreground,
                 maxLines = 1,
@@ -736,10 +740,15 @@ private fun ShellTopBarBrand(
             if (isHome) {
                 Text(
                     text = "ডিজিটাল ল্যান্ড প্ল্যাটফর্ম",
-                    style = typography.labelMedium.copy(fontSize = 11.sp),
+                    style = typography.labelMedium.copy(
+                        fontSize = 11.sp,
+                        lineHeight = 13.sp,
+                        platformStyle = PlatformTextStyle(includeFontPadding = false),
+                    ),
                     color = colors.mutedForeground,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.offset(y = (-2).dp),
                 )
             }
         }

@@ -26,7 +26,7 @@ val GeistMonoFontFamily = FontFamily(
     Font(resId = R.font.geist_mono_semibold, weight = FontWeight.SemiBold),
 )
 
-private val BengaliPlatformTextStyle = PlatformTextStyle(includeFontPadding = true)
+private val BengaliPlatformTextStyle = PlatformTextStyle(includeFontPadding = false)
 private const val TabularNumeralSettings = "tnum"
 
 /** Typography tokens for Mouza Map Pro with Bengali matra safety and tabular numeric styles. */
