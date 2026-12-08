@@ -315,7 +315,7 @@ fun MmpAppShell(
                 MmpTopBar(
                     title = "",
                     containerColor = colors.card,
-                    shadowElevation = if (colors.isDark) 0.dp else 3.dp,
+                    shadowElevation = if (colors.isDark) 0.dp else 4.dp,
                     showBottomDivider = false,
                     leadingContent = {
                         ShellTopBarBrand(
@@ -340,7 +340,7 @@ fun MmpAppShell(
                 )
             }
         },
-        offlineBanner = if (isSubRoute) {
+        offlineBanner = if (isSubRoute || (uiState.isOnline && uiState.pendingSyncCount == 0)) {
             null
         } else {
             {
