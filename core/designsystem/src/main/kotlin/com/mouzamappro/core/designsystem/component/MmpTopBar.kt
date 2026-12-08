@@ -44,6 +44,7 @@ fun MmpTopBar(
     leadingContent: (@Composable () -> Unit)? = null,
     variant: MmpTopBarVariant = MmpTopBarVariant.Solid,
     containerColor: androidx.compose.ui.graphics.Color? = null,
+    shadowElevation: androidx.compose.ui.unit.Dp = 0.dp,
     applySystemBarInsets: Boolean = true,
     showBottomDivider: Boolean = false,
     actions: @Composable RowScope.() -> Unit = {},
@@ -66,6 +67,7 @@ fun MmpTopBar(
         modifier = modifier.fillMaxWidth(),
         color = resolvedContainerColor,
         contentColor = colors.foreground,
+        shadowElevation = shadowElevation,
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
             Row(

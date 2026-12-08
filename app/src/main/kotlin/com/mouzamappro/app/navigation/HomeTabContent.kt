@@ -237,7 +237,8 @@ fun HomeTabContent(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState()),
+            .verticalScroll(rememberScrollState())
+            .padding(top = MmpSpacing.sm, bottom = MmpSpacing.md),
         verticalArrangement = Arrangement.spacedBy(MmpSpacing.md),
     ) {
         val bannerBroadcast = uiState.latestBannerBroadcast

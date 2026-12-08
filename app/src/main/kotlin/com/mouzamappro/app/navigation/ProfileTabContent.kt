@@ -300,7 +300,7 @@ private fun CompactProfileHeaderCard(
             }
 
             if (locationText.isNotEmpty() || profile != null) {
-                HorizontalDivider(color = colors.border.copy(alpha = 0.7f))
+                HorizontalDivider(color = colors.border)
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(MmpSpacing.md),
@@ -456,7 +456,7 @@ private fun CompactInfoTile(
         modifier = modifier,
         shape = MmpRadius.shapeMd,
         color = colors.muted.copy(alpha = 0.55f),
-        border = BorderStroke(1.dp, colors.border.copy(alpha = 0.65f)),
+        border = BorderStroke(1.dp, colors.border),
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
@@ -792,7 +792,7 @@ private fun AccountSettingsCard(
             }
 
             if (uiState.isAuthenticated) {
-                HorizontalDivider(color = colors.border.copy(alpha = 0.65f))
+                HorizontalDivider(color = colors.border)
 
                 // 2. Security / Change Password row (Plum pastel)
                 SettingsActionRow(
@@ -804,7 +804,7 @@ private fun AccountSettingsCard(
                     onClick = onOpenChangePassword,
                 )
 
-                HorizontalDivider(color = colors.border.copy(alpha = 0.65f))
+                HorizontalDivider(color = colors.border)
 
                 // 3. Cloud Sync row (Blueprint pastel)
                 val pendingCountBn = BengaliNumberFormatter.formatInteger(uiState.pendingSyncCount)

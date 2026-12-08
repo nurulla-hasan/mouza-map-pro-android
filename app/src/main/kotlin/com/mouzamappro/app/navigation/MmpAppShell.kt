@@ -301,7 +301,7 @@ fun MmpAppShell(
         } else {
             PaddingValues(
                 start = MmpSpacing.lg,
-                top = MmpSpacing.xs,
+                top = 0.dp,
                 end = MmpSpacing.lg,
                 bottom = 0.dp,
             )
@@ -315,7 +315,8 @@ fun MmpAppShell(
                 MmpTopBar(
                     title = "",
                     containerColor = colors.card,
-                    showBottomDivider = true,
+                    shadowElevation = if (colors.isDark) 0.dp else 3.dp,
+                    showBottomDivider = false,
                     leadingContent = {
                         ShellTopBarBrand(
                             currentTab = currentTab,
