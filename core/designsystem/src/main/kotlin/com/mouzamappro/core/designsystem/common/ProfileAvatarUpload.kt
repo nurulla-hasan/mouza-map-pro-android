@@ -11,13 +11,16 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.PhotoCamera
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.mouzamappro.core.designsystem.theme.MmpTheme
 import com.mouzamappro.core.designsystem.ui.Avatar
@@ -86,23 +89,25 @@ fun ProfileAvatarUpload(
         }
 
         if (editable && !isUploading) {
-            Surface(
-                onClick = onPickImageClick,
-                modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .size(48.dp),
-                shape = CircleShape,
-                color = c.primary,
-                contentColor = c.primaryForeground,
-                border = BorderStroke(2.dp, c.card),
-                shadowElevation = 2.dp,
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        imageVector = Icons.Outlined.PhotoCamera,
-                        contentDescription = "প্রোফাইল ছবি পরিবর্তন করুন",
-                        modifier = Modifier.size(20.dp),
-                    )
+            CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
+                Surface(
+                    onClick = onPickImageClick,
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .size(28.dp),
+                    shape = CircleShape,
+                    color = c.primary,
+                    contentColor = c.primaryForeground,
+                    border = BorderStroke(1.5.dp, c.card),
+                    shadowElevation = 2.dp,
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = Icons.Outlined.PhotoCamera,
+                            contentDescription = "প্রোফাইল ছবি পরিবর্তন করুন",
+                            modifier = Modifier.size(14.dp),
+                        )
+                    }
                 }
             }
         }

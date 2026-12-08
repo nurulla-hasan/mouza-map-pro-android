@@ -31,12 +31,14 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -52,6 +54,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.mouzamappro.core.designsystem.common.BengaliNumberFormatter
 import com.mouzamappro.core.designsystem.common.FormInput
@@ -659,50 +662,52 @@ private fun ServiceAreaPickerSheet(
                         color = colors.mutedForeground,
                     )
                 } else {
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(MmpSpacing.sm),
-                        verticalArrangement = Arrangement.spacedBy(MmpSpacing.sm),
-                    ) {
-                        availableUpazilas.forEach { upazila ->
-                            val isSelected = selectedUpazilas.contains(upazila)
-                            Surface(
-                                onClick = {
-                                    selectedUpazilas = if (isSelected) {
-                                        selectedUpazilas - upazila
-                                    } else {
-                                        selectedUpazilas + upazila
-                                    }
-                                },
-                                shape = MmpRadius.shapeFull,
-                                color = if (isSelected) colors.blueprint else colors.card,
-                                contentColor = if (isSelected) colors.blueprintForeground else colors.foreground,
-                                border = BorderStroke(
-                                    width = 1.dp,
-                                    color = if (isSelected) colors.blueprint else colors.border,
-                                ),
-                                modifier = Modifier.defaultMinSize(minHeight = 48.dp),
-                            ) {
-                                Row(
-                                    modifier = Modifier.padding(
-                                        horizontal = MmpSpacing.md,
-                                        vertical = MmpSpacing.sm,
+                    CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            availableUpazilas.forEach { upazila ->
+                                val isSelected = selectedUpazilas.contains(upazila)
+                                Surface(
+                                    onClick = {
+                                        selectedUpazilas = if (isSelected) {
+                                            selectedUpazilas - upazila
+                                        } else {
+                                            selectedUpazilas + upazila
+                                        }
+                                    },
+                                    shape = MmpRadius.shapeSm,
+                                    color = if (isSelected) colors.blueprint else colors.card,
+                                    contentColor = if (isSelected) colors.blueprintForeground else colors.foreground,
+                                    border = BorderStroke(
+                                        width = 1.dp,
+                                        color = if (isSelected) colors.blueprint else colors.border,
                                     ),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(MmpSpacing.xs),
+                                    modifier = Modifier.defaultMinSize(minHeight = 30.dp),
                                 ) {
-                                    if (isSelected) {
-                                        Icon(
-                                            imageVector = Icons.Outlined.Check,
-                                            contentDescription = null,
-                                            tint = colors.blueprintForeground,
-                                            modifier = Modifier.size(16.dp),
+                                    Row(
+                                        modifier = Modifier.padding(
+                                            horizontal = 10.dp,
+                                            vertical = 5.dp,
+                                        ),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(MmpSpacing.xs),
+                                    ) {
+                                        if (isSelected) {
+                                            Icon(
+                                                imageVector = Icons.Outlined.Check,
+                                                contentDescription = null,
+                                                tint = colors.blueprintForeground,
+                                                modifier = Modifier.size(13.dp),
+                                            )
+                                        }
+                                        Text(
+                                            text = upazila,
+                                            style = typography.labelMedium,
+                                            color = if (isSelected) colors.blueprintForeground else colors.foreground,
                                         )
                                     }
-                                    Text(
-                                        text = upazila,
-                                        style = typography.labelLarge,
-                                        color = if (isSelected) colors.blueprintForeground else colors.foreground,
-                                    )
                                 }
                             }
                         }

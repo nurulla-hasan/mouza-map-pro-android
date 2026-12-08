@@ -276,31 +276,16 @@ fun ProfileEditScreen(
                         placeholder = "যেমন: সাভার",
                         errorText = uiState.fieldErrors[ProfileViewModel.FIELD_UPAZILA],
                         enabled = !uiState.isBusy,
-                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                         modifier = Modifier.weight(1f),
                     )
                 }
-
-                FormInput(
-                    value = uiState.imageUrl,
-                    onValueChange = viewModel::onImageUrlChanged,
-                    label = "ছবির লিংক (ঐচ্ছিক)",
-                    placeholder = "https://...",
-                    description = "উপরের বোতাম থেকে সরাসরি গ্যালারি ছবি আপলোড করতে পারবেন",
-                    errorText = uiState.fieldErrors[ProfileViewModel.FIELD_IMAGE_URL],
-                    enabled = !uiState.isBusy,
-                    keyboardOptions = KeyboardOptions(
-                        keyboardType = KeyboardType.Uri,
-                        imeAction = ImeAction.Done,
-                    ),
-                    modifier = Modifier.fillMaxWidth(),
-                )
 
                 Button(
                     text = "পরিবর্তন সংরক্ষণ করুন",
                     loadingText = "সংরক্ষণ করা হচ্ছে...",
                     variant = ButtonVariant.Default,
-                    size = ButtonSize.Xl,
+                    size = ButtonSize.Default,
                     leadingIcon = Icons.Outlined.Save,
                     loading = uiState.isSavingProfile,
                     enabled = !uiState.isBusy,

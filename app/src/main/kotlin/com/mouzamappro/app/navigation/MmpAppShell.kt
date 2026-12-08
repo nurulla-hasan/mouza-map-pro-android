@@ -369,12 +369,25 @@ fun MmpAppShell(
             modifier = Modifier.fillMaxSize(),
             entryProvider = entryProvider {
                 entry<AppTabRoute.HomeTab> {
+                    val homeViewModel: HomeViewModel = hiltViewModel()
+                    val homeState by homeViewModel.uiState.collectAsStateWithLifecycle()
+
                     HomeTabContent(
                         uiState = uiState,
+                        homeState = homeState,
                         onNavigateToTab = selectTab,
+                        onRequireLogin = navigateToLogin,
                         onOpenPricing = navigateToPricing,
                         onProToolBlocked = { toolTitle -> proGateFeatureTitle = toolTitle },
                         onRefreshSubscription = onRefreshSubscription,
+                        onSurveyorClick = navigateToSurveyorDetail,
+                        onRefreshHome = {
+                            homeViewModel.refresh()
+                            onRefreshBroadcasts()
+                            if (uiState.isAuthenticated) {
+                                onRefreshProfileSilently()
+                            }
+                        },
                         onBroadcastBannerClick = { announcement ->
                             requestNotificationPermissionIfNeeded()
                             onMarkBroadcastSeen(announcement.id)
@@ -723,20 +736,18 @@ private fun ShellTopBarBrand(
             Text(
                 text = if (isHome) "মৌজা ম্যাপ প্রো" else currentTab.labelBn,
                 style = typography.titleMedium,
-                fontWeight = FontWeight.Bold,
+                fontWeight = FontWeight.SemiBold,
                 color = colors.foreground,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            if (isHome) {
-                Text(
-                    text = "ডিজিটাল ল্যান্ড প্ল্যাটফর্ম",
-                    style = typography.labelMedium,
-                    color = colors.mutedForeground,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
+            Text(
+                text = "ডিজিটাল ল্যান্ড প্ল্যাটফর্ম",
+                style = typography.labelMedium,
+                color = colors.mutedForeground,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
     }
 }

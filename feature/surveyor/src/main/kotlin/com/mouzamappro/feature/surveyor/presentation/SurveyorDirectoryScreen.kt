@@ -16,24 +16,28 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ArrowForward
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.Phone
 import androidx.compose.material.icons.outlined.Tune
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -44,7 +48,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mouzamappro.core.designsystem.common.BengaliNumberFormatter
@@ -57,18 +63,17 @@ import com.mouzamappro.core.designsystem.theme.MmpRadius
 import com.mouzamappro.core.designsystem.theme.MmpSpacing
 import com.mouzamappro.core.designsystem.theme.MmpTheme
 import com.mouzamappro.core.designsystem.ui.Badge
+import com.mouzamappro.core.designsystem.ui.BadgeSize
 import com.mouzamappro.core.designsystem.ui.BadgeVariant
-import com.mouzamappro.core.designsystem.ui.Button
-import com.mouzamappro.core.designsystem.ui.ButtonVariant
-import com.mouzamappro.core.designsystem.ui.Card
-import com.mouzamappro.core.designsystem.ui.CardVariant
+import com.mouzamappro.core.designsystem.ui.Skeleton
+import com.mouzamappro.core.designsystem.ui.SkeletonCircle
 import com.mouzamappro.feature.surveyor.domain.PublicSurveyor
-import com.mouzamappro.feature.surveyor.domain.SurveyorSortBy
 
 /**
  * Verified Surveyor Directory (`সার্ভেয়ার` tab) with live Bengali search, district/service/rating
  * filters, offline Room cache indicator, and multi-accent surveyor cards.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SurveyorDirectoryScreen(
     isOnline: Boolean,
@@ -89,10 +94,79 @@ fun SurveyorDirectoryScreen(
 
     PageWrapper(
         modifier = modifier.fillMaxSize(),
-        padding = PagePadding.Compact,
+        padding = PagePadding.None,
         scrollable = false,
+        sectionSpacing = MmpSpacing.md,
     ) {
-        // Search bar + Filter & Refresh actions
+        // Compact header row
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = MmpSpacing.md),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(MmpSpacing.sm),
+        ) {
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                Text(
+                    text = "ভেরিফাইড সার্ভেয়ার ডিরেক্টরি",
+                    style = typography.titleMedium.copy(fontSize = 16.sp),
+                    fontWeight = FontWeight.Bold,
+                    color = colors.foreground,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = "${BengaliNumberFormatter.formatInteger(uiState.surveyors.size)} জন ভেরিফাইড সার্ভেয়ার",
+                    style = typography.labelMedium.copy(fontSize = 11.5.sp),
+                    color = colors.mutedForeground,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+
+            if ((!isSurveyor && onJoinAsSurveyor != null) ||
+                (isSurveyor && onManageSurveyorProfile != null)
+            ) {
+                Surface(
+                    onClick = {
+                        if (isSurveyor) {
+                            onManageSurveyorProfile?.invoke()
+                        } else {
+                            onJoinAsSurveyor?.invoke()
+                        }
+                    },
+                    shape = MmpRadius.shapeMd,
+                    color = colors.card,
+                    border = BorderStroke(1.dp, colors.primary.copy(alpha = 0.35f)),
+                    modifier = Modifier.defaultMinSize(minHeight = 36.dp),
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(5.dp),
+                    ) {
+                        Icon(
+                            imageVector = MmpIcons.Briefcase,
+                            contentDescription = null,
+                            tint = colors.primary,
+                            modifier = Modifier.size(15.dp),
+                        )
+                        Text(
+                            text = if (isSurveyor) "আমার প্রোফাইল" else "যোগ দিন",
+                            style = typography.labelMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = colors.primary,
+                            maxLines = 1,
+                        )
+                    }
+                }
+            }
+        }
+
+        // Search bar + Filter action
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
@@ -101,7 +175,7 @@ fun SurveyorDirectoryScreen(
             SearchInput(
                 value = uiState.filter.searchTerm,
                 onValueChange = viewModel::onSearchChange,
-                placeholder = "নাম, জেলা বা সেবা দিয়ে খুঁজুন...",
+                placeholder = "নাম, জেলা বা এলাকা দিয়ে খুঁজুন...",
                 modifier = Modifier.weight(1f),
             )
 
@@ -109,103 +183,46 @@ fun SurveyorDirectoryScreen(
                 activeCount = uiState.activeFilterCount,
                 onClick = { isFilterSheetOpen = true },
             )
-
-            Surface(
-                onClick = viewModel::refresh,
-                enabled = !uiState.isRefreshing,
-                shape = MmpRadius.shapeMd,
-                color = colors.card,
-                contentColor = colors.foreground,
-                border = BorderStroke(1.dp, colors.border),
-                modifier = Modifier.size(44.dp),
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    if (uiState.isRefreshing) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(18.dp),
-                            strokeWidth = 2.dp,
-                            color = colors.primary,
-                        )
-                    } else {
-                        Icon(
-                            imageVector = MmpIcons.RotateCcw,
-                            contentDescription = "রিফ্রেশ করুন",
-                            tint = colors.foreground,
-                            modifier = Modifier.size(18.dp),
-                        )
-                    }
-                }
-            }
         }
 
-        // Quick sort chips & active filter chips
-        LazyRow(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(MmpSpacing.sm),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            val quickSorts = listOf(
-                SurveyorSortBy.RATING_DESC,
-                SurveyorSortBy.EXPERIENCE_DESC,
-                SurveyorSortBy.NEWEST,
-            )
-            items(quickSorts, key = { it.name }) { sortBy ->
-                val isSelected = uiState.filter.sortBy == sortBy
-                Surface(
-                    onClick = { viewModel.onSortSelected(sortBy) },
-                    shape = MmpRadius.shapeFull,
-                    color = if (isSelected) colors.primary else colors.card,
-                    contentColor = if (isSelected) colors.primaryForeground else colors.foreground,
-                    border = BorderStroke(
-                        width = 1.dp,
-                        color = if (isSelected) colors.primary else colors.border,
-                    ),
-                    modifier = Modifier.defaultMinSize(minHeight = 34.dp),
-                ) {
-                    Box(
-                        modifier = Modifier.padding(horizontal = MmpSpacing.md, vertical = 6.dp),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text(
-                            text = sortBy.toLabelBn(),
-                            style = typography.labelLarge,
-                            color = if (isSelected) colors.primaryForeground else colors.foreground,
-                            maxLines = 1,
+        // Active filter chips (only shown when at least one filter is active)
+        if (uiState.activeFilterCount > 0) {
+            LazyRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(MmpSpacing.sm),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                uiState.filter.district?.takeIf { it.isNotBlank() }?.let { district ->
+                    item(key = "active_district") {
+                        ActiveFilterChip(
+                            label = "জেলা: $district",
+                            containerColor = colors.blueprint.copy(alpha = 0.14f),
+                            contentColor = colors.blueprint,
+                            onClear = { viewModel.onDistrictSelected(null) },
                         )
                     }
                 }
-            }
 
-            uiState.filter.district?.takeIf { it.isNotBlank() }?.let { district ->
-                item(key = "active_district") {
-                    ActiveFilterChip(
-                        label = "জেলা: $district",
-                        containerColor = colors.blueprint.copy(alpha = 0.14f),
-                        contentColor = colors.blueprint,
-                        onClear = { viewModel.onDistrictSelected(null) },
-                    )
+                uiState.filter.service?.takeIf { it.isNotBlank() }?.let { service ->
+                    item(key = "active_service") {
+                        ActiveFilterChip(
+                            label = "সেবা: $service",
+                            containerColor = colors.clay.copy(alpha = 0.14f),
+                            contentColor = colors.clay,
+                            onClear = { viewModel.onServiceSelected(null) },
+                        )
+                    }
                 }
-            }
 
-            uiState.filter.service?.takeIf { it.isNotBlank() }?.let { service ->
-                item(key = "active_service") {
-                    ActiveFilterChip(
-                        label = "সেবা: $service",
-                        containerColor = colors.clay.copy(alpha = 0.14f),
-                        contentColor = colors.clay,
-                        onClear = { viewModel.onServiceSelected(null) },
-                    )
-                }
-            }
-
-            uiState.filter.minRating?.let { rating ->
-                item(key = "active_rating") {
-                    ActiveFilterChip(
-                        label = "রেটিং ${BengaliNumberFormatter.formatDecimal(rating, maxDecimals = 1)}+",
-                        containerColor = colors.highlight,
-                        contentColor = colors.highlightForeground,
-                        onClear = { viewModel.onMinRatingSelected(null) },
-                    )
+                uiState.filter.minRating?.let { rating ->
+                    item(key = "active_rating") {
+                        ActiveFilterChip(
+                            label = "রেটিং ${BengaliNumberFormatter.formatDecimal(rating, maxDecimals = 1)}+",
+                            containerColor = colors.highlight,
+                            contentColor = colors.highlightForeground,
+                            onClear = { viewModel.onMinRatingSelected(null) },
+                        )
+                    }
                 }
             }
         }
@@ -283,49 +300,29 @@ fun SurveyorDirectoryScreen(
             }
         }
 
-        // Main directory list / loading / empty state
-        when {
-            uiState.surveyors.isEmpty() && uiState.isRefreshing && !uiState.hasCompletedInitialLoad -> {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f),
-                    contentAlignment = Alignment.Center,
-                ) {
+        // Main directory list / loading / empty state with Pull-to-Refresh
+        PullToRefreshBox(
+            isRefreshing = uiState.isRefreshing && uiState.hasCompletedInitialLoad,
+            onRefresh = viewModel::refresh,
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f),
+        ) {
+            when {
+                uiState.surveyors.isEmpty() && uiState.isRefreshing && !uiState.hasCompletedInitialLoad -> {
                     Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(MmpSpacing.sm),
+                        modifier = Modifier.fillMaxSize(),
+                        verticalArrangement = Arrangement.spacedBy(MmpSpacing.md),
                     ) {
-                        CircularProgressIndicator(color = colors.primary)
-                        Text(
-                            text = "সার্ভেয়ার তালিকা লোড হচ্ছে...",
-                            style = typography.bodyMedium,
-                            color = colors.mutedForeground,
-                        )
+                        repeat(3) {
+                            SurveyorCardSkeleton()
+                        }
                     }
                 }
-            }
 
-            uiState.surveyors.isEmpty() -> {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(MmpSpacing.md),
-                ) {
-                    if ((isSurveyor && onManageSurveyorProfile != null) ||
-                        (!isSurveyor && onJoinAsSurveyor != null)
-                    ) {
-                        DirectoryOnboardingCtaBanner(
-                            isSurveyor = isSurveyor,
-                            onJoinAsSurveyor = onJoinAsSurveyor,
-                            onManageSurveyorProfile = onManageSurveyorProfile,
-                        )
-                    }
+                uiState.surveyors.isEmpty() -> {
                     Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .weight(1f),
+                        modifier = Modifier.fillMaxSize(),
                         contentAlignment = Alignment.Center,
                     ) {
                         EmptyState(
@@ -347,58 +344,38 @@ fun SurveyorDirectoryScreen(
                         )
                     }
                 }
-            }
 
-            else -> {
-                val accentPalette = listOf(
-                    colors.primary,
-                    colors.blueprint,
-                    colors.clay,
-                    colors.plum,
-                )
-                LazyColumn(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(MmpSpacing.md),
-                    contentPadding = PaddingValues(bottom = MmpSpacing.sm),
-                ) {
-                    if ((isSurveyor && onManageSurveyorProfile != null) ||
-                        (!isSurveyor && onJoinAsSurveyor != null)
+                else -> {
+                    val accentPalette = listOf(
+                        colors.primary,
+                        colors.blueprint,
+                        colors.clay,
+                        colors.plum,
+                    )
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        verticalArrangement = Arrangement.spacedBy(MmpSpacing.md),
+                        contentPadding = PaddingValues(bottom = MmpSpacing.xl),
                     ) {
-                        item(key = "directory_onboarding_cta") {
-                            DirectoryOnboardingCtaBanner(
-                                isSurveyor = isSurveyor,
-                                onJoinAsSurveyor = onJoinAsSurveyor,
-                                onManageSurveyorProfile = onManageSurveyorProfile,
+                        itemsIndexed(
+                            items = uiState.surveyors,
+                            key = { _, surveyor -> surveyor.id },
+                        ) { index, surveyor ->
+                            val accentColor = accentPalette[index % accentPalette.size]
+                            SurveyorCard(
+                                surveyor = surveyor,
+                                accentColor = accentColor,
+                                onViewProfile = { onSurveyorClick(surveyor.slug) },
+                                onCall = {
+                                    normalizeDialPhone(surveyor.phone)?.let(onCallSurveyor)
+                                },
+                                onWhatsApp = {
+                                    val waSource = surveyor.whatsappNumber?.takeIf { it.isNotBlank() }
+                                        ?: surveyor.phone
+                                    buildWhatsAppUrl(waSource)?.let(onWhatsAppSurveyor)
+                                },
                             )
                         }
-                    }
-                    item(key = "directory_count_header") {
-                        Text(
-                            text = "মোট ${BengaliNumberFormatter.formatInteger(uiState.surveyors.size)} জন সার্ভেয়ার",
-                            style = typography.labelMedium,
-                            color = colors.mutedForeground,
-                        )
-                    }
-                    itemsIndexed(
-                        items = uiState.surveyors,
-                        key = { _, surveyor -> surveyor.id },
-                    ) { index, surveyor ->
-                        val accentColor = accentPalette[index % accentPalette.size]
-                        SurveyorCard(
-                            surveyor = surveyor,
-                            accentColor = accentColor,
-                            onViewProfile = { onSurveyorClick(surveyor.slug) },
-                            onCall = {
-                                normalizeDialPhone(surveyor.phone)?.let(onCallSurveyor)
-                            },
-                            onWhatsApp = {
-                                val waSource = surveyor.whatsappNumber?.takeIf { it.isNotBlank() }
-                                    ?: surveyor.phone
-                                buildWhatsAppUrl(waSource)?.let(onWhatsAppSurveyor)
-                            },
-                        )
                     }
                 }
             }
@@ -435,10 +412,10 @@ private fun FilterTriggerButton(
             width = 1.dp,
             color = if (hasActive) colors.highlightForeground.copy(alpha = 0.20f) else colors.border,
         ),
-        modifier = Modifier.defaultMinSize(minWidth = 44.dp, minHeight = 44.dp),
+        modifier = Modifier.defaultMinSize(minWidth = 40.dp, minHeight = 40.dp),
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = MmpSpacing.md, vertical = 10.dp),
+            modifier = Modifier.padding(horizontal = MmpSpacing.md, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(MmpSpacing.xs),
         ) {
@@ -477,33 +454,35 @@ private fun ActiveFilterChip(
 ) {
     val typography = MmpTheme.typography
 
-    Surface(
-        onClick = onClear,
-        shape = MmpRadius.shapeFull,
-        color = containerColor,
-        contentColor = contentColor,
-        border = BorderStroke(1.dp, contentColor.copy(alpha = 0.25f)),
-        modifier = Modifier.defaultMinSize(minHeight = 34.dp),
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = MmpSpacing.sm, vertical = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(MmpSpacing.xs),
+    CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
+        Surface(
+            onClick = onClear,
+            shape = MmpRadius.shapeSm,
+            color = containerColor,
+            contentColor = contentColor,
+            border = BorderStroke(1.dp, contentColor.copy(alpha = 0.25f)),
+            modifier = Modifier.defaultMinSize(minHeight = 28.dp),
         ) {
-            Text(
-                text = label,
-                style = typography.labelMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = contentColor,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Icon(
-                imageVector = Icons.Outlined.Close,
-                contentDescription = "ফিল্টার সরান",
-                tint = contentColor,
-                modifier = Modifier.size(14.dp),
-            )
+            Row(
+                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(MmpSpacing.xs),
+            ) {
+                Text(
+                    text = label,
+                    style = typography.labelMedium.copy(fontSize = 11.5.sp),
+                    fontWeight = FontWeight.SemiBold,
+                    color = contentColor,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Icon(
+                    imageVector = Icons.Outlined.Close,
+                    contentDescription = "ফিল্টার সরান",
+                    tint = contentColor,
+                    modifier = Modifier.size(13.dp),
+                )
+            }
         }
     }
 }
@@ -525,33 +504,42 @@ private fun SurveyorCard(
     )
     val locationLabel = surveyor.primaryLocationLabel()
     val ratingAccent = if (colors.isDark) colors.gold else colors.goldForeground
+    val summary = surveyor.headline.ifBlank { surveyor.bio.orEmpty() }
+    val minPrice = surveyor.services
+        .mapNotNull { it.startingPrice.takeIf { p -> p > 0.0 } }
+        .minOrNull()
 
-    Card(
-        variant = CardVariant.Default,
+    Surface(
         onClick = onViewProfile,
+        shape = MmpRadius.shapeLg,
+        color = colors.card,
+        border = BorderStroke(1.dp, accentColor.copy(alpha = 0.22f)),
+        shadowElevation = if (colors.isDark) 0.dp else 1.dp,
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(MmpSpacing.sm),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            // Header row: Avatar, Name, Badges
+            // Top Row: Avatar, Identity/Location, Rating/NEW
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(MmpSpacing.md),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.Top,
             ) {
                 SurveyorAvatar(
                     name = surveyor.name,
                     imageUrl = surveyor.imageUrl,
                     isPro = surveyor.isSubscribed,
-                    size = 52.dp,
+                    size = 48.dp,
                     accentColor = accentColor,
                 )
 
                 Column(
                     modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(3.dp),
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -559,7 +547,7 @@ private fun SurveyorCard(
                     ) {
                         Text(
                             text = surveyor.name,
-                            style = typography.titleMedium,
+                            style = typography.titleMedium.copy(fontSize = 14.sp),
                             fontWeight = FontWeight.Bold,
                             color = colors.cardForeground,
                             maxLines = 1,
@@ -571,302 +559,381 @@ private fun SurveyorCard(
                                 imageVector = MmpIcons.BadgeCheck,
                                 contentDescription = "যাচাইকৃত",
                                 tint = colors.primary,
-                                modifier = Modifier.size(16.dp),
+                                modifier = Modifier.size(15.dp),
                             )
                         }
                         if (surveyor.isSubscribed) {
-                            Surface(
-                                shape = MmpRadius.shapeFull,
-                                color = colors.highlight,
-                                contentColor = colors.highlightForeground,
+                            Badge(
+                                text = "প্রো",
+                                variant = BadgeVariant.Highlight,
+                                size = BadgeSize.Sm,
+                            )
+                        }
+                    }
+
+                    if (summary.isNotBlank()) {
+                        Text(
+                            text = summary,
+                            style = typography.bodyMedium.copy(fontSize = 11.5.sp),
+                            color = colors.mutedForeground,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+
+                    if (!locationLabel.isNullOrBlank() || surveyor.experienceYears > 0) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            if (!locationLabel.isNullOrBlank()) {
+                                Icon(
+                                    imageVector = MmpIcons.MapPin,
+                                    contentDescription = null,
+                                    tint = colors.blueprint,
+                                    modifier = Modifier.size(12.dp),
+                                )
+                                Spacer(modifier = Modifier.width(3.dp))
+                                Text(
+                                    text = locationLabel,
+                                    style = typography.labelMedium.copy(fontSize = 11.sp),
+                                    color = colors.mutedForeground,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f, fill = false),
+                                )
+                            }
+                            if (!locationLabel.isNullOrBlank() && surveyor.experienceYears > 0) {
+                                Spacer(modifier = Modifier.width(8.dp))
+                            }
+                            if (surveyor.experienceYears > 0) {
+                                Icon(
+                                    imageVector = MmpIcons.Briefcase,
+                                    contentDescription = null,
+                                    tint = colors.clay,
+                                    modifier = Modifier.size(12.dp),
+                                )
+                                Spacer(modifier = Modifier.width(3.dp))
+                                Text(
+                                    text = formatExperienceBn(surveyor.experienceYears),
+                                    style = typography.labelMedium.copy(fontSize = 11.sp),
+                                    color = colors.mutedForeground,
+                                    maxLines = 1,
+                                )
+                            }
+                        }
+                    }
+                }
+
+                if (surveyor.totalReviews > 0) {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(2.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(
+                            imageVector = MmpIcons.StarFilled,
+                            contentDescription = null,
+                            tint = ratingAccent,
+                            modifier = Modifier.size(13.dp),
+                        )
+                        Text(
+                            text = formatRatingBn(surveyor.rating),
+                            style = typography.monoSmall.copy(fontSize = 12.sp),
+                            fontWeight = FontWeight.Bold,
+                            color = colors.cardForeground,
+                            maxLines = 1,
+                        )
+                        Text(
+                            text = "(${BengaliNumberFormatter.formatInteger(surveyor.totalReviews)})",
+                            style = typography.labelMedium.copy(fontSize = 11.sp),
+                            color = colors.mutedForeground,
+                            maxLines = 1,
+                        )
+                    }
+                } else {
+                    Surface(
+                        shape = MmpRadius.shapeSm,
+                        color = colors.blueprint.copy(alpha = 0.14f),
+                    ) {
+                        Text(
+                            text = "NEW",
+                            style = typography.labelMedium.copy(fontSize = 10.sp),
+                            fontWeight = FontWeight.Bold,
+                            color = colors.blueprint,
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                        )
+                    }
+                }
+            }
+
+            // Specialty Chips Row
+            if (surveyor.services.isNotEmpty()) {
+                val visibleServices = surveyor.services.take(3).map { it.serviceName }
+                val remainingCount = surveyor.services.size - visibleServices.size
+                val chipLabels = if (remainingCount > 0) {
+                    visibleServices + "+${BengaliNumberFormatter.formatInteger(remainingCount)} আরও"
+                } else {
+                    visibleServices
+                }
+
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(5.dp),
+                ) {
+                    chipLabels.forEachIndexed { chipIndex, chipLabel ->
+                        val isPrimaryChip = chipIndex == 0
+                        Surface(
+                            shape = MmpRadius.shapeSm,
+                            color = if (isPrimaryChip) accentColor.copy(alpha = 0.10f) else colors.secondary,
+                            border = BorderStroke(
+                                width = 1.dp,
+                                color = if (isPrimaryChip) accentColor.copy(alpha = 0.25f) else colors.border,
+                            ),
+                        ) {
+                            Text(
+                                text = chipLabel,
+                                style = typography.labelMedium.copy(fontSize = 10.5.sp),
+                                color = if (isPrimaryChip) accentColor else colors.secondaryForeground,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp),
+                            )
+                        }
+                    }
+                }
+            }
+
+            HorizontalDivider(color = colors.border.copy(alpha = 0.65f))
+
+            // Bottom Footer Row: Starting fee + Action buttons
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                    if (minPrice != null) {
+                        Text(
+                            text = "শুরু",
+                            style = typography.labelMedium.copy(fontSize = 10.5.sp),
+                            color = colors.mutedForeground,
+                            maxLines = 1,
+                        )
+                        Text(
+                            text = formatFeeBn(minPrice),
+                            style = typography.monoValue.copy(fontSize = 14.sp),
+                            fontWeight = FontWeight.Bold,
+                            color = colors.cardForeground,
+                            maxLines = 1,
+                        )
+                    } else {
+                        Text(
+                            text = "ফি আলোচনা সাপেক্ষে",
+                            style = typography.labelMedium.copy(fontSize = 11.5.sp),
+                            color = colors.mutedForeground,
+                            maxLines = 1,
+                        )
+                    }
+                }
+
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    if (whatsAppUrl != null) {
+                        Surface(
+                            onClick = onWhatsApp,
+                            shape = MmpRadius.shapeMd,
+                            color = colors.card,
+                            border = BorderStroke(1.dp, colors.primary.copy(alpha = 0.35f)),
+                            modifier = Modifier.defaultMinSize(minHeight = 36.dp),
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(5.dp),
                             ) {
-                                Row(
-                                    modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(3.dp),
-                                ) {
-                                    Icon(
-                                        imageVector = MmpIcons.Crown,
-                                        contentDescription = null,
-                                        tint = colors.highlightForeground,
-                                        modifier = Modifier.size(11.dp),
-                                    )
-                                    Text(
-                                        text = "PRO",
-                                        style = typography.labelMedium,
-                                        fontWeight = FontWeight.Bold,
-                                        color = colors.highlightForeground,
-                                    )
-                                }
+                                Icon(
+                                    imageVector = Icons.Outlined.ChatBubbleOutline,
+                                    contentDescription = null,
+                                    tint = colors.primary,
+                                    modifier = Modifier.size(14.dp),
+                                )
+                                Text(
+                                    text = "WhatsApp",
+                                    style = typography.labelMedium.copy(fontSize = 12.sp),
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = colors.foreground,
+                                    maxLines = 1,
+                                )
+                            }
+                        }
+                    } else if (dialPhone != null) {
+                        Surface(
+                            onClick = onCall,
+                            shape = MmpRadius.shapeMd,
+                            color = colors.card,
+                            border = BorderStroke(1.dp, colors.blueprint.copy(alpha = 0.35f)),
+                            modifier = Modifier.defaultMinSize(minHeight = 36.dp),
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(5.dp),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.Phone,
+                                    contentDescription = null,
+                                    tint = colors.blueprint,
+                                    modifier = Modifier.size(14.dp),
+                                )
+                                Text(
+                                    text = "কল",
+                                    style = typography.labelMedium.copy(fontSize = 12.sp),
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = colors.foreground,
+                                    maxLines = 1,
+                                )
                             }
                         }
                     }
 
-                    if (surveyor.headline.isNotBlank()) {
-                        Text(
-                            text = surveyor.headline,
-                            style = typography.bodyMedium,
-                            color = colors.mutedForeground,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                }
-            }
-
-            // Meta stats row: Verified pill, District, Experience, Rating
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(MmpSpacing.sm),
-                verticalArrangement = Arrangement.spacedBy(MmpSpacing.xs),
-            ) {
-                if (surveyor.isVerified) {
-                    Badge(
-                        text = "যাচাইকৃত",
-                        variant = BadgeVariant.Pro,
-                        leadingIcon = MmpIcons.BadgeCheck,
-                    )
-                }
-
-                if (!locationLabel.isNullOrBlank()) {
-                    MetaPill(
-                        text = locationLabel,
-                        icon = MmpIcons.MapPin,
-                        tint = colors.blueprint,
-                    )
-                }
-
-                MetaPill(
-                    text = formatExperienceBn(surveyor.experienceYears),
-                    icon = MmpIcons.Briefcase,
-                    tint = colors.clay,
-                )
-
-                MetaPill(
-                    text = "${formatRatingBn(surveyor.rating)} (${BengaliNumberFormatter.formatInteger(surveyor.totalReviews)})",
-                    icon = MmpIcons.StarFilled,
-                    tint = ratingAccent,
-                )
-            }
-
-            // Top service tags with starting fee
-            if (surveyor.services.isNotEmpty()) {
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(MmpSpacing.xs),
-                    verticalArrangement = Arrangement.spacedBy(MmpSpacing.xs),
-                ) {
-                    surveyor.services.take(3).forEach { item ->
-                        Surface(
-                            shape = MmpRadius.shapeSm,
-                            color = colors.muted,
-                            border = BorderStroke(1.dp, colors.border),
-                        ) {
-                            Text(
-                                text = "${item.serviceName} • ${formatFeeBn(item.startingPrice)}",
-                                style = typography.labelMedium,
-                                color = colors.foreground,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.padding(horizontal = MmpSpacing.sm, vertical = 4.dp),
-                            )
-                        }
-                    }
-                }
-            }
-
-            HorizontalDivider(thickness = 1.dp, color = colors.border)
-
-            // Quick action row: Call / WhatsApp / View Profile
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(MmpSpacing.sm),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                if (dialPhone != null) {
                     Surface(
-                        onClick = onCall,
+                        onClick = onViewProfile,
                         shape = MmpRadius.shapeMd,
-                        color = colors.highlight,
-                        contentColor = colors.highlightForeground,
-                        modifier = Modifier
-                            .weight(1f)
-                            .defaultMinSize(minHeight = 40.dp),
+                        color = colors.primary,
+                        contentColor = colors.primaryForeground,
+                        modifier = Modifier.defaultMinSize(minHeight = 36.dp),
                     ) {
                         Row(
-                            modifier = Modifier.padding(horizontal = MmpSpacing.sm, vertical = 8.dp),
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.Center,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
                             Icon(
-                                imageVector = Icons.Outlined.Phone,
+                                imageVector = Icons.AutoMirrored.Outlined.ArrowForward,
                                 contentDescription = null,
-                                tint = colors.highlightForeground,
-                                modifier = Modifier.size(16.dp),
+                                tint = colors.primaryForeground,
+                                modifier = Modifier.size(14.dp),
                             )
-                            Spacer(modifier = Modifier.size(MmpSpacing.xs))
                             Text(
-                                text = "কল করুন",
-                                style = typography.labelLarge,
-                                fontWeight = FontWeight.SemiBold,
-                                color = colors.highlightForeground,
+                                text = "বিস্তারিত",
+                                style = typography.labelMedium.copy(fontSize = 12.sp),
+                                fontWeight = FontWeight.Bold,
+                                color = colors.primaryForeground,
                                 maxLines = 1,
                             )
                         }
                     }
                 }
-
-                if (whatsAppUrl != null) {
-                    Button(
-                        text = "হোয়াটসঅ্যাপ",
-                        variant = ButtonVariant.Outline,
-                        leadingIcon = Icons.Outlined.ChatBubbleOutline,
-                        onClick = onWhatsApp,
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-
-                Button(
-                    text = "প্রোফাইল",
-                    variant = ButtonVariant.Default,
-                    trailingIcon = MmpIcons.ArrowUpRight,
-                    onClick = onViewProfile,
-                    modifier = Modifier.weight(1f),
-                )
             }
         }
     }
 }
 
 @Composable
-private fun MetaPill(
-    text: String,
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    tint: Color,
-) {
+private fun SurveyorCardSkeleton() {
     val colors = MmpTheme.colors
-    val typography = MmpTheme.typography
 
     Surface(
-        shape = MmpRadius.shapeFull,
-        color = tint.copy(alpha = 0.12f),
-        border = BorderStroke(1.dp, tint.copy(alpha = 0.25f)),
+        shape = MmpRadius.shapeLg,
+        color = colors.card,
+        border = BorderStroke(1.dp, colors.border),
+        modifier = Modifier.fillMaxWidth(),
     ) {
-        Row(
-            modifier = Modifier.padding(horizontal = MmpSpacing.sm, vertical = 3.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = tint,
-                modifier = Modifier.size(12.dp),
-            )
-            Text(
-                text = text,
-                style = typography.labelMedium,
-                color = colors.foreground,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-    }
-}
-
-@Composable
-private fun DirectoryOnboardingCtaBanner(
-    isSurveyor: Boolean,
-    onJoinAsSurveyor: (() -> Unit)?,
-    onManageSurveyorProfile: (() -> Unit)?,
-) {
-    val colors = MmpTheme.colors
-    val typography = MmpTheme.typography
-
-    if (isSurveyor && onManageSurveyorProfile != null) {
-        Card(
-            variant = CardVariant.Outlined,
-            onClick = onManageSurveyorProfile,
-            modifier = Modifier.fillMaxWidth(),
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(MmpSpacing.md),
-                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.Top,
             ) {
+                SkeletonCircle(size = 48.dp)
                 Column(
                     modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(MmpSpacing.xs),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    Badge(
-                        text = "সার্ভেয়ার প্রোফাইল",
-                        variant = BadgeVariant.Pro,
-                        leadingIcon = MmpIcons.BadgeCheck,
+                    Skeleton(
+                        modifier = Modifier
+                            .fillMaxWidth(0.62f)
+                            .height(14.dp),
                     )
-                    Text(
-                        text = "সার্ভেয়ার প্রোফাইল ম্যানেজ করুন",
-                        style = typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = colors.cardForeground,
+                    Skeleton(
+                        modifier = Modifier
+                            .fillMaxWidth(0.85f)
+                            .height(11.dp),
                     )
-                    Text(
-                        text = "সেবার এলাকা, প্রারম্ভিক ফি এবং যাচাই অবস্থা দেখুন ও হালনাগাদ করুন।",
-                        style = typography.bodyMedium,
-                        color = colors.mutedForeground,
+                    Skeleton(
+                        modifier = Modifier
+                            .fillMaxWidth(0.48f)
+                            .height(11.dp),
                     )
                 }
-                Icon(
-                    imageVector = MmpIcons.ArrowUpRight,
-                    contentDescription = null,
-                    tint = colors.primary,
-                    modifier = Modifier.size(20.dp),
+                Skeleton(
+                    modifier = Modifier
+                        .width(42.dp)
+                        .height(18.dp),
+                    shape = MmpRadius.shapeSm,
                 )
             }
-        }
-    } else if (!isSurveyor && onJoinAsSurveyor != null) {
-        Card(
-            variant = CardVariant.Accent,
-            onClick = onJoinAsSurveyor,
-            modifier = Modifier.fillMaxWidth(),
-        ) {
+
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Skeleton(
+                    modifier = Modifier
+                        .width(72.dp)
+                        .height(22.dp),
+                    shape = MmpRadius.shapeSm,
+                )
+                Skeleton(
+                    modifier = Modifier
+                        .width(84.dp)
+                        .height(22.dp),
+                    shape = MmpRadius.shapeSm,
+                )
+                Skeleton(
+                    modifier = Modifier
+                        .width(64.dp)
+                        .height(22.dp),
+                    shape = MmpRadius.shapeSm,
+                )
+            }
+
+            HorizontalDivider(color = colors.border.copy(alpha = 0.65f))
+
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(MmpSpacing.md),
+                horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(MmpSpacing.xs),
-                ) {
-                    Surface(
-                        shape = MmpRadius.shapeFull,
-                        color = colors.highlight,
-                        contentColor = colors.highlightForeground,
-                    ) {
-                        Text(
-                            text = "সার্ভেয়ারদের জন্য",
-                            style = typography.labelMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = colors.highlightForeground,
-                            modifier = Modifier.padding(horizontal = MmpSpacing.sm, vertical = 2.dp),
-                        )
-                    }
-                    Text(
-                        text = "আপনি কি একজন সার্ভেয়ার? ডিরেক্টরিতে যোগ দিন",
-                        style = typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = colors.accentForeground,
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Skeleton(
+                        modifier = Modifier
+                            .width(28.dp)
+                            .height(10.dp),
                     )
-                    Text(
-                        text = "যাচাইকৃত প্রোফাইল তৈরি করে সারা দেশের জমি মালিকদের সাথে যুক্ত হোন।",
-                        style = typography.bodyMedium,
-                        color = colors.accentForeground.copy(alpha = 0.85f),
+                    Skeleton(
+                        modifier = Modifier
+                            .width(64.dp)
+                            .height(15.dp),
                     )
                 }
-                Icon(
-                    imageVector = MmpIcons.ArrowUpRight,
-                    contentDescription = null,
-                    tint = colors.accentForeground,
-                    modifier = Modifier.size(20.dp),
-                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Skeleton(
+                        modifier = Modifier
+                            .width(88.dp)
+                            .height(36.dp),
+                        shape = MmpRadius.shapeMd,
+                    )
+                    Skeleton(
+                        modifier = Modifier
+                            .width(84.dp)
+                            .height(36.dp),
+                        shape = MmpRadius.shapeMd,
+                    )
+                }
             }
         }
     }

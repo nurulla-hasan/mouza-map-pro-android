@@ -68,9 +68,8 @@ fun <T> Select(
         else -> MmpTheme.colors.input
     }
     val containerColor = when {
-        !enabled -> MmpTheme.colors.muted.copy(alpha = 0.50f)
-        MmpTheme.colors.isDark -> MmpTheme.colors.input.copy(alpha = 0.30f)
-        else -> Color.Transparent
+        !enabled -> MmpTheme.colors.muted.copy(alpha = 0.55f)
+        else -> MmpTheme.colors.card
     }
 
     MaterialSurface(
@@ -78,7 +77,7 @@ fun <T> Select(
         enabled = enabled,
         modifier = modifier
             .fillMaxWidth()
-            .defaultMinSize(minHeight = 48.dp),
+            .defaultMinSize(minHeight = 40.dp),
         shape = MmpRadius.shapeMd,
         color = containerColor,
         border = BorderStroke(1.dp, borderColor),
@@ -86,13 +85,13 @@ fun <T> Select(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = MmpSpacing.md, vertical = MmpSpacing.sm),
+                .padding(horizontal = 12.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             Text(
                 text = selectedOption?.label ?: placeholder,
-                style = MmpTheme.typography.bodyLarge,
+                style = MmpTheme.typography.bodyMedium,
                 color = if (selectedOption != null) {
                     MmpTheme.colors.foreground
                 } else {

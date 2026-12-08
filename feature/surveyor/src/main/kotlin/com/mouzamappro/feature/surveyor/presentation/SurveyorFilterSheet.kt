@@ -14,9 +14,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -26,12 +28,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.mouzamappro.core.designsystem.theme.MmpRadius
 import com.mouzamappro.core.designsystem.theme.MmpSpacing
 import com.mouzamappro.core.designsystem.theme.MmpTheme
 import com.mouzamappro.core.designsystem.ui.Button
 import com.mouzamappro.core.designsystem.ui.ButtonVariant
+import com.mouzamappro.core.designsystem.ui.Select
+import com.mouzamappro.core.designsystem.ui.SelectOption
 import com.mouzamappro.core.designsystem.ui.Sheet
 import com.mouzamappro.core.designsystem.ui.SheetFooter
 import com.mouzamappro.feature.surveyor.domain.DistrictOption
@@ -71,6 +77,36 @@ fun SurveyorFilterSheet(
     var selectedService by remember(currentFilter) { mutableStateOf(currentFilter.service) }
     var selectedMinRating by remember(currentFilter) { mutableStateOf(currentFilter.minRating) }
     var selectedSort by remember(currentFilter) { mutableStateOf(currentFilter.sortBy) }
+
+    val districtOptions = remember(districts) {
+        listOf(SelectOption(value = "", label = "সব জেলা")) +
+            districts.map { SelectOption(value = it.name, label = it.name) }
+    }
+    val resolvedDistrict = remember(selectedDistrict, districts) {
+        if (selectedDistrict.isNullOrBlank()) {
+            ""
+        } else {
+            districts.firstOrNull {
+                selectedDistrict.equals(it.name, ignoreCase = true) ||
+                    selectedDistrict.equals(it.slug, ignoreCase = true)
+            }?.name ?: selectedDistrict.orEmpty()
+        }
+    }
+
+    val serviceOptions = remember(services) {
+        listOf(SelectOption(value = "", label = "সব সেবা")) +
+            services.map { SelectOption(value = it.name, label = it.name) }
+    }
+    val resolvedService = remember(selectedService, services) {
+        if (selectedService.isNullOrBlank()) {
+            ""
+        } else {
+            services.firstOrNull {
+                selectedService.equals(it.name, ignoreCase = true) ||
+                    selectedService.equals(it.slug, ignoreCase = true)
+            }?.name ?: selectedService.orEmpty()
+        }
+    }
 
     Sheet(
         onDismissRequest = onDismiss,
@@ -121,31 +157,17 @@ fun SurveyorFilterSheet(
                     color = colors.mutedForeground,
                 )
             } else {
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(MmpSpacing.sm),
-                    verticalArrangement = Arrangement.spacedBy(MmpSpacing.sm),
-                ) {
-                    FilterSelectChip(
-                        label = "সব জেলা",
-                        selected = selectedDistrict.isNullOrBlank(),
-                        selectedContainerColor = colors.blueprint,
-                        selectedContentColor = colors.blueprintForeground,
-                        onClick = { selectedDistrict = null },
-                    )
-                    districts.forEach { district ->
-                        val isSelected = selectedDistrict.equals(district.name, ignoreCase = true) ||
-                            selectedDistrict.equals(district.slug, ignoreCase = true)
-                        FilterSelectChip(
-                            label = district.name,
-                            selected = isSelected,
-                            selectedContainerColor = colors.blueprint,
-                            selectedContentColor = colors.blueprintForeground,
-                            onClick = {
-                                selectedDistrict = if (isSelected) null else district.name
-                            },
-                        )
-                    }
-                }
+                Select(
+                    options = districtOptions,
+                    selected = resolvedDistrict,
+                    onSelect = { chosen ->
+                        selectedDistrict = chosen.takeIf { it.isNotBlank() }
+                    },
+                    placeholder = "সব জেলা",
+                    sheetTitle = "জেলা নির্বাচন করুন",
+                    searchable = true,
+                    searchPlaceholder = "জেলার নাম খুঁজুন...",
+                )
             }
         }
 
@@ -157,37 +179,23 @@ fun SurveyorFilterSheet(
                     color = colors.mutedForeground,
                 )
             } else {
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(MmpSpacing.sm),
-                    verticalArrangement = Arrangement.spacedBy(MmpSpacing.sm),
-                ) {
-                    FilterSelectChip(
-                        label = "সব সেবা",
-                        selected = selectedService.isNullOrBlank(),
-                        selectedContainerColor = colors.clay,
-                        selectedContentColor = colors.clayForeground,
-                        onClick = { selectedService = null },
-                    )
-                    services.forEach { category ->
-                        val isSelected = selectedService.equals(category.name, ignoreCase = true) ||
-                            selectedService.equals(category.slug, ignoreCase = true)
-                        FilterSelectChip(
-                            label = category.name,
-                            selected = isSelected,
-                            selectedContainerColor = colors.clay,
-                            selectedContentColor = colors.clayForeground,
-                            onClick = {
-                                selectedService = if (isSelected) null else category.name
-                            },
-                        )
-                    }
-                }
+                Select(
+                    options = serviceOptions,
+                    selected = resolvedService,
+                    onSelect = { chosen ->
+                        selectedService = chosen.takeIf { it.isNotBlank() }
+                    },
+                    placeholder = "সব সেবা",
+                    sheetTitle = "সার্ভে সেবা নির্বাচন করুন",
+                    searchable = true,
+                    searchPlaceholder = "সেবার নাম খুঁজুন...",
+                )
             }
         }
 
         SheetFooter {
             Button(
-                text = "ফিল্টার মুছুন",
+                text = "রিসেট",
                 variant = ButtonVariant.Outline,
                 onClick = {
                     onClear()
@@ -196,7 +204,7 @@ fun SurveyorFilterSheet(
                 modifier = Modifier.weight(1f),
             )
             Button(
-                text = "প্রয়োগ করুন",
+                text = "ফিল্টার প্রয়োগ করুন",
                 variant = ButtonVariant.Default,
                 onClick = {
                     onApply(
@@ -227,7 +235,7 @@ private fun FilterSection(
     ) {
         Text(
             text = title,
-            style = typography.titleMedium,
+            style = typography.labelLarge.copy(fontSize = 14.sp),
             fontWeight = FontWeight.SemiBold,
             color = colors.foreground,
         )
@@ -246,37 +254,40 @@ private fun FilterSelectChip(
     val colors = MmpTheme.colors
     val typography = MmpTheme.typography
 
-    Surface(
-        onClick = onClick,
-        shape = MmpRadius.shapeFull,
-        color = if (selected) selectedContainerColor else colors.card,
-        contentColor = if (selected) selectedContentColor else colors.foreground,
-        border = BorderStroke(
-            width = 1.dp,
-            color = if (selected) selectedContainerColor else colors.border,
-        ),
-        modifier = Modifier.defaultMinSize(minHeight = 36.dp),
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = MmpSpacing.md, vertical = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(MmpSpacing.xs),
+    CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
+        Surface(
+            onClick = onClick,
+            shape = MmpRadius.shapeSm,
+            color = if (selected) selectedContainerColor else colors.card,
+            contentColor = if (selected) selectedContentColor else colors.foreground,
+            border = BorderStroke(
+                width = 1.dp,
+                color = if (selected) selectedContainerColor else colors.border,
+            ),
+            modifier = Modifier.defaultMinSize(minHeight = 32.dp),
         ) {
-            if (selected) {
-                Icon(
-                    imageVector = Icons.Outlined.Check,
-                    contentDescription = null,
-                    tint = selectedContentColor,
-                    modifier = Modifier.size(14.dp),
+            Row(
+                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(MmpSpacing.xs),
+            ) {
+                if (selected) {
+                    Icon(
+                        imageVector = Icons.Outlined.Check,
+                        contentDescription = null,
+                        tint = selectedContentColor,
+                        modifier = Modifier.size(13.dp),
+                    )
+                }
+                Text(
+                    text = label,
+                    style = typography.labelMedium.copy(fontSize = 12.sp),
+                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                    color = if (selected) selectedContentColor else colors.foreground,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
-            Text(
-                text = label,
-                style = typography.labelLarge,
-                color = if (selected) selectedContentColor else colors.foreground,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
         }
     }
 }

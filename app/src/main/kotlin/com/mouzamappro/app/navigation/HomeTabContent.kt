@@ -12,48 +12,70 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowForward
 import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.CloudDone
+import androidx.compose.material.icons.outlined.CloudUpload
+import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil3.compose.rememberAsyncImagePainter
+import coil3.request.ImageRequest
+import coil3.request.crossfade
 import com.mouzamappro.app.MainUiState
+import com.mouzamappro.core.database.SyncStatus
+import com.mouzamappro.core.database.entity.CalculationEntity
+import com.mouzamappro.core.designsystem.common.BengaliNumberFormatter
 import com.mouzamappro.core.designsystem.common.PagePadding
 import com.mouzamappro.core.designsystem.common.PageWrapper
+import com.mouzamappro.core.designsystem.common.RelativeTimeFormatter
 import com.mouzamappro.core.designsystem.icon.MmpIcons
 import com.mouzamappro.core.designsystem.theme.MmpRadius
 import com.mouzamappro.core.designsystem.theme.MmpSpacing
 import com.mouzamappro.core.designsystem.theme.MmpTheme
+import com.mouzamappro.core.designsystem.ui.Avatar
+import com.mouzamappro.core.designsystem.ui.AvatarFallback
+import com.mouzamappro.core.designsystem.ui.AvatarImage
+import com.mouzamappro.core.designsystem.ui.AvatarSize
 import com.mouzamappro.core.designsystem.ui.Badge
 import com.mouzamappro.core.designsystem.ui.BadgeSize
 import com.mouzamappro.core.designsystem.ui.BadgeVariant
+import com.mouzamappro.core.designsystem.ui.Skeleton
+import com.mouzamappro.core.designsystem.ui.SkeletonCircle
 import com.mouzamappro.core.offline.ProAccessStatus
 import com.mouzamappro.feature.broadcast.domain.BroadcastAnnouncement
 import com.mouzamappro.feature.broadcast.presentation.BroadcastBanner
 import com.mouzamappro.feature.subscription.presentation.OfflineLeaseStatusCard
+import com.mouzamappro.feature.surveyor.domain.PublicSurveyor
 
 private data class HomeToolShortcut(
     val title: String,
@@ -64,36 +86,19 @@ private data class HomeToolShortcut(
     val badgeText: String,
 )
 
-private data class HomeCalculationPreview(
-    val title: String,
-    val meta: String,
-    val resultValue: String,
-    val statusLabel: String,
-    val accentColor: Color,
-    val icon: ImageVector,
-)
-
-private data class HomeSurveyorPreview(
-    val name: String,
-    val initial: String,
-    val tagline: String,
-    val district: String,
-    val experience: String,
-    val rating: String,
-    val reviewCount: String,
-    val isPro: Boolean,
-    val accentColor: Color,
-    val specialties: List<String>,
-)
-
 /** Flagship web-grade Bengali Home Dashboard Shell for Mouza Map Pro. */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeTabContent(
     uiState: MainUiState,
+    homeState: HomeUiState,
     onNavigateToTab: (MmpBottomTab) -> Unit,
+    onRequireLogin: () -> Unit,
     onOpenPricing: () -> Unit,
     onProToolBlocked: (String) -> Unit,
     onRefreshSubscription: () -> Unit,
+    onSurveyorClick: (String) -> Unit,
+    onRefreshHome: () -> Unit,
     onBroadcastBannerClick: (BroadcastAnnouncement) -> Unit = {},
     onDismissBroadcastBanner: (BroadcastAnnouncement) -> Unit = {},
     modifier: Modifier = Modifier,
@@ -103,47 +108,47 @@ fun HomeTabContent(
     val popularTools = listOf(
         HomeToolShortcut(
             title = "জমি পরিমাপ",
-            subtitle = "প্লট ও স্কেল মাপ",
+            subtitle = "পলিগন ও শতক হিসাব",
             accentColor = colors.primary,
             icon = MmpIcons.Ruler,
             badgeVariant = BadgeVariant.Pro,
             badgeText = "PRO",
         ),
         HomeToolShortcut(
-            title = "মৌজা জিও-ম্যাপ",
-            subtitle = "কেএমজেড ও স্যাটেলাইট",
-            accentColor = colors.blueprint,
+            title = "কেএমজেড মেকার",
+            subtitle = "জিওরেফারেন্স ও KMZ",
+            accentColor = colors.clay,
             icon = MmpIcons.MapPinned,
             badgeVariant = BadgeVariant.Pro,
             badgeText = "PRO",
         ),
         HomeToolShortcut(
             title = "প্যান্টাগ্রাফ",
-            subtitle = "সাবেক ও হাল তুলনা",
-            accentColor = colors.clay,
-            icon = MmpIcons.Layers,
-            badgeVariant = BadgeVariant.Free,
-            badgeText = "ফ্রি",
-        ),
-        HomeToolShortcut(
-            title = "বণ্টক ও ভাগ",
-            subtitle = "হিস্যা অনুযায়ী ভাগ",
+            subtitle = "CS ও RS ম্যাপ তুলনা",
             accentColor = colors.plum,
-            icon = MmpIcons.Grid2x2Plus,
+            icon = MmpIcons.Layers,
             badgeVariant = BadgeVariant.Pro,
             badgeText = "PRO",
         ),
         HomeToolShortcut(
-            title = "উত্তরাধিকার",
-            subtitle = "ফারায়েজ ও বণ্টন",
+            title = "সরেজমিন মাপ",
+            subtitle = "মাঠের ফিতা ও ত্রিভুজ",
+            accentColor = colors.blueprint,
+            icon = MmpIcons.Compass,
+            badgeVariant = BadgeVariant.Free,
+            badgeText = "ফ্রি",
+        ),
+        HomeToolShortcut(
+            title = "বণ্টক ও চিঠা",
+            subtitle = "অংশ বণ্টন ও চিঠা শিট",
             accentColor = if (colors.isDark) colors.gold else colors.goldForeground,
-            icon = MmpIcons.Scale,
+            icon = MmpIcons.Grid2x2Plus,
             badgeVariant = BadgeVariant.Free,
             badgeText = "ফ্রি",
         ),
         HomeToolShortcut(
             title = "একক রূপান্তর",
-            subtitle = "শতক, কাঠা ও একর",
+            subtitle = "শতক, কাঠা ও বিঘা",
             accentColor = colors.chart4,
             icon = MmpIcons.ArrowLeftRight,
             badgeVariant = BadgeVariant.Free,
@@ -151,229 +156,210 @@ fun HomeTabContent(
         ),
     )
 
-    val recentCalculations = listOf(
-        HomeCalculationPreview(
-            title = "দাগ নং ৪১২ — প্লট মাপ",
-            meta = "জমি পরিমাপ • আজ",
-            resultValue = "১২.৫০ শতক",
-            statusLabel = "সিঙ্কড",
-            accentColor = colors.primary,
-            icon = MmpIcons.Ruler,
-        ),
-        HomeCalculationPreview(
-            title = "উত্তরপাড়া ৩ বাহু ক্ষেত্রফল",
-            meta = "প্যান্টাগ্রাফ • গতকাল",
-            resultValue = "৮.২৫ শতক",
-            statusLabel = "সিঙ্কড",
-            accentColor = colors.clay,
-            icon = MmpIcons.Layers,
-        ),
-        HomeCalculationPreview(
-            title = "মৌজা বণ্টক হিস্যা (৩ ভাগ)",
-            meta = "বণ্টক ও ভাগ • ২ দিন আগে",
-            resultValue = "৩৩.৩০ শতক",
-            statusLabel = "সিঙ্কড",
-            accentColor = colors.blueprint,
-            icon = MmpIcons.Grid2x2Plus,
-        ),
-    )
-
-    val topSurveyors = listOf(
-        HomeSurveyorPreview(
-            name = "মোঃ রফিকুল ইসলাম",
-            initial = "র",
-            tagline = "ডিজিটাল সার্ভেয়ার ও অভিজ্ঞ জমি পরিমাপক",
-            district = "ঢাকা",
-            experience = "৮ বছর",
-            rating = "৪.৯",
-            reviewCount = "২৪",
-            isPro = true,
-            accentColor = colors.primary,
-            specialties = listOf("পরিমাপ রিপোর্ট", "মৌজা ম্যাপ", "+৪ আরও"),
-        ),
-        HomeSurveyorPreview(
-            name = "আব্দুল করিম সার্ভেয়ার",
-            initial = "ক",
-            tagline = "সিএস ও বিএস নকশা বিশ্লেষক ও ম্যাপ কনসালটেন্ট",
-            district = "চট্টগ্রাম",
-            experience = "১১ বছর",
-            rating = "৪.৮",
-            reviewCount = "১৮",
-            isPro = true,
-            accentColor = colors.plum,
-            specialties = listOf("বণ্টননামা ও ভাগ", "খতিয়ান যাচাই", "+৩ আরও"),
-        ),
-        HomeSurveyorPreview(
-            name = "তানভীর আহমেদ",
-            initial = "ত",
-            tagline = "ফিল্ড লেআউট ও কেএমজেড জিও-ম্যাপ বিশেষজ্ঞ",
-            district = "রাজশাহী",
-            experience = "৬ বছর",
-            rating = "৪.৮",
-            reviewCount = "১২",
-            isPro = false,
-            accentColor = colors.clay,
-            specialties = listOf("ডিজিটাল প্লট মাপ", "সীমানা নির্ধারণ", "+২ আরও"),
-        ),
-    )
+    val calculationAccents = listOf(colors.primary, colors.clay, colors.blueprint)
+    val calculationIcons = listOf(MmpIcons.Ruler, MmpIcons.Layers, MmpIcons.Grid2x2Plus)
+    val surveyorAccents = listOf(colors.primary, colors.plum, colors.clay)
 
     val heroSlides = listOf(
         HomeHeroSlide(
-            eyebrow = "নতুন ফিচার",
-            title = "মৌজা জিও-ম্যাপ",
-            subtitle = "কেএমজেড, খতিয়ান ও স্যাটেলাইট লেয়ার একসাথে দেখুন নিখুঁতভাবে।",
-            ctaLabel = "ম্যাপ খুলুন",
-            icon = MmpIcons.MapPinned,
-            accent = colors.blueprint,
+            eyebrow = "সবচেয়ে জনপ্রিয়",
+            title = "জমি পরিমাপ স্টুডিও",
+            subtitle = "পলিগন আঁকুন, স্কেল ক্যালিব্রেট করুন এবং শতক-কাঠায় নিখুঁত হিসাব নিন।",
+            ctaLabel = "মাপ শুরু করুন",
+            icon = MmpIcons.Ruler,
+            accent = colors.primary,
             badgeText = "PRO",
             badgeVariant = BadgeVariant.Pro,
         ),
         HomeHeroSlide(
-            eyebrow = "সবচেয়ে জনপ্রিয়",
-            title = "জমি পরিমাপ",
-            subtitle = "প্লট আঁকুন, স্কেল ক্যালিব্রেট করুন এবং শতকে হিসাব নিন।",
-            ctaLabel = "মাপ শুরু করুন",
-            icon = MmpIcons.Ruler,
-            accent = colors.primary,
+            eyebrow = "মাঠের ফ্রি টুল",
+            title = "সরেজমিন মাপ",
+            subtitle = "ফিতা বা চেইনের মাপে ত্রিভুজ ও বাঁকা আইলের নকশা এঁকে জমি ভাগ করুন।",
+            ctaLabel = "শুরু করুন",
+            icon = MmpIcons.Compass,
+            accent = colors.blueprint,
             badgeText = "ফ্রি",
             badgeVariant = BadgeVariant.Free,
         ),
         HomeHeroSlide(
-            eyebrow = "দ্রুত হিসাব",
-            title = "বণ্টক ও ভাগ",
-            subtitle = "হিস্যা অনুযায়ী জমি ভাগ করুন নিখুঁত জ্যামিতিতে।",
-            ctaLabel = "বণ্টন করুন",
-            icon = MmpIcons.Grid2x2Plus,
+            eyebrow = "জিও স্টুডিও",
+            title = "কেএমজেড ও জিও-ম্যাপ",
+            subtitle = "মৌজা ম্যাপ জিওরেফারেন্স করে গুগল আর্থের জন্য KMZ ফাইল তৈরি করুন।",
+            ctaLabel = "ম্যাপ খুলুন",
+            icon = MmpIcons.MapPinned,
             accent = colors.clay,
             badgeText = "PRO",
             badgeVariant = BadgeVariant.Pro,
         ),
     )
 
-    PageWrapper(
+    PullToRefreshBox(
+        isRefreshing = homeState.isRefreshing,
+        onRefresh = onRefreshHome,
         modifier = modifier.fillMaxSize(),
-        padding = PagePadding.Compact,
-        scrollable = true,
-        sectionSpacing = MmpSpacing.xl,
     ) {
-        val bannerBroadcast = uiState.latestBannerBroadcast
-        if (bannerBroadcast != null) {
-            BroadcastBanner(
-                announcement = bannerBroadcast,
-                onClick = { onBroadcastBannerClick(bannerBroadcast) },
-                onDismiss = { onDismissBroadcastBanner(bannerBroadcast) },
-            )
-        }
+        PageWrapper(
+            modifier = Modifier.fillMaxSize(),
+            padding = PagePadding.Compact,
+            scrollable = true,
+            sectionSpacing = MmpSpacing.xl,
+        ) {
+            val bannerBroadcast = uiState.latestBannerBroadcast
+            if (bannerBroadcast != null) {
+                BroadcastBanner(
+                    announcement = bannerBroadcast,
+                    onClick = { onBroadcastBannerClick(bannerBroadcast) },
+                    onDismiss = { onDismissBroadcastBanner(bannerBroadcast) },
+                )
+            }
 
-        HomeHeroSlider(
-            slides = heroSlides,
-            onSlideClick = { slide ->
-                if (slide.badgeVariant == BadgeVariant.Pro && !uiState.isPro) {
-                    onProToolBlocked(slide.title)
-                } else {
-                    onNavigateToTab(MmpBottomTab.Tools)
-                }
-            },
-        )
-
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            HomeSectionHeader(
-                title = "জনপ্রিয় সার্ভে টুলস",
-                icon = MmpIcons.Compass,
-                iconTint = colors.clay,
-                actionText = "সব দেখুন (১১)",
-                onActionClick = { onNavigateToTab(MmpBottomTab.Tools) },
+            HomeHeroSlider(
+                slides = heroSlides,
+                onSlideClick = { slide ->
+                    if (slide.badgeVariant == BadgeVariant.Pro && !uiState.isPro) {
+                        onProToolBlocked(slide.title)
+                    } else {
+                        onNavigateToTab(MmpBottomTab.Tools)
+                    }
+                },
             )
 
-            popularTools.chunked(2).forEach { rowTools ->
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(MmpSpacing.sm),
-                ) {
-                    rowTools.forEach { tool ->
-                        ToolShortcutCard(
-                            tool = tool,
-                            onClick = {
-                                if (tool.badgeVariant == BadgeVariant.Pro && !uiState.isPro) {
-                                    onProToolBlocked(tool.title)
-                                } else {
-                                    onNavigateToTab(MmpBottomTab.Tools)
-                                }
-                            },
-                            modifier = Modifier.weight(1f),
-                        )
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                HomeSectionHeader(
+                    title = "জনপ্রিয় সার্ভে টুলস",
+                    icon = MmpIcons.Compass,
+                    iconTint = colors.clay,
+                    actionText = "সব দেখুন (১২)",
+                    onActionClick = { onNavigateToTab(MmpBottomTab.Tools) },
+                )
+
+                popularTools.chunked(2).forEach { rowTools ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(MmpSpacing.sm),
+                    ) {
+                        rowTools.forEach { tool ->
+                            ToolShortcutCard(
+                                tool = tool,
+                                onClick = {
+                                    if (tool.badgeVariant == BadgeVariant.Pro && !uiState.isPro) {
+                                        onProToolBlocked(tool.title)
+                                    } else {
+                                        onNavigateToTab(MmpBottomTab.Tools)
+                                    }
+                                },
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
                     }
                 }
             }
-        }
 
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            HomeSectionHeader(
-                title = "সংরক্ষিত হিসাব",
-                icon = MmpIcons.FileText,
-                iconTint = colors.blueprint,
-                actionText = "সব দেখুন",
-                useChevron = true,
-                onActionClick = { onNavigateToTab(MmpBottomTab.Calculations) },
-            )
-
-            if (!uiState.isAuthenticated) {
-                LoginProjectsCalloutCard(
-                    onClick = { onNavigateToTab(MmpBottomTab.Profile) },
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                HomeSectionHeader(
+                    title = "সংরক্ষিত হিসাব",
+                    icon = MmpIcons.FileText,
+                    iconTint = colors.blueprint,
+                    actionText = "সব দেখুন",
+                    useChevron = true,
+                    onActionClick = { onNavigateToTab(MmpBottomTab.Calculations) },
                 )
-            } else {
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = MmpRadius.shapeLg,
-                    color = colors.card,
-                    contentColor = colors.cardForeground,
-                    border = BorderStroke(1.dp, colors.border),
-                    shadowElevation = if (colors.isDark) 0.dp else 1.dp,
-                ) {
-                    Column(modifier = Modifier.fillMaxWidth()) {
-                        recentCalculations.forEachIndexed { index, calculation ->
-                            RecentCalculationRow(
-                                calculation = calculation,
-                                onClick = { onNavigateToTab(MmpBottomTab.Calculations) },
-                            )
-                            if (index < recentCalculations.lastIndex) {
-                                HorizontalDivider(
-                                    color = colors.border,
-                                    modifier = Modifier.padding(horizontal = MmpSpacing.md),
-                                )
+
+                when {
+                    !uiState.isAuthenticated -> {
+                        LoginProjectsCalloutCard(
+                            onClick = onRequireLogin,
+                        )
+                    }
+
+                    homeState.recentCalculations.isEmpty() -> {
+                        HomeDashedCalloutCard(
+                            icon = MmpIcons.FileText,
+                            iconTint = colors.blueprint,
+                            title = "এখনো কোনো হিসাব সংরক্ষিত নেই",
+                            subtitle = "নতুন জমি পরিমাপ শুরু করলে আপনার হিসাব এখানে দেখতে পাবেন।",
+                            onClick = { onNavigateToTab(MmpBottomTab.Tools) },
+                        )
+                    }
+
+                    else -> {
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = MmpRadius.shapeLg,
+                            color = colors.card,
+                            contentColor = colors.cardForeground,
+                            border = BorderStroke(1.dp, colors.border),
+                            shadowElevation = if (colors.isDark) 0.dp else 1.dp,
+                        ) {
+                            Column(modifier = Modifier.fillMaxWidth()) {
+                                homeState.recentCalculations.forEachIndexed { index, calculation ->
+                                    RecentCalculationRow(
+                                        calculation = calculation,
+                                        accentColor = calculationAccents[index % calculationAccents.size],
+                                        icon = calculationIcons[index % calculationIcons.size],
+                                        onClick = { onNavigateToTab(MmpBottomTab.Calculations) },
+                                    )
+                                    if (index < homeState.recentCalculations.lastIndex) {
+                                        HorizontalDivider(
+                                            color = colors.border,
+                                            modifier = Modifier.padding(horizontal = MmpSpacing.md),
+                                        )
+                                    }
+                                }
                             }
                         }
                     }
                 }
             }
-        }
 
-        if (uiState.isAuthenticated &&
-            !uiState.proAccessState.isPro &&
-            uiState.proAccessState.status !is ProAccessStatus.NoLease
-        ) {
-            OfflineLeaseStatusCard(
-                proAccessState = uiState.proAccessState,
-                isOnline = uiState.isOnline,
-                onRefreshClick = onRefreshSubscription,
-                isRefreshing = uiState.isRefreshingSubscription,
-            )
-        }
-
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            HomeSectionHeader(
-                title = "ভেরিফাইড সার্ভেয়ার",
-                icon = MmpIcons.BadgeCheck,
-                iconTint = colors.primary,
-                actionText = "সব দেখুন",
-                onActionClick = { onNavigateToTab(MmpBottomTab.Surveyors) },
-            )
-
-            topSurveyors.forEach { surveyor ->
-                TopSurveyorRow(
-                    surveyor = surveyor,
-                    onClick = { onNavigateToTab(MmpBottomTab.Surveyors) },
+            if (uiState.isAuthenticated &&
+                !uiState.proAccessState.isPro &&
+                uiState.proAccessState.status !is ProAccessStatus.NoLease
+            ) {
+                OfflineLeaseStatusCard(
+                    proAccessState = uiState.proAccessState,
+                    isOnline = uiState.isOnline,
+                    onRefreshClick = onRefreshSubscription,
+                    isRefreshing = uiState.isRefreshingSubscription,
                 )
+            }
+
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                HomeSectionHeader(
+                    title = "ভেরিফাইড সার্ভেয়ার",
+                    icon = MmpIcons.BadgeCheck,
+                    iconTint = colors.primary,
+                    actionText = "সব দেখুন",
+                    onActionClick = { onNavigateToTab(MmpBottomTab.Surveyors) },
+                )
+
+                when {
+                    homeState.isLoadingSurveyors && homeState.topSurveyors.isEmpty() -> {
+                        repeat(2) {
+                            TopSurveyorSkeletonCard()
+                        }
+                    }
+
+                    !homeState.isLoadingSurveyors && homeState.topSurveyors.isEmpty() -> {
+                        HomeDashedCalloutCard(
+                            icon = MmpIcons.BadgeCheck,
+                            iconTint = colors.primary,
+                            title = "সার্ভেয়ার তালিকা লোড করা যায়নি",
+                            subtitle = "ইন্টারনেট সংযোগ চালু করে পুনরায় চেষ্টা করুন।",
+                            onClick = onRefreshHome,
+                        )
+                    }
+
+                    else -> {
+                        homeState.topSurveyors.forEachIndexed { index, surveyor ->
+                            TopSurveyorRow(
+                                surveyor = surveyor,
+                                accentColor = surveyorAccents[index % surveyorAccents.size],
+                                onClick = { onSurveyorClick(surveyor.slug) },
+                            )
+                        }
+                    }
+                }
             }
         }
     }
@@ -553,6 +539,25 @@ private fun LoginProjectsCalloutCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    HomeDashedCalloutCard(
+        icon = MmpIcons.FileText,
+        iconTint = MmpTheme.colors.blueprint,
+        title = "আপনার প্রজেক্ট দেখতে লগইন করুন",
+        subtitle = "ক্লাউডে সংরক্ষিত সমস্ত দাগ ও পরিমাপের হিসাব পেতে সাইন ইন করুন।",
+        onClick = onClick,
+        modifier = modifier,
+    )
+}
+
+@Composable
+private fun HomeDashedCalloutCard(
+    icon: ImageVector,
+    iconTint: Color,
+    title: String,
+    subtitle: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val colors = MmpTheme.colors
     val typography = MmpTheme.typography
     val borderColor = colors.border
@@ -585,13 +590,13 @@ private fun LoginProjectsCalloutCard(
                 modifier = Modifier
                     .size(36.dp)
                     .clip(MmpRadius.shapeMd)
-                    .background(colors.blueprint.copy(alpha = 0.12f)),
+                    .background(iconTint.copy(alpha = 0.12f)),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
-                    imageVector = MmpIcons.FileText,
+                    imageVector = icon,
                     contentDescription = null,
-                    tint = colors.blueprint,
+                    tint = iconTint,
                     modifier = Modifier.size(18.dp),
                 )
             }
@@ -601,7 +606,7 @@ private fun LoginProjectsCalloutCard(
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 Text(
-                    text = "আপনার প্রজেক্ট দেখতে লগইন করুন",
+                    text = title,
                     style = typography.labelLarge.copy(
                         fontSize = 13.5.sp,
                         lineHeight = 17.sp,
@@ -612,7 +617,7 @@ private fun LoginProjectsCalloutCard(
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    text = "ক্লাউডে সংরক্ষিত সমস্ত দাগ ও পরিমাপের হিসাব পেতে সাইন ইন করুন।",
+                    text = subtitle,
                     style = typography.labelMedium.copy(
                         fontSize = 11.5.sp,
                         lineHeight = 15.sp,
@@ -635,12 +640,26 @@ private fun LoginProjectsCalloutCard(
 
 @Composable
 private fun RecentCalculationRow(
-    calculation: HomeCalculationPreview,
+    calculation: CalculationEntity,
+    accentColor: Color,
+    icon: ImageVector,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val colors = MmpTheme.colors
     val typography = MmpTheme.typography
+    val sourceLabel = calculation.mapName?.takeIf { it.isNotBlank() } ?: calculation.scaleType
+    val timeLabel = RelativeTimeFormatter.formatEpochMillis(calculation.updatedAt)
+    val shotokLabel =
+        "${BengaliNumberFormatter.formatDecimal(calculation.totalShotok, maxDecimals = 2, minDecimals = 2)} শতক"
+
+    val (statusLabel, statusColor, statusIcon) = when (calculation.syncStatus) {
+        SyncStatus.SYNCED -> Triple("সিঙ্কড", colors.primary, Icons.Outlined.CloudDone)
+        SyncStatus.PENDING_CREATE,
+        SyncStatus.PENDING_UPDATE,
+        SyncStatus.PENDING_DELETE -> Triple("সিঙ্ক বাকি", colors.clay, Icons.Outlined.CloudUpload)
+        SyncStatus.FAILED_NEEDS_RECOVERY -> Triple("কনফ্লিক্ট", colors.destructive, Icons.Outlined.ErrorOutline)
+    }
 
     Row(
         modifier = modifier
@@ -655,17 +674,17 @@ private fun RecentCalculationRow(
             modifier = Modifier
                 .size(34.dp)
                 .clip(MmpRadius.shapeMd)
-                .background(calculation.accentColor.copy(alpha = 0.18f))
+                .background(accentColor.copy(alpha = 0.18f))
                 .border(
-                    BorderStroke(1.dp, calculation.accentColor.copy(alpha = 0.28f)),
+                    BorderStroke(1.dp, accentColor.copy(alpha = 0.28f)),
                     MmpRadius.shapeMd,
                 ),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
-                imageVector = calculation.icon,
+                imageVector = icon,
                 contentDescription = null,
-                tint = calculation.accentColor,
+                tint = accentColor,
                 modifier = Modifier.size(17.dp),
             )
         }
@@ -675,7 +694,7 @@ private fun RecentCalculationRow(
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             Text(
-                text = calculation.title,
+                text = calculation.name,
                 style = typography.labelLarge.copy(
                     fontSize = 13.sp,
                     lineHeight = 16.sp,
@@ -696,7 +715,7 @@ private fun RecentCalculationRow(
                     modifier = Modifier.size(12.dp),
                 )
                 Text(
-                    text = calculation.meta,
+                    text = "$sourceLabel • $timeLabel",
                     style = typography.labelMedium.copy(
                         fontSize = 11.sp,
                         lineHeight = 14.sp,
@@ -713,10 +732,10 @@ private fun RecentCalculationRow(
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             Text(
-                text = calculation.resultValue,
+                text = shotokLabel,
                 style = typography.monoSmall,
                 fontWeight = FontWeight.Bold,
-                color = calculation.accentColor,
+                color = accentColor,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -725,18 +744,18 @@ private fun RecentCalculationRow(
                 horizontalArrangement = Arrangement.spacedBy(3.dp),
             ) {
                 Icon(
-                    imageVector = Icons.Outlined.CloudDone,
+                    imageVector = statusIcon,
                     contentDescription = null,
-                    tint = colors.primary,
+                    tint = statusColor,
                     modifier = Modifier.size(12.dp),
                 )
                 Text(
-                    text = calculation.statusLabel,
+                    text = statusLabel,
                     style = typography.labelMedium.copy(
                         fontSize = 11.sp,
                         lineHeight = 14.sp,
                     ),
-                    color = colors.primary,
+                    color = statusColor,
                     maxLines = 1,
                 )
             }
@@ -745,24 +764,105 @@ private fun RecentCalculationRow(
 }
 
 @Composable
+private fun TopSurveyorSkeletonCard(modifier: Modifier = Modifier) {
+    val colors = MmpTheme.colors
+
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = MmpRadius.shapeLg,
+        color = colors.card,
+        border = BorderStroke(1.dp, colors.border),
+        shadowElevation = if (colors.isDark) 0.dp else 1.dp,
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.Top,
+            ) {
+                SkeletonCircle(size = 44.dp)
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Skeleton(
+                        modifier = Modifier
+                            .fillMaxWidth(0.55f)
+                            .height(14.dp),
+                    )
+                    Skeleton(
+                        modifier = Modifier
+                            .fillMaxWidth(0.85f)
+                            .height(12.dp),
+                    )
+                    Skeleton(
+                        modifier = Modifier
+                            .fillMaxWidth(0.45f)
+                            .height(12.dp),
+                    )
+                }
+                Skeleton(
+                    modifier = Modifier
+                        .width(42.dp)
+                        .height(14.dp),
+                )
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Skeleton(
+                    modifier = Modifier
+                        .width(72.dp)
+                        .height(20.dp),
+                    shape = MmpRadius.shapeSm,
+                )
+                Skeleton(
+                    modifier = Modifier
+                        .width(84.dp)
+                        .height(20.dp),
+                    shape = MmpRadius.shapeSm,
+                )
+            }
+        }
+    }
+}
+
+@Composable
 private fun TopSurveyorRow(
-    surveyor: HomeSurveyorPreview,
+    surveyor: PublicSurveyor,
+    accentColor: Color,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val colors = MmpTheme.colors
     val typography = MmpTheme.typography
+    val context = LocalContext.current
     val goldAccent = if (colors.isDark) colors.gold else colors.goldForeground
-    val rainbowRing = Brush.sweepGradient(
-        listOf(
-            colors.primary,
-            colors.blueprint,
-            colors.plum,
-            colors.clay,
-            colors.gold,
-            colors.primary,
-        ),
+
+    val initial = surveyor.name.trim().firstOrNull()?.toString() ?: "স"
+    val trimmedUrl = surveyor.imageUrl?.trim()?.takeIf { it.isNotEmpty() }
+    var imageLoadFailed by remember(trimmedUrl) { mutableStateOf(false) }
+
+    val tagline = surveyor.headline.ifBlank { surveyor.bio.orEmpty() }
+    val districtLabel = listOfNotNull(
+        surveyor.upazila?.takeIf { it.isNotBlank() },
+        surveyor.district?.takeIf { it.isNotBlank() },
+    ).joinToString(", ").ifBlank { "বাংলাদেশ" }
+    val ratingLabel = BengaliNumberFormatter.formatDecimal(
+        value = surveyor.rating,
+        maxDecimals = 1,
+        minDecimals = 1,
     )
+    val reviewCountLabel = BengaliNumberFormatter.toBengaliDigits(surveyor.totalReviews.toString())
+    val specialties = buildList {
+        surveyor.services.take(2).forEach { add(it.serviceName) }
+        if (surveyor.services.size > 2) {
+            add("+${BengaliNumberFormatter.toBengaliDigits((surveyor.services.size - 2).toString())} আরও")
+        }
+    }
 
     Surface(
         onClick = onClick,
@@ -786,42 +886,39 @@ private fun TopSurveyorRow(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalAlignment = Alignment.Top,
             ) {
-                if (surveyor.isPro) {
-                    Box(
-                        modifier = Modifier
-                            .size(44.dp)
-                            .clip(CircleShape)
-                            .background(rainbowRing)
-                            .padding(2.dp)
-                            .clip(CircleShape)
-                            .background(colors.card)
-                            .padding(1.5.dp)
-                            .clip(CircleShape)
-                            .background(surveyor.accentColor.copy(alpha = 0.14f)),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text(
-                            text = surveyor.initial,
-                            style = typography.labelLarge,
-                            color = surveyor.accentColor,
+                Avatar(
+                    size = AvatarSize.Lg,
+                    isPro = surveyor.isSubscribed,
+                    modifier = Modifier.size(44.dp),
+                ) {
+                    AvatarFallback(
+                        initials = initial,
+                        content = {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .background(accentColor.copy(alpha = 0.14f)),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Text(
+                                    text = initial,
+                                    style = typography.labelLarge,
+                                    color = accentColor,
+                                )
+                            }
+                        },
+                    )
+                    if (trimmedUrl != null && !imageLoadFailed) {
+                        val painter = rememberAsyncImagePainter(
+                            model = ImageRequest.Builder(context)
+                                .data(trimmedUrl)
+                                .crossfade(true)
+                                .build(),
+                            onError = { imageLoadFailed = true },
                         )
-                    }
-                } else {
-                    Box(
-                        modifier = Modifier
-                            .size(44.dp)
-                            .clip(CircleShape)
-                            .background(surveyor.accentColor.copy(alpha = 0.14f))
-                            .border(
-                                BorderStroke(1.dp, surveyor.accentColor.copy(alpha = 0.25f)),
-                                CircleShape,
-                            ),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text(
-                            text = surveyor.initial,
-                            style = typography.labelLarge,
-                            color = surveyor.accentColor,
+                        AvatarImage(
+                            painter = painter,
+                            contentDescription = surveyor.name,
                         )
                     }
                 }
@@ -846,13 +943,15 @@ private fun TopSurveyorRow(
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f, fill = false),
                         )
-                        Icon(
-                            imageVector = MmpIcons.BadgeCheck,
-                            contentDescription = null,
-                            tint = colors.primary,
-                            modifier = Modifier.size(14.dp),
-                        )
-                        if (surveyor.isPro) {
+                        if (surveyor.isVerified) {
+                            Icon(
+                                imageVector = MmpIcons.BadgeCheck,
+                                contentDescription = null,
+                                tint = colors.primary,
+                                modifier = Modifier.size(14.dp),
+                            )
+                        }
+                        if (surveyor.isSubscribed) {
                             Badge(
                                 text = "প্রো",
                                 variant = BadgeVariant.Highlight,
@@ -861,16 +960,18 @@ private fun TopSurveyorRow(
                         }
                     }
 
-                    Text(
-                        text = surveyor.tagline,
-                        style = typography.labelMedium.copy(
-                            fontSize = 11.5.sp,
-                            lineHeight = 15.sp,
-                        ),
-                        color = colors.mutedForeground,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
+                    if (tagline.isNotBlank()) {
+                        Text(
+                            text = tagline,
+                            style = typography.labelMedium.copy(
+                                fontSize = 11.5.sp,
+                                lineHeight = 15.sp,
+                            ),
+                            color = colors.mutedForeground,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
 
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -886,7 +987,7 @@ private fun TopSurveyorRow(
                                 modifier = Modifier.size(12.dp),
                             )
                             Text(
-                                text = surveyor.district,
+                                text = districtLabel,
                                 style = typography.labelMedium.copy(
                                     fontSize = 11.5.sp,
                                     lineHeight = 14.sp,
@@ -895,26 +996,28 @@ private fun TopSurveyorRow(
                                 maxLines = 1,
                             )
                         }
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(3.dp),
-                        ) {
-                            Icon(
-                                imageVector = MmpIcons.Briefcase,
-                                contentDescription = null,
-                                tint = colors.clay,
-                                modifier = Modifier.size(12.dp),
-                            )
-                            Text(
-                                text = surveyor.experience,
-                                style = typography.labelMedium.copy(
-                                    fontSize = 11.5.sp,
-                                    lineHeight = 14.sp,
-                                ),
-                                color = colors.mutedForeground,
-                                maxLines = 1,
-                            )
+                        if (surveyor.experienceYears > 0) {
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(3.dp),
+                            ) {
+                                Icon(
+                                    imageVector = MmpIcons.Briefcase,
+                                    contentDescription = null,
+                                    tint = colors.clay,
+                                    modifier = Modifier.size(12.dp),
+                                )
+                                Text(
+                                    text = "${BengaliNumberFormatter.toBengaliDigits(surveyor.experienceYears.toString())} বছর",
+                                    style = typography.labelMedium.copy(
+                                        fontSize = 11.5.sp,
+                                        lineHeight = 14.sp,
+                                    ),
+                                    color = colors.mutedForeground,
+                                    maxLines = 1,
+                                )
+                            }
                         }
                     }
                 }
@@ -930,7 +1033,7 @@ private fun TopSurveyorRow(
                         modifier = Modifier.size(13.dp),
                     )
                     Text(
-                        text = surveyor.rating,
+                        text = ratingLabel,
                         style = typography.monoSmall.copy(
                             fontSize = 12.sp,
                             lineHeight = 15.sp,
@@ -940,7 +1043,7 @@ private fun TopSurveyorRow(
                         maxLines = 1,
                     )
                     Text(
-                        text = "(${surveyor.reviewCount})",
+                        text = "($reviewCountLabel)",
                         style = typography.labelMedium.copy(
                             fontSize = 11.sp,
                             lineHeight = 14.sp,
@@ -951,32 +1054,34 @@ private fun TopSurveyorRow(
                 }
             }
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                surveyor.specialties.forEachIndexed { index, spec ->
-                    val isFirst = index == 0
-                    Surface(
-                        shape = MmpRadius.shapeSm,
-                        color = if (isFirst) surveyor.accentColor.copy(alpha = 0.10f) else colors.secondary,
-                        border = BorderStroke(
-                            0.5.dp,
-                            if (isFirst) surveyor.accentColor.copy(alpha = 0.25f) else colors.border,
-                        ),
-                    ) {
-                        Text(
-                            text = spec,
-                            style = typography.labelMedium.copy(
-                                fontSize = 10.5.sp,
-                                lineHeight = 13.sp,
+            if (specialties.isNotEmpty()) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    specialties.forEachIndexed { index, spec ->
+                        val isFirst = index == 0
+                        Surface(
+                            shape = MmpRadius.shapeSm,
+                            color = if (isFirst) accentColor.copy(alpha = 0.10f) else colors.secondary,
+                            border = BorderStroke(
+                                0.5.dp,
+                                if (isFirst) accentColor.copy(alpha = 0.25f) else colors.border,
                             ),
-                            fontWeight = if (isFirst) FontWeight.SemiBold else FontWeight.Medium,
-                            color = if (isFirst) surveyor.accentColor else colors.secondaryForeground,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp),
-                        )
+                        ) {
+                            Text(
+                                text = spec,
+                                style = typography.labelMedium.copy(
+                                    fontSize = 10.5.sp,
+                                    lineHeight = 13.sp,
+                                ),
+                                fontWeight = if (isFirst) FontWeight.SemiBold else FontWeight.Medium,
+                                color = if (isFirst) accentColor else colors.secondaryForeground,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp),
+                            )
+                        }
                     }
                 }
             }

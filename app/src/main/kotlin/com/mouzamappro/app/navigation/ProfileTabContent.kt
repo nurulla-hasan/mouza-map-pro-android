@@ -25,6 +25,7 @@ import androidx.compose.material.icons.automirrored.outlined.Login
 import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.CloudSync
+import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.LightMode
@@ -54,7 +55,6 @@ import com.mouzamappro.app.MainUiState
 import com.mouzamappro.core.designsystem.common.BengaliNumberFormatter
 import com.mouzamappro.core.designsystem.common.PagePadding
 import com.mouzamappro.core.designsystem.common.PageWrapper
-import com.mouzamappro.core.designsystem.common.ThemeToggle
 import com.mouzamappro.core.designsystem.icon.MmpIcons
 import com.mouzamappro.core.designsystem.theme.MmpRadius
 import com.mouzamappro.core.designsystem.theme.MmpSpacing
@@ -63,6 +63,7 @@ import com.mouzamappro.core.designsystem.theme.MmpThemeMode
 import com.mouzamappro.core.designsystem.ui.Button
 import com.mouzamappro.core.designsystem.ui.ButtonSize
 import com.mouzamappro.core.designsystem.ui.ButtonVariant
+import com.mouzamappro.core.designsystem.ui.Switch
 import com.mouzamappro.core.offline.ProAccessStatus
 import com.mouzamappro.feature.profile.presentation.ProfileAvatar
 import com.mouzamappro.feature.subscription.presentation.OfflineLeaseStatusCard
@@ -96,6 +97,7 @@ internal fun ProfileTabContent(
         modifier = modifier.fillMaxSize(),
         padding = PagePadding.Compact,
         scrollable = true,
+        sectionSpacing = MmpSpacing.md,
     ) {
         if (uiState.isAuthenticated) {
             CompactProfileHeaderCard(
@@ -114,11 +116,13 @@ internal fun ProfileTabContent(
             )
         }
 
-        ProMembershipRowCard(
-            uiState = uiState,
-            onOpenPricing = onOpenPricing,
-            onRefreshSubscription = onRefreshSubscription,
-        )
+        if (uiState.isAuthenticated) {
+            ProMembershipRowCard(
+                uiState = uiState,
+                onOpenPricing = onOpenPricing,
+                onRefreshSubscription = onRefreshSubscription,
+            )
+        }
 
         val normalizedRole = (uiState.userProfile?.role?.takeIf { it.isNotBlank() } ?: uiState.userRole)
             ?.trim()
@@ -530,8 +534,8 @@ private fun CompactGuestAuthCard(
                     ) {
                         Text(
                             text = "অতিথি মোড",
-                            style = typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
+                            style = typography.labelLarge,
+                            fontWeight = FontWeight.SemiBold,
                             color = colors.cardForeground,
                         )
                         SoftPillBadge(
@@ -625,8 +629,8 @@ private fun ProMembershipRowCard(
                     ) {
                         Text(
                             text = if (uiState.isPro) "প্রো মেম্বারশিপ" else "প্রো-তে আপগ্রেড করুন",
-                            style = typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
+                            style = typography.labelLarge,
+                            fontWeight = FontWeight.SemiBold,
                             color = colors.cardForeground,
                         )
                         SoftPillBadge(
@@ -698,8 +702,8 @@ private fun SurveyorActionRowCard(
                 ) {
                     Text(
                         text = if (isSurveyor) "সার্ভেয়ার প্রোফাইল ম্যানেজ" else "সার্ভেয়ার হিসেবে যোগ দিন",
-                        style = typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
+                        style = typography.labelLarge,
+                        fontWeight = FontWeight.SemiBold,
                         color = colors.cardForeground,
                     )
                     SoftPillBadge(
@@ -755,40 +759,46 @@ private fun AccountSettingsCard(
         ) {
             Text(
                 text = "অ্যাকাউন্ট সেটিংস",
-                style = typography.titleMedium,
-                fontWeight = FontWeight.Bold,
+                style = typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
                 color = colors.cardForeground,
             )
 
-            // 1. Theme selector row (Amber / Gold pastel)
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(MmpSpacing.sm),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    PastelIconBox(
-                        icon = Icons.Outlined.LightMode,
-                        accentColor = if (colors.isDark) colors.gold else colors.goldForeground,
-                        backgroundColor = colors.gold.copy(alpha = 0.22f),
-                    )
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = "থিম মোড",
-                            style = typography.bodyMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            color = colors.cardForeground,
-                        )
-                        Text(
-                            text = "লাইট বা ডার্ক মোড বেছে নিন",
-                            style = typography.labelMedium,
-                            color = colors.mutedForeground,
-                        )
+            // 1. Dark/Light Theme switch row (Amber / Gold pastel)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(MmpRadius.shapeMd)
+                    .clickable {
+                        onThemeModeSelected(if (colors.isDark) MmpThemeMode.Light else MmpThemeMode.Dark)
                     }
+                    .padding(vertical = 2.dp),
+                horizontalArrangement = Arrangement.spacedBy(MmpSpacing.sm),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                PastelIconBox(
+                    icon = if (colors.isDark) Icons.Outlined.DarkMode else Icons.Outlined.LightMode,
+                    accentColor = if (colors.isDark) colors.gold else colors.goldForeground,
+                    backgroundColor = colors.gold.copy(alpha = 0.22f),
+                )
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "ডার্ক মোড",
+                        style = typography.labelLarge,
+                        fontWeight = FontWeight.SemiBold,
+                        color = colors.cardForeground,
+                    )
+                    Text(
+                        text = if (colors.isDark) "ডার্ক মোড চালু আছে" else "লাইট মোড চালু আছে",
+                        style = typography.labelMedium,
+                        color = colors.mutedForeground,
+                    )
                 }
-                ThemeToggle(
-                    selectedMode = uiState.themeMode,
-                    onModeSelected = onThemeModeSelected,
+                Switch(
+                    checked = colors.isDark,
+                    onCheckedChange = { isDark ->
+                        onThemeModeSelected(if (isDark) MmpThemeMode.Dark else MmpThemeMode.Light)
+                    },
                 )
             }
 
@@ -932,8 +942,8 @@ private fun AppVersionRowCard() {
                 ) {
                     Text(
                         text = "মৌজা ম্যাপ প্রো",
-                        style = typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
+                        style = typography.labelLarge,
+                        fontWeight = FontWeight.SemiBold,
                         color = colors.cardForeground,
                     )
                     SoftPillBadge(

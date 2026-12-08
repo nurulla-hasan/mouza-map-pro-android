@@ -1,22 +1,29 @@
 package com.mouzamappro.core.designsystem.common
 
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.KeyboardActionHandler
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import com.mouzamappro.core.designsystem.ui.Button
-import com.mouzamappro.core.designsystem.ui.ButtonSize
-import com.mouzamappro.core.designsystem.ui.ButtonVariant
+import androidx.compose.ui.unit.dp
+import com.mouzamappro.core.designsystem.theme.MmpRadius
+import com.mouzamappro.core.designsystem.theme.MmpTheme
 import com.mouzamappro.core.designsystem.ui.Input
 import com.mouzamappro.core.designsystem.ui.InputSize
 import kotlinx.coroutines.FlowPreview
@@ -73,17 +80,27 @@ fun SearchInput(
         startIcon = Icons.Rounded.Search,
         endIcon = if (currentText.isNotEmpty()) {
             {
-                Button(
-                    icon = Icons.Rounded.Close,
-                    contentDescription = "সার্চ মুছুন",
-                    onClick = {
-                        state.edit { replace(0, length, "") }
-                        latestOnValueChange("")
-                    },
-                    variant = ButtonVariant.Ghost,
-                    size = ButtonSize.Icon,
-                    enabled = enabled,
-                )
+                Box(
+                    modifier = Modifier
+                        .size(36.dp)
+                        .clip(MmpRadius.shapeSm)
+                        .clickable(
+                            enabled = enabled,
+                            role = Role.Button,
+                            onClick = {
+                                state.edit { replace(0, length, "") }
+                                latestOnValueChange("")
+                            },
+                        ),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Close,
+                        contentDescription = "সার্চ মুছুন",
+                        tint = MmpTheme.colors.mutedForeground,
+                        modifier = Modifier.size(16.dp),
+                    )
+                }
             }
         } else {
             null

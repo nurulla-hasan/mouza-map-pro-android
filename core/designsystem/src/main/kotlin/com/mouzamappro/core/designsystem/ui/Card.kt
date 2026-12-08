@@ -33,8 +33,8 @@ enum class CardVariant {
 }
 
 enum class CardSize(val padding: Dp) {
-    Default(MmpSpacing.lg),
-    Sm(MmpSpacing.md),
+    Default(MmpSpacing.md),
+    Sm(10.dp),
 }
 
 @Composable
@@ -56,7 +56,7 @@ fun Card(
     ) {
         Column(
             modifier = Modifier.padding(size.padding),
-            verticalArrangement = Arrangement.spacedBy(size.padding),
+            verticalArrangement = Arrangement.spacedBy(MmpSpacing.sm),
             content = content,
         )
     }
@@ -85,7 +85,7 @@ fun Card(
     ) {
         Column(
             modifier = Modifier.padding(size.padding),
-            verticalArrangement = Arrangement.spacedBy(size.padding),
+            verticalArrangement = Arrangement.spacedBy(MmpSpacing.sm),
             content = content,
         )
     }
