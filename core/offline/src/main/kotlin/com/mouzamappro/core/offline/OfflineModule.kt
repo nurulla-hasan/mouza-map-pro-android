@@ -39,6 +39,12 @@ abstract class OfflineModule {
         impl: WorkManagerOfflineSyncScheduler,
     ): OfflineSyncScheduler
 
+    @Binds
+    @Singleton
+    abstract fun bindSystemClockProvider(
+        impl: AndroidSystemClockProvider,
+    ): SystemClockProvider
+
     companion object {
         @Provides
         @Singleton

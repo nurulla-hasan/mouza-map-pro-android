@@ -59,6 +59,7 @@
 - `d:\PROJECTS\mouza-map-pro\app\docs\API_AND_OFFLINE_CONTRACT.md` — Backend endpoints, Bengali errors, Tink+DataStore, single-flight refresh, Ed25519 lease, Room tables
 - `d:\PROJECTS\mouza-map-pro\app\docs\specs\SPEC-app-foundation.md` — Wave 0 Slices `0.1`–`0.4`
 - `d:\PROJECTS\mouza-map-pro\app\docs\specs\SPEC-auth-session.md` — Wave 1 `auth-session` Slices `1.1`–`1.2`
+- `d:\PROJECTS\mouza-map-pro\app\docs\specs\SPEC-subscriptions-offline.md` — Wave 1 `subscriptions-offline` Slices `2.1`–`2.2`
 
 ---
 
@@ -75,6 +76,10 @@
 - [x] **Slice 1.1** — `:core:network` `safeApiCallUnit`, `:feature:auth` Data/Domain (`AuthRemoteDataSource`, `GooglePkceHelper`, `DeviceInfoProvider`, `AuthRepository`, Safe Logout Guard) & JVM Unit Tests — **Done & Approved**
 - [x] **Slice 1.2** — `:feature:auth` Bengali Compose UI (`Login`, `Register`, `VerifyOtp`, `ForgotPassword`), `mouzamappro://` Chrome Custom Tabs Deep Link & `:app` Navigation 3 Wiring — **Done & Approved**
 
+### Wave 1 — `subscriptions-offline` (`docs/specs/SPEC-subscriptions-offline.md`)
+- [x] **Slice 2.1** — `:core:offline` Ed25519 Signed Offline Lease Verifier (`Ed25519LeaseVerifier`), Reboot-Resilient Clock-Tamper Guard (`OfflineLeaseEvaluator`, `SystemClockProvider`), `SessionStore` lease/anchor persistence, `:feature:subscription` module scaffold + data/domain/Room cache, `MainViewModel` live `isPro` & reconnect sync, and JVM Unit Tests — **Done & Approved**
+- [ ] **Slice 2.2** — `:feature:subscription` Bengali Pricing, Manual bKash/Nagad/Rocket Checkout Sheet, Offline Lease Status Card & Pro Access Gate UI + `:app` Navigation 3 wiring
+
 ### Upcoming Waves (per `docs/CAPABILITY_MAP.md`)
 - **Wave 1 (Core Product remaining):** `subscriptions-offline` → `profile-settings`, `broadcasts-inbox`, `surveyors-directory`, `calculations-cloud`
 - **Wave 2 (Standard Tools):** `tool-unit-converter` → `tool-inheritance` → `tool-bontok` → `tool-demarcation-sheet`
@@ -86,5 +91,5 @@
 
 ## 6. Immediate Next Actions (For Fresh Right-Hand Chat)
 
-1. Write `d:\PROJECTS\mouza-map-pro\app\docs\specs\SPEC-subscriptions-offline.md` grounded in `new/backend` (`subscriptions` & `offline-lease` routes/controllers) and `new/web` (`pricing`/`subscription` UI).
-2. Issue **Wave 1 — `subscriptions-offline` Slice 2.1** prompt for the Left Hand (plans & subscription DTOs/repo, Ed25519 signature verification via Tink/Ed25519 or pure Java `Ed25519` verify, 72h offline Pro lease cache + `MainUiState.isPro` live wiring, and unit tests).
+1. Issue **Wave 1 — `subscriptions-offline` Slice 2.2** prompt for the Left Hand (`PricingScreen`, `PricingViewModel`, `ManualCheckoutSheet`, `OfflineLeaseStatusCard`, `ProGateDialog`, and `:app` Navigation 3 wiring from `HomeTabContent`, `ProfileTabContent`, and `MmpAppShell`).
+2. Review Slice 2.2, verify Gradle build/tests/lint, update `docs/PROGRESS.md`, commit & push, then move to `profile-settings` spec.

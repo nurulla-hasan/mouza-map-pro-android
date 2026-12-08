@@ -165,8 +165,47 @@ class SessionStoreCryptoTest {
         assertThat(afterClear.subscriptionEndDate).isNull()
         assertThat(afterClear.offlineLeaseToken).isNull()
         assertThat(afterClear.offlineLeaseExpiresAtEpochMs).isNull()
+        assertThat(afterClear.signedOfflineLeaseJson).isNull()
+        assertThat(afterClear.clockAnchorJson).isNull()
         assertThat(afterClear.deviceId).isEqualTo(deviceId)
         assertThat(afterClear.themeMode).isEqualTo(SessionData.THEME_DARK)
+    }
+
+    @Test
+    fun offlineLeaseHelpers_saveUpdateAndClearAtomically() = runTest {
+        val dataStore = createTempDataStore(this, "session_lease_helpers.preferences_pb")
+        val store = DataStoreSessionStore(dataStore, CryptoManager.createInMemory())
+
+        store.saveSession(
+            SessionData(
+                accessToken = "acc-1",
+                refreshToken = "ref-1",
+                userId = "u-lease",
+                isSubscribed = true,
+            ),
+        )
+        store.saveOfflineLease(
+            leaseJson = """{"payload":{"leaseId":"l-1"}}""",
+            anchorJson = """{"leaseId":"l-1","lastEffectiveNow":1000}""",
+            expiresAtEpochMs = 2_000_000L,
+        )
+
+        val withLease = store.currentSession()
+        assertThat(withLease.signedOfflineLeaseJson).contains("l-1")
+        assertThat(withLease.clockAnchorJson).contains("1000")
+        assertThat(withLease.offlineLeaseExpiresAtEpochMs).isEqualTo(2_000_000L)
+        assertThat(withLease.accessToken).isEqualTo("acc-1")
+
+        store.updateClockAnchor("""{"leaseId":"l-1","lastEffectiveNow":5000}""")
+        assertThat(store.currentSession().clockAnchorJson).contains("5000")
+
+        store.clearOfflineLease()
+        val afterLeaseClear = store.currentSession()
+        assertThat(afterLeaseClear.signedOfflineLeaseJson).isNull()
+        assertThat(afterLeaseClear.clockAnchorJson).isNull()
+        assertThat(afterLeaseClear.offlineLeaseToken).isNull()
+        assertThat(afterLeaseClear.offlineLeaseExpiresAtEpochMs).isNull()
+        assertThat(afterLeaseClear.accessToken).isEqualTo("acc-1")
     }
 
     private fun createTempDataStore(scope: TestScope, fileName: String): DataStore<Preferences> {

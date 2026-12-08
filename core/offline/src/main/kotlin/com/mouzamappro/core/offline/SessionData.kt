@@ -19,6 +19,8 @@ data class SessionData(
     val deviceId: String = "",
     val offlineLeaseToken: String? = null,
     val offlineLeaseExpiresAtEpochMs: Long? = null,
+    val signedOfflineLeaseJson: String? = null,
+    val clockAnchorJson: String? = null,
 ) {
     val isAuthenticated: Boolean
         get() = !accessToken.isNullOrBlank() || !refreshToken.isNullOrBlank()

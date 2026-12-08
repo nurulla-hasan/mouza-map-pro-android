@@ -30,4 +30,5 @@ include(
     ":core:database",
     ":core:offline",
     ":feature:auth",
+    ":feature:subscription",
 )

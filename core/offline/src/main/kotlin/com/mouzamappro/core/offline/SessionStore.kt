@@ -39,6 +39,39 @@ interface SessionStore {
 
     suspend fun updateThemeMode(themeMode: String)
 
+    suspend fun saveOfflineLease(
+        leaseJson: String,
+        anchorJson: String,
+        expiresAtEpochMs: Long,
+    ) {
+        val current = currentSession()
+        saveSession(
+            current.copy(
+                offlineLeaseToken = leaseJson,
+                offlineLeaseExpiresAtEpochMs = expiresAtEpochMs,
+                signedOfflineLeaseJson = leaseJson,
+                clockAnchorJson = anchorJson,
+            ),
+        )
+    }
+
+    suspend fun updateClockAnchor(anchorJson: String) {
+        val current = currentSession()
+        saveSession(current.copy(clockAnchorJson = anchorJson))
+    }
+
+    suspend fun clearOfflineLease() {
+        val current = currentSession()
+        saveSession(
+            current.copy(
+                offlineLeaseToken = null,
+                offlineLeaseExpiresAtEpochMs = null,
+                signedOfflineLeaseJson = null,
+                clockAnchorJson = null,
+            ),
+        )
+    }
+
     suspend fun clearAuthSession()
 }
 
@@ -144,6 +177,53 @@ class DataStoreSessionStore @Inject constructor(
                 )
                 prefs[KEY_THEME_MODE] = normalizedTheme
                 writeEncryptedPayload(prefs, current)
+            }
+        }
+    }
+
+    override suspend fun saveOfflineLease(
+        leaseJson: String,
+        anchorJson: String,
+        expiresAtEpochMs: Long,
+    ) {
+        editMutex.withLock {
+            dataStore.edit { prefs ->
+                val deviceId = ensureDeviceId(prefs)
+                val current = decodeSession(prefs).copy(deviceId = deviceId)
+                val updated = current.copy(
+                    offlineLeaseToken = leaseJson,
+                    offlineLeaseExpiresAtEpochMs = expiresAtEpochMs,
+                    signedOfflineLeaseJson = leaseJson,
+                    clockAnchorJson = anchorJson,
+                )
+                writeEncryptedPayload(prefs, updated)
+            }
+        }
+    }
+
+    override suspend fun updateClockAnchor(anchorJson: String) {
+        editMutex.withLock {
+            dataStore.edit { prefs ->
+                val deviceId = ensureDeviceId(prefs)
+                val current = decodeSession(prefs).copy(deviceId = deviceId)
+                val updated = current.copy(clockAnchorJson = anchorJson)
+                writeEncryptedPayload(prefs, updated)
+            }
+        }
+    }
+
+    override suspend fun clearOfflineLease() {
+        editMutex.withLock {
+            dataStore.edit { prefs ->
+                val deviceId = ensureDeviceId(prefs)
+                val current = decodeSession(prefs).copy(deviceId = deviceId)
+                val updated = current.copy(
+                    offlineLeaseToken = null,
+                    offlineLeaseExpiresAtEpochMs = null,
+                    signedOfflineLeaseJson = null,
+                    clockAnchorJson = null,
+                )
+                writeEncryptedPayload(prefs, updated)
             }
         }
     }

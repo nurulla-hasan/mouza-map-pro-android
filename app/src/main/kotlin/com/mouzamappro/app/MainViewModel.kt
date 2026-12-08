@@ -19,6 +19,8 @@ import com.mouzamappro.core.offline.SessionStore
 import com.mouzamappro.feature.auth.data.GoogleAuthCallbackCoordinator
 import com.mouzamappro.feature.auth.domain.AuthRepository
 import com.mouzamappro.feature.auth.domain.LogoutResult
+import com.mouzamappro.feature.subscription.domain.ProAccessState
+import com.mouzamappro.feature.subscription.domain.SubscriptionRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -26,6 +28,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -57,13 +61,14 @@ sealed interface MainEffect {
 @HiltViewModel
 class MainViewModel @Inject constructor(
     private val sessionStore: SessionStore,
-    networkMonitor: NetworkMonitor,
+    private val networkMonitor: NetworkMonitor,
     private val appConfigRemoteDataSource: AppConfigRemoteDataSource,
     private val sessionEventBus: SessionEventBus,
     pendingMutationDao: PendingMutationDao,
     private val offlineSyncScheduler: OfflineSyncScheduler,
     private val authRepository: AuthRepository,
     private val googleAuthCallbackCoordinator: GoogleAuthCallbackCoordinator,
+    private val subscriptionRepository: SubscriptionRepository,
 ) : ViewModel() {
 
     private val _updateState = MutableStateFlow<AppUpdateState>(AppUpdateState.None)
@@ -80,6 +85,7 @@ class MainViewModel @Inject constructor(
         _updateState,
         _isLoggingOut,
         _logoutPendingCount,
+        subscriptionRepository.observeProAccess(),
     ) { values ->
         val session = values[0] as SessionData
         val isOnline = values[1] as Boolean
@@ -87,6 +93,7 @@ class MainViewModel @Inject constructor(
         val updateState = values[3] as AppUpdateState
         val isLoggingOut = values[4] as Boolean
         val logoutPendingCount = values[5] as Int?
+        val proAccess = values[6] as ProAccessState
 
         MainUiState(
             themeMode = session.themeMode.toMmpThemeMode(),
@@ -94,7 +101,7 @@ class MainViewModel @Inject constructor(
             pendingSyncCount = pendingCount,
             updateState = updateState,
             isAuthenticated = session.isAuthenticated,
-            isPro = session.isSubscribed,
+            isPro = proAccess.isPro,
             userName = session.userName,
             userEmail = session.userEmail,
             userRole = session.userRole,
@@ -112,6 +119,7 @@ class MainViewModel @Inject constructor(
         offlineSyncScheduler.schedulePeriodicBroadcastCheck()
         checkAppVersion()
         observeSessionEvents()
+        observeAuthenticatedConnectivityAndRefreshSubscription()
     }
 
     fun onDeepLinkIntent(intent: Intent?): Boolean {
@@ -249,6 +257,23 @@ class MainViewModel @Inject constructor(
                     }
                 }
             }
+        }
+    }
+
+    private fun observeAuthenticatedConnectivityAndRefreshSubscription() {
+        viewModelScope.launch {
+            combine(
+                sessionStore.sessionFlow.map { it.isAuthenticated }.distinctUntilChanged(),
+                networkMonitor.isOnline,
+            ) { isAuthenticated, isOnline ->
+                isAuthenticated && isOnline
+            }
+                .distinctUntilChanged()
+                .collect { canRefresh ->
+                    if (canRefresh) {
+                        subscriptionRepository.refreshMySubscription()
+                    }
+                }
         }
     }
 
