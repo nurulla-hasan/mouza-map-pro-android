@@ -89,6 +89,7 @@ import com.mouzamappro.feature.surveyor.presentation.JoinAsSurveyorScreen
 import com.mouzamappro.feature.surveyor.presentation.ManageSurveyorProfileScreen
 import com.mouzamappro.feature.surveyor.presentation.SurveyorDetailScreen
 import com.mouzamappro.feature.surveyor.presentation.SurveyorDirectoryScreen
+import com.mouzamappro.feature.tool.inheritance.presentation.InheritanceCalculatorScreen
 import com.mouzamappro.feature.tool.unitconverter.presentation.UnitConverterScreen
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
@@ -218,6 +219,12 @@ fun MmpAppShell(
         }
     }
 
+    val navigateToInheritanceCalculator: () -> Unit = {
+        if (backStack.lastOrNull() != ToolRoute.InheritanceCalculator) {
+            backStack.add(ToolRoute.InheritanceCalculator)
+        }
+    }
+
     val showErrorSnackbar: (String) -> Unit = { messageBn ->
         coroutineScope.launch {
             snackbarHostState.showAppSnackbar(
@@ -333,6 +340,7 @@ fun MmpAppShell(
                         ToolsTabContent(
                             isPro = currentUiState.isPro,
                             onOpenUnitConverter = navigateToUnitConverter,
+                            onOpenInheritanceCalculator = navigateToInheritanceCalculator,
                             onOpenAllMouzaMaps = {
                                 launchHttpUrl(
                                     "https://drive.google.com/drive/folders/1r0ryb1SyCeYV-41CM1WweokGDKT5t9RB",
@@ -352,6 +360,23 @@ fun MmpAppShell(
                     }
                     entry<ToolRoute.UnitConverter> {
                         UnitConverterScreen(
+                            onNavigateBack = {
+                                if (backStack.size > 1) {
+                                    backStack.removeAt(backStack.lastIndex)
+                                }
+                            },
+                            onShowSnackbar = { messageBn, isError ->
+                                coroutineScope.launch {
+                                    snackbarHostState.showAppSnackbar(
+                                        message = messageBn,
+                                        tone = if (isError) SnackbarTone.Error else SnackbarTone.Success,
+                                    )
+                                }
+                            },
+                        )
+                    }
+                    entry<ToolRoute.InheritanceCalculator> {
+                        InheritanceCalculatorScreen(
                             onNavigateBack = {
                                 if (backStack.size > 1) {
                                     backStack.removeAt(backStack.lastIndex)

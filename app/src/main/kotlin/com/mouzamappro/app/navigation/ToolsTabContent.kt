@@ -47,7 +47,6 @@ private data class HubToolItem(
     val accentColor: Color,
     val isActive: Boolean,
     val isProOnly: Boolean = false,
-    val showOfflineBadge: Boolean = false,
 )
 
 /** Clean, spacious 2-column Bengali Tools Hub matching `new/web` tools catalog. */
@@ -55,6 +54,7 @@ private data class HubToolItem(
 fun ToolsTabContent(
     isPro: Boolean,
     onOpenUnitConverter: () -> Unit,
+    onOpenInheritanceCalculator: () -> Unit,
     onOpenAllMouzaMaps: () -> Unit,
     onProToolBlocked: (String) -> Unit = {},
     onComingSoonClick: (String) -> Unit,
@@ -151,7 +151,6 @@ fun ToolsTabContent(
                 accentColor = colors.primary,
                 isActive = true,
                 isProOnly = false,
-                showOfflineBadge = true,
             ),
             HubToolItem(
                 id = "inheritance-calculator",
@@ -159,7 +158,7 @@ fun ToolsTabContent(
                 subtitle = "মুসলিম ফারায়েজ বণ্টন",
                 icon = MmpIcons.Scale,
                 accentColor = colors.plum,
-                isActive = false,
+                isActive = true,
                 isProOnly = false,
             ),
             HubToolItem(
@@ -186,6 +185,7 @@ fun ToolsTabContent(
     val onToolSelected: (HubToolItem) -> Unit = { item ->
         when {
             item.isActive && item.id == "unit-converter" -> onOpenUnitConverter()
+            item.isActive && item.id == "inheritance-calculator" -> onOpenInheritanceCalculator()
             item.isProOnly && !isPro -> onProToolBlocked(item.title)
             else -> onComingSoonClick(item.title)
         }
@@ -433,10 +433,10 @@ private fun ToolHubGridCard(
                 }
 
                 when {
-                    tool.isActive && tool.showOfflineBadge -> {
+                    tool.isActive && !tool.isProOnly -> {
                         Badge(
-                            text = "অফলাইন",
-                            variant = BadgeVariant.Blueprint,
+                            text = "ফ্রি",
+                            variant = BadgeVariant.Free,
                             size = BadgeSize.Xs,
                         )
                     }

@@ -191,7 +191,7 @@ fun HomeTabContent(
             modifier = Modifier.fillMaxSize(),
             padding = PagePadding.Compact,
             scrollable = true,
-            sectionSpacing = MmpSpacing.xl,
+            sectionSpacing = MmpSpacing.lg + MmpSpacing.xs,
         ) {
             val bannerBroadcast = uiState.latestBannerBroadcast
             if (bannerBroadcast != null) {
@@ -405,7 +405,6 @@ private fun HomeSectionHeader(
 
         Row(
             modifier = Modifier
-                .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
                 .clip(MmpRadius.shapeSm)
                 .clickable(role = Role.Button, onClick = onActionClick)
                 .padding(horizontal = MmpSpacing.xs, vertical = MmpSpacing.xs),

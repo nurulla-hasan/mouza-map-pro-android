@@ -2,7 +2,6 @@ package com.mouzamappro.feature.calculation.presentation
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -11,14 +10,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -29,7 +26,6 @@ import com.mouzamappro.core.designsystem.common.PageWrapper
 import com.mouzamappro.core.designsystem.common.SearchInput
 import com.mouzamappro.core.designsystem.icon.MmpIcons
 import com.mouzamappro.core.designsystem.theme.MmpSpacing
-import com.mouzamappro.core.designsystem.theme.MmpTheme
 import com.mouzamappro.feature.calculation.domain.CalculationRecord
 import com.mouzamappro.feature.calculation.domain.CalculationScope
 
@@ -108,8 +104,6 @@ fun CalculationsScreen(
         }
     }
 
-    val colors = MmpTheme.colors
-    val typography = MmpTheme.typography
     val displayed = uiState.displayedCalculations
 
     PageWrapper(
@@ -130,30 +124,20 @@ fun CalculationsScreen(
                 verticalArrangement = Arrangement.spacedBy(MmpSpacing.sm),
                 contentPadding = PaddingValues(top = MmpSpacing.md, bottom = MmpSpacing.xl),
             ) {
-                item(key = "header") {
+                item(key = "scope") {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(MmpSpacing.sm),
+                        horizontalArrangement = Arrangement.spacedBy(MmpSpacing.xs),
                     ) {
-                        Column(
-                            modifier = Modifier.weight(1f),
-                            verticalArrangement = Arrangement.spacedBy(MmpSpacing.xs),
-                        ) {
-                            Text(
-                                text = "সংরক্ষিত হিসাব",
-                                style = typography.titleLarge,
-                                color = colors.foreground,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                            InlineCalculationStatsRow(
-                                totalCalculations = uiState.totalCalculationsCount,
-                                totalPlots = uiState.totalPlotsCount,
-                                lastActivityText = formatIsoTimestampBn(uiState.stats?.lastActivityAt),
+                        Box(modifier = Modifier.weight(1f)) {
+                            CalculationScopeToggle(
+                                selectedScope = uiState.scope,
+                                ownedCount = uiState.ownedCalculations.size,
+                                sharedCount = uiState.sharedCalculations.size,
+                                onScopeSelected = viewModel::onScopeSelected,
                             )
                         }
-
                         if (uiState.pendingSyncCount > 0) {
                             CalculationSyncButton(
                                 pendingSyncCount = uiState.pendingSyncCount,
@@ -161,15 +145,6 @@ fun CalculationsScreen(
                             )
                         }
                     }
-                }
-
-                item(key = "scope") {
-                    CalculationScopeToggle(
-                        selectedScope = uiState.scope,
-                        ownedCount = uiState.ownedCalculations.size,
-                        sharedCount = uiState.sharedCalculations.size,
-                        onScopeSelected = viewModel::onScopeSelected,
-                    )
                 }
 
                 item(key = "search_and_sort") {

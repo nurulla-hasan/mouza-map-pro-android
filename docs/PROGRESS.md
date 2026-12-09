@@ -67,6 +67,7 @@
 - `d:\PROJECTS\mouza-map-pro\app\docs\specs\SPEC-surveyors-directory.md` — Wave 1 `surveyors-directory` Slices `5.1`–`5.3`
 - `d:\PROJECTS\mouza-map-pro\app\docs\specs\SPEC-calculations-cloud.md` — Wave 1 `calculations-cloud` Slices `6.1`–`6.3`
 - `d:\PROJECTS\mouza-map-pro\app\docs\specs\SPEC-tool-unit-converter.md` — Wave 2 `tool-unit-converter` Slices `7.1`–`7.2`
+- `d:\PROJECTS\mouza-map-pro\app\docs\specs\SPEC-tool-inheritance.md` — Wave 2 `tool-inheritance` Slices `8.1`–`8.2`
 - `d:\PROJECTS\mouza-map-pro\app\docs\specs\SPEC-design-system-v2.md` — Design System v2 (`ui/` + `common/` two-layer architecture & consumer migration) Slices `A`–`C`
 
 ---
@@ -118,6 +119,10 @@
 - [x] **Slice 7.2** — `:feature:tool-unit-converter` `UnitConverterViewModel`, compact Bengali Compose UI (4 modes + Quick Presets + 4 KPI cards + 16-unit table + Cheatsheet Accordion + Clipboard/Share Sheet), 1:1 `new/web` 12-tool 2-column `ToolsTabContent` hub (multi-color card tint, neutral `colors.foreground` 1-line titles, top "সারা দেশের মৌজা ম্যাপ" Google Drive link card), green `colors.primary` center `টুলস` FAB (`MmpAppShell.kt`), uniform `MmpIcons.Ruler` icon for saved calculations (`HomeTabContent.kt`), `slide.accent` hero eyebrow pill (`HomeHeroSlider.kt`), `ToolRoute.UnitConverter`, and `UnitConverterViewModelTest` — **Done & Approved**
 - [x] **App-Wide Page Audit & UI Consistency Pass** — Resolved all Critical & Required findings across `:app`, `:core:designsystem`, `:feature:auth`, `:feature:subscription`, `:feature:profile`, `:feature:broadcast`, `:feature:surveyor`, `:feature:calculation`, and `:feature:tool-unit-converter` (fixed `MmpAppShell` `movableContentOf` state capture, Google PKCE flow-nonce + resume grace window, `<queries>` download URL intent, `SurveyorCertificateHelper` OOM cap, `BengaliIntegerTextField` stale closure, `HomeViewModel` `CalculationRepository` migration, `CalculationsViewModel` job cancellation, slim `BadgeSize.Xs`, `MmpTypography` `monoTitle`/`monoHeadline`, clean 1-line `ToolsTabContent` hub, uniform compact shadcn component sizing, and split 1,000+ line files; verified 184/184 tests & 0 lint errors) — **Done & Approved**
 
+### Wave 2 — `tool-inheritance` (`docs/specs/SPEC-tool-inheritance.md`)
+- [x] **Slice 8.1** — `:feature:tool-inheritance` Gradle setup, Pure-Kotlin Engine (`InheritanceModels`, `InheritanceConstants`, `InheritanceNumberFormatter`, `FaraezCalculator`, `HinduInheritanceCalculator`, `AnnaShareCalculator`, `CustomShareCalculator`, `InheritanceReportFormatter`) & JVM Unit Tests (`24/24` passed, `lintDebug` 0 issues) — **Done & Verified**
+- [x] **Slice 8.2** — `:feature:tool-inheritance` `InheritanceViewModel`, compact Bengali Compose UI (4 modes + KPI summary + heir breakdown + rules accordion + copy/share), `:app` `ToolRoute.InheritanceCalculator` + `ToolsTabContent` active wiring, and `InheritanceViewModelTest` (`32/32` `:feature:tool-inheritance` + `12/12` `:app` passed, ADB installed on `M2101K6G`) — **Done & Verified**
+
 ### Upcoming Waves (per `docs/CAPABILITY_MAP.md`)
 - **Wave 2 (Standard Tools):** `tool-unit-converter` → `tool-inheritance` → `tool-bontok` → `tool-demarcation-sheet`
 - **Wave 3 (GIS / Drawing Tools):** `tool-land-measurement` → `tool-sarjomin-maap` → `tool-tracer` → `tool-pantagraph` → `tool-map-joint` → `tool-mouza-geo` → `tool-kmz-viewer`
@@ -129,4 +134,4 @@
 ## 6. Immediate Next Actions (For Fresh Right-Hand Chat)
 
 1. Wave 2 `tool-unit-converter` + App-Wide Page Audit & UI Consistency Pass are verified, committed, and synced with `origin/main`.
-2. Next module: **Wave 2 — `tool-inheritance`** (inspect `new/web/src/features/inheritance/*` and write `docs/specs/SPEC-tool-inheritance.md` → issue Left-Hand Slice 8.1).
+2. Wave 2 `tool-inheritance` (Slices `8.1`–`8.2`) is complete, verified (`32/32` tool tests + `12/12` app tests + 0 lint errors), and installed on ADB `M2101K6G` (working tree uncommitted, pending user confirmation to commit & push before starting `tool-bontok`).

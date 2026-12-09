@@ -78,6 +78,9 @@ sealed interface ToolRoute : NavKey {
 
     @Serializable
     data object UnitConverter : ToolRoute
+
+    @Serializable
+    data object InheritanceCalculator : ToolRoute
 }
 
 fun NavKey?.isAuthRoute(): Boolean = this is AuthRoute

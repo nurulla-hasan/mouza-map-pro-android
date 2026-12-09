@@ -85,6 +85,7 @@ dependencies {
     implementation(project(":feature:surveyor"))
     implementation(project(":feature:calculation"))
     implementation(project(":feature:tool-unit-converter"))
+    implementation(project(":feature:tool-inheritance"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)

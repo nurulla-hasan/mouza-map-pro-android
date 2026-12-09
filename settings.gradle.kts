@@ -36,4 +36,5 @@ include(
     ":feature:surveyor",
     ":feature:calculation",
     ":feature:tool-unit-converter",
+    ":feature:tool-inheritance",
 )
