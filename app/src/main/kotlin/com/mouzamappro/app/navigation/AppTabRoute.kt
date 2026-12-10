@@ -81,6 +81,9 @@ sealed interface ToolRoute : NavKey {
 
     @Serializable
     data object InheritanceCalculator : ToolRoute
+
+    @Serializable
+    data object BontokSheet : ToolRoute
 }
 
 fun NavKey?.isAuthRoute(): Boolean = this is AuthRoute

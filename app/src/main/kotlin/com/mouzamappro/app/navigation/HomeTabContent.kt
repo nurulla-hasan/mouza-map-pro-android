@@ -69,6 +69,7 @@ fun HomeTabContent(
     homeState: HomeUiState,
     onNavigateToTab: (MmpBottomTab) -> Unit,
     onOpenUnitConverter: () -> Unit = {},
+    onOpenBontokSheet: () -> Unit = {},
     onRequireLogin: () -> Unit,
     onOpenPricing: () -> Unit,
     onProToolBlocked: (String) -> Unit,
@@ -233,6 +234,7 @@ fun HomeTabContent(
                                 onClick = {
                                     when {
                                         tool.title == "একক রূপান্তর" -> onOpenUnitConverter()
+                                        tool.title == "বণ্টক ও চিঠা" -> onOpenBontokSheet()
                                         tool.badgeVariant == BadgeVariant.Pro && !uiState.isPro ->
                                             onProToolBlocked(tool.title)
                                         else -> onNavigateToTab(MmpBottomTab.Tools)

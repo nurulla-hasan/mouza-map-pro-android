@@ -55,6 +55,7 @@ fun ToolsTabContent(
     isPro: Boolean,
     onOpenUnitConverter: () -> Unit,
     onOpenInheritanceCalculator: () -> Unit,
+    onOpenBontokSheet: () -> Unit,
     onOpenAllMouzaMaps: () -> Unit,
     onProToolBlocked: (String) -> Unit = {},
     onComingSoonClick: (String) -> Unit,
@@ -162,12 +163,12 @@ fun ToolsTabContent(
                 isProOnly = false,
             ),
             HubToolItem(
-                id = "bontok",
+                id = "bontok-sheet",
                 title = "জমি বণ্টক ও চিঠা শিট",
                 subtitle = "অংশ বণ্টন ও চিঠা শিট",
                 icon = MmpIcons.Grid2x2Plus,
                 accentColor = colors.clay,
-                isActive = false,
+                isActive = true,
                 isProOnly = false,
             ),
             HubToolItem(
@@ -186,6 +187,7 @@ fun ToolsTabContent(
         when {
             item.isActive && item.id == "unit-converter" -> onOpenUnitConverter()
             item.isActive && item.id == "inheritance-calculator" -> onOpenInheritanceCalculator()
+            item.isActive && item.id == "bontok-sheet" -> onOpenBontokSheet()
             item.isProOnly && !isPro -> onProToolBlocked(item.title)
             else -> onComingSoonClick(item.title)
         }

@@ -89,6 +89,7 @@ import com.mouzamappro.feature.surveyor.presentation.JoinAsSurveyorScreen
 import com.mouzamappro.feature.surveyor.presentation.ManageSurveyorProfileScreen
 import com.mouzamappro.feature.surveyor.presentation.SurveyorDetailScreen
 import com.mouzamappro.feature.surveyor.presentation.SurveyorDirectoryScreen
+import com.mouzamappro.feature.tool.bontok.presentation.BontokScreen
 import com.mouzamappro.feature.tool.inheritance.presentation.InheritanceCalculatorScreen
 import com.mouzamappro.feature.tool.unitconverter.presentation.UnitConverterScreen
 import kotlinx.coroutines.flow.Flow
@@ -225,6 +226,12 @@ fun MmpAppShell(
         }
     }
 
+    val navigateToBontokSheet: () -> Unit = {
+        if (backStack.lastOrNull() != ToolRoute.BontokSheet) {
+            backStack.add(ToolRoute.BontokSheet)
+        }
+    }
+
     val showErrorSnackbar: (String) -> Unit = { messageBn ->
         coroutineScope.launch {
             snackbarHostState.showAppSnackbar(
@@ -309,6 +316,7 @@ fun MmpAppShell(
                             homeState = homeState,
                             onNavigateToTab = selectTab,
                             onOpenUnitConverter = navigateToUnitConverter,
+                            onOpenBontokSheet = navigateToBontokSheet,
                             onRequireLogin = navigateToLogin,
                             onOpenPricing = navigateToPricing,
                             onProToolBlocked = { toolTitle -> proGateFeatureTitle = toolTitle },
@@ -341,6 +349,7 @@ fun MmpAppShell(
                             isPro = currentUiState.isPro,
                             onOpenUnitConverter = navigateToUnitConverter,
                             onOpenInheritanceCalculator = navigateToInheritanceCalculator,
+                            onOpenBontokSheet = navigateToBontokSheet,
                             onOpenAllMouzaMaps = {
                                 launchHttpUrl(
                                     "https://drive.google.com/drive/folders/1r0ryb1SyCeYV-41CM1WweokGDKT5t9RB",
@@ -377,6 +386,23 @@ fun MmpAppShell(
                     }
                     entry<ToolRoute.InheritanceCalculator> {
                         InheritanceCalculatorScreen(
+                            onNavigateBack = {
+                                if (backStack.size > 1) {
+                                    backStack.removeAt(backStack.lastIndex)
+                                }
+                            },
+                            onShowSnackbar = { messageBn, isError ->
+                                coroutineScope.launch {
+                                    snackbarHostState.showAppSnackbar(
+                                        message = messageBn,
+                                        tone = if (isError) SnackbarTone.Error else SnackbarTone.Success,
+                                    )
+                                }
+                            },
+                        )
+                    }
+                    entry<ToolRoute.BontokSheet> {
+                        BontokScreen(
                             onNavigateBack = {
                                 if (backStack.size > 1) {
                                     backStack.removeAt(backStack.lastIndex)

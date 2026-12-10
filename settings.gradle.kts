@@ -37,4 +37,5 @@ include(
     ":feature:calculation",
     ":feature:tool-unit-converter",
     ":feature:tool-inheritance",
+    ":feature:tool-bontok",
 )

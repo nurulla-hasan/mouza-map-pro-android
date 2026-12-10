@@ -86,6 +86,7 @@ dependencies {
     implementation(project(":feature:calculation"))
     implementation(project(":feature:tool-unit-converter"))
     implementation(project(":feature:tool-inheritance"))
+    implementation(project(":feature:tool-bontok"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)

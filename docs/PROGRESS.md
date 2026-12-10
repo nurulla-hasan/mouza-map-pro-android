@@ -68,6 +68,7 @@
 - `d:\PROJECTS\mouza-map-pro\app\docs\specs\SPEC-calculations-cloud.md` — Wave 1 `calculations-cloud` Slices `6.1`–`6.3`
 - `d:\PROJECTS\mouza-map-pro\app\docs\specs\SPEC-tool-unit-converter.md` — Wave 2 `tool-unit-converter` Slices `7.1`–`7.2`
 - `d:\PROJECTS\mouza-map-pro\app\docs\specs\SPEC-tool-inheritance.md` — Wave 2 `tool-inheritance` Slices `8.1`–`8.2`
+- `d:\PROJECTS\mouza-map-pro\app\docs\specs\SPEC-tool-bontok.md` — Wave 2 `tool-bontok` Slices `9.1`–`9.2`
 - `d:\PROJECTS\mouza-map-pro\app\docs\specs\SPEC-design-system-v2.md` — Design System v2 (`ui/` + `common/` two-layer architecture & consumer migration) Slices `A`–`C`
 
 ---
@@ -123,6 +124,10 @@
 - [x] **Slice 8.1** — `:feature:tool-inheritance` Gradle setup, Pure-Kotlin Engine (`InheritanceModels`, `InheritanceConstants`, `InheritanceNumberFormatter`, `FaraezCalculator`, `HinduInheritanceCalculator`, `AnnaShareCalculator`, `CustomShareCalculator`, `InheritanceReportFormatter`) & JVM Unit Tests (`24/24` passed, `lintDebug` 0 issues) — **Done & Verified**
 - [x] **Slice 8.2** — `:feature:tool-inheritance` `InheritanceViewModel`, compact Bengali Compose UI (4 modes + KPI summary + heir breakdown + rules accordion + copy/share), `:app` `ToolRoute.InheritanceCalculator` + `ToolsTabContent` active wiring, and `InheritanceViewModelTest` (`32/32` `:feature:tool-inheritance` + `12/12` `:app` passed, ADB installed on `M2101K6G`) — **Done & Verified**
 
+### Wave 2 — `tool-bontok` (`docs/specs/SPEC-tool-bontok.md`)
+- [x] **Slice 9.1** — `:feature:tool-bontok` Gradle setup, Pure-Kotlin Engine (`BontokModels`, `BontokConstants`, `BontokAreaCalculator`, `BontokBackupCodec`, `BontokReportFormatter`) & JVM Unit Tests (`14/14` passed, `lintDebug` 0 issues) — **Done & Verified**
+- [x] **Slice 9.2** — `:feature:tool-bontok` `BontokLocalStorage` (`NonCancellable` flush), `BontokViewModel`, simple 2-tab Compose UI (`তথ্য ও সারি` + `চিঠা প্রিভিউ` + A4 `PrintManager` + SAF JSON backup/restore + column/print settings sheet), `:app` `ToolRoute.BontokSheet` + `ToolsTabContent` `"ফ্রি"` wiring + Home shortcut, and `BontokViewModelTest` (`24/24` `:feature:tool-bontok` + `12/12` `:app` passed, ADB installed on `192.168.0.101:37245`) — **Done & Verified**
+
 ### Upcoming Waves (per `docs/CAPABILITY_MAP.md`)
 - **Wave 2 (Standard Tools):** `tool-unit-converter` → `tool-inheritance` → `tool-bontok` → `tool-demarcation-sheet`
 - **Wave 3 (GIS / Drawing Tools):** `tool-land-measurement` → `tool-sarjomin-maap` → `tool-tracer` → `tool-pantagraph` → `tool-map-joint` → `tool-mouza-geo` → `tool-kmz-viewer`
@@ -133,5 +138,5 @@
 
 ## 6. Immediate Next Actions (For Fresh Right-Hand Chat)
 
-1. Wave 2 `tool-unit-converter` + App-Wide Page Audit & UI Consistency Pass are verified, committed, and synced with `origin/main`.
-2. Wave 2 `tool-inheritance` (Slices `8.1`–`8.2`) is complete, verified (`32/32` tool tests + `12/12` app tests + 0 lint errors), and installed on ADB `M2101K6G` (working tree uncommitted, pending user confirmation to commit & push before starting `tool-bontok`).
+1. Wave 2 `tool-inheritance` is pushed to `origin/main` (`98328f0`).
+2. Wave 2 `tool-bontok` (Slices `9.1`–`9.2`) is complete, verified (`24/24` tool tests + `12/12` app tests + `0` lint errors), and installed on ADB `192.168.0.101:37245` (working tree uncommitted, pending user confirmation to commit & push before starting `tool-demarcation-sheet`).
